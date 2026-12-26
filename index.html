@@ -79,7 +79,7 @@ let fx=null,events=[],ruined=false,previewing=false
 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
 function powerControl(){return '<span style="white-space:nowrap"><span id="shotLabel">'+(opening()?'First · max 60%':'Shot')+'</span> <b id="amount">0%</b><br><progress id="force" style="width:min(34vw,150px);height:10px;accent-color:#ffbe24" max="100" value="0"></progress></span>'}
 function displayPower(){
-if(phase!=='aim'||paused)return
+if(phase!=='aim'||paused||(online&&online.seat!==turn))return
 let label=opening()?'First · max 60%':drag&&protectedAim(drag.u,drag.v)?'Reboot · max 60%':'Shot'
 if($('shotLabel')&&$('shotLabel').textContent!==label)$('shotLabel').textContent=label
 let n=drag?Math.round(hypot(drag.u,drag.v)*10*shotScale()):0
@@ -132,9 +132,9 @@ let selectable=p.reboots>0&&p.i<humans&&['aim','offer'].includes(phase)
 function button(kind,label,enabled,action){
 let state=mode==='plan'?' aria-pressed="'+Boolean(p.reboots&&(kind==='shield'?p.armed:!p.armed))+'"':''
 return '<button class="ability '+kind+'"'+state+(enabled?' onclick="'+action+'"':' disabled')+'>'+abilityIcon(kind)+label+'</button>'}
-let content=mode==='react'?button('hit','Take hit',true,'defend(false)')+button('shield','Shield',true,'defend(true)'):
-mode==='out'?button('reboot','Reboot',true,'rebootChoice(true)')+button('shield','Shield',false,''):
-button('reboot','Reboot',selectable,'reserve(false)')+button('shield','Shield',selectable,'reserve(true)')
+let content=mode==='react'?button('hit','Take hit',true,'act(&quot;defend&quot;,false)')+button('shield','Shield',true,'act(&quot;defend&quot;,true)'):
+mode==='out'?button('reboot','Reboot',true,'act(&quot;rebootChoice&quot;,true)')+button('shield','Shield',false,''):
+button('reboot','Reboot',selectable,'act(&quot;reserve&quot;,false)')+button('shield','Shield',selectable,'act(&quot;reserve&quot;,true)')
 return '<div class="bar defenses">'+content+'<span>'+p.reboots+' credit'+(p.reboots===1?'':'s')+'<br>Clutch '+Math.round(clutchLimit(live().length,p)*100)+'%</span></div>'}
 function reserve(on){
 if(paused||drag||!['aim','offer'].includes(phase)||!current().reboots)return
@@ -208,7 +208,7 @@ if(!offers.length){turn=resumeTurn;return next()}
 turn=offers.shift();phase='offer';hud();if(turn>=humans)timer=.9}
 function meter(p){
 if(p.power>=100){
-if(p.i<humans&&['aim','offer'].includes(phase))return '<button style="background:#7320ca;color:white;padding:9px 13px;box-shadow:0 0 16px #ca71ff;white-space:nowrap" onclick="launch()">Use Ult</button>'
+if(p.i<humans&&['aim','offer'].includes(phase))return '<button style="background:#7320ca;color:white;padding:9px 13px;box-shadow:0 0 16px #ca71ff;white-space:nowrap" onclick="act(&quot;launch&quot;)">Use Ult</button>'
 return '<b style="color:#e1adff">ULT READY</b>'}
 return '<span style="white-space:nowrap">⚡ '+p.power+'%<br><progress style="width:62px;height:8px" max=100 value='+p.power+'></progress></span>'}
 function smooth(v){v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -457,7 +457,7 @@ function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
 let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
 function menu(){fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
-ui.innerHTML=`<section class="panel home"><small>ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><h1>PEN <em>WARS</em></h1><p>${edge===6?'Four tiles · 2×2':'One tile'}. First flick at 60% power. Last pen standing wins.</p><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>PLAY MATCH &nbsp; ➜</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">▶ Preview ultimate</button></section>`
+ui.innerHTML=`<section class="panel home"><small>ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><h1>PEN <em>WARS</em></h1><p>${edge===6?'Four tiles · 2×2':'One tile'}. First flick at 60% power. Last pen standing wins.</p><div class=row><button style="background:#173843;color:white" onclick="form()">Host Game</button><button style="background:#80edd1" onclick="form(true)">Join Game</button></div><hr style="margin:18px 0;border:1px solid #dbd6c4"><small>PLAY ON THIS DEVICE</small><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>PLAY LOCAL &nbsp; ➜</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">▶ Preview ultimate</button></section>`
 $('num').onchange=()=>{let all=humans===count;count=+$('num').value;humans=all?count:min(count,humans);menu()}
 $('hum').innerHTML=Array.from({length:count},(_,i)=>'<option '+(i+1===humans?'selected':'')+'>'+(i+1)+'</option>').join('')
 $('hum').onchange=()=>{humans=+$('hum').value;menu()}
@@ -468,11 +468,11 @@ function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>2�
 function begin(){try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
-if(humans===1)return aim()
+if(online||humans===1)return aim()
 phase='pass';panel(`<small>PASS THE DEVICE</small><h2 style="border-left:10px solid ${colors[turn]};padding-left:10px">${p.name}</h2><button class=go onclick="aim()">I'M READY</button>`)}
 function aim(){phase='aim';hud()}
-function hud(){let p=current();ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Ⅱ</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="offerNext()">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
-function pause(){drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
+function hud(){let p=current();ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Ⅱ</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
+function pause(){if(online){if(confirm('Leave this room? Leaving ends the current match.'))leaveRoom();return}drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 function shoot(x,y,spin=0){rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(){let p=current(),others=live().filter(q=>q!==p)
 if(p.power===100)return launch()
@@ -482,6 +482,213 @@ return shoot(l*cos(a),l*sin(a))}
 
 let q=others.sort((a,b)=>hypot(a.x-p.x,a.y-p.y)-hypot(b.x-p.x,b.y-p.y))[0],d=hypot(q.x-p.x,q.y-p.y),a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.28,l=min(9.95,Math.sqrt(10.6*(d+(edge===6?4.7:2.1)+Math.random()*.6)))
 shoot(l*cos(a),l*sin(a),(Math.random()-.5)*2)}
+let pending=[],reports=[],saved=null
+function respawn(p){
+let candidates=starts.map(([x,y,a])=>({x,y,a:a*PI/180}))
+candidates.unshift(candidates[p.i])
+for(let j=0;j<12;j++)for(let k=0;k<4;k++){
+let a=k*PI/2,d=(j-5.5)*.46*edge/3
+candidates.push({x:(edge-.2)*cos(a)-d*sin(a),y:(edge-.2)*sin(a)+d*cos(a),a:a+PI/2})}
+for(let x=-2;x<=2;x+=.5)for(let y=-2;y<=2;y+=.5)candidates.push({x,y,a:0})
+let others=live(),spot=candidates.find(o=>others.every(q=>hypot(q.x-o.x,q.y-o.y)>1.81))
+if(!spot)spot=candidates.find(o=>others.every(q=>{
+let c={...o,u:0,v:0,w:0};collide(c,{...q,u:0,v:0,w:0});return c.x===o.x&&c.y===o.y}))
+if(!spot)return false
+Object.assign(p,spot,{live:true,armed:false,reboots:p.reboots-1,u:0,v:0,w:0,lastPose:{...spot},close:1})
+p.fresh=true;events.push({landing:p});return true}
+function rebootChoice(use){
+if(phase!=='reboot'||!pending.length)return
+let p=pending.shift()
+if(use)respawn(p)
+rebootPrompt()}
+function rebootPrompt(){
+while(pending.length&&pending[0].i>=humans)respawn(pending.shift())
+if(!pending.length)return afterReboots()
+phase='reboot';let p=pending[0]
+panel(`<small>OUT OF BOUNDS</small><h2 style="border-left:9px solid ${colors[p.i]};padding-left:10px">${p.name}</h2><p>You have ${p.reboots} credit${p.reboots===1?'':'s'}. Glide back into play with ${p.power}% ultimate charge and keep your place in the turn order.</p><button class=go onclick="act(&quot;rebootChoice&quot;,true)">${abilityIcon('reboot')}Reboot • spend 1</button><button class=go onclick="act(&quot;rebootChoice&quot;,false)">Stay out this match</button>`);ui.insertAdjacentHTML('beforeend',defenseBar(p,'out'))}
+function settle(){saved=null;shots++;until=0
+
+const survivors=live();let forced=0
+for(let p of survivors){let r=remaining(p,survivors.length)
+let moved=!p.lastPose||hypot(p.x-p.lastPose.x,p.y-p.lastPose.y,p.a-p.lastPose.a)>1e-6
+p.lastPose={x:p.x,y:p.y,a:p.a}
+if(moved&&r>1&&r>p.close){if(!saved||r===3)saved=p;if(p!==current())forced++;let amt=r===3?rates.nib:rates.clutch;p.power=min(100,p.power+amt);tone(1300,.2)}
+if(moved)p.close=r}
+current().forced+=forced;current().bonusPoints+=rates.limit*forced
+pending=pending.filter(p=>p.reboots>0);rebootPrompt()}
+function afterReboots(){rates=rewardRates(live().length);
+const survivors=live(),msg=reports;reports=[]
+offers=survivors.length>1?survivors.filter(p=>p.power===100&&!p.charged).map(p=>p.i):[]
+resumeTurn=turn
+for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
+notice=''
+if(msg.length&&!offers.length)announce(msg.join(' · '))
+if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:.8;hud()}
+function next(){if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="online?sendRoom('rematch'):begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
+do{turn=(turn+1)%count}while(!current().live);ready()}
+
+let surface=$('h')
+surface.onpointerdown=e=>{if((online&&(online.sync||processing||online.seat!==turn))||phase!=='aim'||paused||drag||e.button!==0)return
+surface.setPointerCapture(e.pointerId);let [x,y]=floor(e.clientX,e.clientY),p=current()
+drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,offset:hypot(x-p.x,y-p.y)<1.05?max(-.8,min(.8,(x-p.x)*cos(p.a)+(y-p.y)*sin(p.a))):0}}
+surface.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return
+let [x,y]=floor(e.clientX,e.clientY),dx=x-drag.x,dy=y-drag.y,d=hypot(dx,dy),p=current()
+let px=hypot(e.clientX-drag.sx,e.clientY-drag.sy),limit=min(300,min(W,H)*.36)
+let speed=px<7?0:10*min(1,px/limit),k=speed/(d||1)
+drag.u=dx*k;drag.v=dy*k;drag.w=drag.offset*(drag.v*cos(p.a)-drag.u*sin(p.a))*1.8}
+surface.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;surface.onpointermove(e)
+if(hypot(drag.u,drag.v)>0){let {u,v,w}=drag;drag=null;act('shoot',u,v,w)}else drag=null}
+surface.onpointercancel=()=>drag=null
+window.onkeydown=e=>{if(e.key==='Escape')drag=null}
+function line(a,b,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+function render(){displayPower();camera();let {classroom,seats,wreck}=edge===6?bigRoom:smallRoom;classroom();if(ruined)wreck();else seats()
+if(fx?.landing){glideScene();return}
+if(fx?.caster&&!fx.hit){
+for(let q of live())if(q!==fx.caster)models[q.i](q.x,q.y,q.a)
+ctx.drawImage(gl.canvas,0,0,W,H);inferno();return}
+if(home){let [x,y]=project(0,edge===6?15:11.4,5.6);ctx.fillStyle='#fffce2';ctx.textAlign='center';ctx.font='italic bold '+F*.054+'px Georgia';ctx.fillText('Pen Wars',x,y)}
+for(let p of live()){
+if(fx?.hit&&p===fx.caster){
+let drop=1-smooth((fx.t-strikeAt)/1.22)
+gl.uniform2f(loc('fly'),4.9*drop,-1.39*drop);models[p.i](p.x*(1-drop),p.y*(1-drop),p.a*(1-drop));gl.uniform2f(loc('fly'),0,0)
+}else models[p.i](p.x,p.y,p.a)
+if(home||fx||phase==='pass')continue
+let [x,y]=project(p.x,p.y,.15),c=colors[p.i]
+if(p.fresh&&p!==current()){
+ctx.beginPath();ctx.arc(x,y,F/D*1.05,0,PI*2);ctx.strokeStyle='#00768a';ctx.lineWidth=5;ctx.stroke()
+ctx.strokeStyle='#82ffff';ctx.lineWidth=2;ctx.stroke()}
+if(p===current()&&phase==='aim'&&(!online||online.seat===turn)){ctx.beginPath();ctx.arc(x,y,F/D*1.02,0,PI*2);ctx.setLineDash([5,6]);ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])
+if(drag){let {u,v,w}=drag,d=hypot(u,v),a=project(p.x+u*(.32*shotScale()),p.y+v*(.32*shotScale()),.16),angle=Math.atan2(a[1]-y,a[0]-x)
+if(d>0){for(let [col,width] of [['white',9],[c,5]]){line([x,y],a,col,width);for(let s of [-1,1])line(a,[a[0]-15*cos(angle+s*.6),a[1]-15*sin(angle+s*.6)],col,width)}
+ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillStyle='#173843';ctx.fillText(Math.round(d*10*shotScale())+'%'+(abs(w)>1?' ↻':''),x,y-25)}}}
+ctx.beginPath();ctx.arc(x,y,10,0,2*PI);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText(p.i+1,x,y+4)}
+if(fx){cinematic();if(fx.hit)bubbles();return}
+if(phase==='rest'&&saved&&!paused){
+let p=saved,w=min(260,W*.62,H*.47),h=w*.55,u=(W-w)/2,v=(H-h)/2,k=w/2.2
+ctx.save();ctx.fillStyle='#173843';ctx.fillRect(u-4,v-4,w+8,h+8);ctx.beginPath();ctx.rect(u,v,w,h);ctx.clip()
+ctx.fillStyle='#b7aa99';ctx.fillRect(u,v,w,h)
+ctx.translate(W/2,H/2);ctx.scale(k,-k);ctx.rotate(-p.a);ctx.translate(-p.x,-p.y)
+ctx.fillStyle='#fff3d8';ctx.fillRect(-edge,-edge,2*edge,2*edge);ctx.lineWidth=.018;ctx.strokeStyle='#173843';ctx.strokeRect(-edge,-edge,2*edge,2*edge)
+ctx.translate(p.x,p.y);ctx.rotate(p.a)
+for(let [a,b,r,R,c] of pen){ctx.fillStyle={ink:colors[p.i],dark:'#182d35',silver:'#91a3ab'}[c];ctx.beginPath();ctx.moveTo(a,r);ctx.lineTo(b,R);ctx.lineTo(b,-R);ctx.lineTo(a,-r);ctx.closePath();ctx.fill()}
+ctx.restore();ctx.fillStyle='#173843';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('EDGE CAM  /  '+(p.close===3?'NIB SAVE':'CLUTCH'),W/2,v+18)}
+if(notice&&performance.now()<until&&!paused&&['rest','move','aim','offer'].includes(phase)){if(!$('toast'))ui.insertAdjacentHTML('beforeend','<div id=toast></div>');$('toast').innerHTML=notice}else $('toast')?.remove()}
+function engine(roster,old,op,args){
+const {cos,sin,abs,min,max,hypot,PI}=Math,online=true,colors=["#157aff", "#ff453b", "#0ab47c", "#ffac06", "#995cff", "#ef3d99", "#02bacc", "#a47b54"],poses=[[0, -3, 90], [0, 3, -90], [-3, 0, 0], [3, 0, 180], [-3, -3, 45], [3, 3, -135], [3, -3, 135], [-3, 3, -45]]
+let edge,starts,home=false
+const hud=()=>{},tone=hud,soundBlast=hud,announce=hud,defensePrompt=hud,sceneControls=hud,panel=hud,defenseBar=hud,abilityIcon=hud,ui={insertAdjacentHTML:hud}
+let players=[],turn=0,count=4,humans=1,names=[],phase='',drag=null,shots=0,timer=0,notice='',until=0,previous=0,acc=0,paused=false,mode='menu'
+const live=()=>players.filter(p=>p.live),current=()=>players[turn],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let fx=null,events=[],ruined=false,previewing=false
+
+function reserve(on){
+if(paused||drag||!['aim','offer'].includes(phase)||!current().reboots)return
+current().armed=on;hud();announce(on?'Shield armed for the next enemy ult':'Reboot selected • spend when out')}
+
+function protect(p){
+if(!p.reboots||fx.guards.includes(p))return
+p.reboots--;p.armed=false;fx.guards.push(p);tone(1000,.19)}
+function checkDefenses(){
+if(fx.checked)return
+fx.checked=true;fx.guards=[];fx.waiting=[]
+for(let p of live())if(p!==fx.caster&&p.reboots>0){
+if(p.armed||p.i>=humans)protect(p)
+else fx.waiting.push(p)}
+defensePrompt()}
+
+function defend(use){
+if(!fx?.waiting?.length)return
+let p=fx.waiting.shift()
+if(use)protect(p)
+defensePrompt()}
+
+function showEvent(){fx=events.shift();fx.t=0;phase='cinema';ui.innerHTML='<button style="position:absolute;bottom:12px;right:12px" onclick="skipScene()">Skip</button>';tone(fx.target?330:1250,.48)}
+const strikeAt=5.45
+let offers=[],resumeTurn=0
+function launch(){
+if(paused||fx||!['aim','offer','bot'].includes(phase)||!current().live||current().power<100)return
+drag=null;current().power=0;current().charged=false;offers=[];events=[{caster:current(),target:{x:0,y:0},victims:live().length-1}];showEvent()}
+function impact(){
+if(fx.hit)return
+fx.hit=true;ruined=true
+fx.victims=0
+for(let q of live())if(q!==fx.caster&&!fx.guards.includes(q)){q.live=false;fx.victims++}
+soundBlast()}
+function finishEvent(){
+let fired=fx.caster;fx=null
+if(events.length)return showEvent()
+if(previewing){previewing=false;ruined=false;return menu()}
+if(fired)return next()
+if(!saved&&offers.length)return offerNext();phase='rest';timer=saved?2.45:1.05;until=performance.now()+1500;hud()}
+function skipScene(){if(!fx)return
+if(fx.caster){checkDefenses();if(fx.waiting.length)return;impact()}finishEvent()}
+
+function offerNext(){
+if(!offers.length){turn=resumeTurn;return next()}
+turn=offers.shift();phase='offer';hud();if(turn>=humans)timer=.9}
+
+function rewardRates(n){
+const bonus=8-max(2,min(8,n))
+return {clutch:40+2*bonus,nib:65+2*bonus,ko:20+2*bonus,limit:5+bonus}}
+let rates
+function setup(){rates=rewardRates(count);edge=count>=6?6:3;starts=poses.map(([x,y,a])=>[x*edge/3,y*edge/3,a]);players=starts.slice(0,count).map(([x,y,a],i)=>({x,y,a:a*PI/180,i,displayName:names[i]||((i>=humans?'CPU ':'Player ')+(i+1)),name:esc(names[i]||((i>=humans?'CPU ':'Player ')+(i+1))),live:true,v:0,w:0,u:0,power:0,fired:false,fresh:false,bonusPoints:0,forced:0,kos:0,armed:false,reboots:0,lastPose:{x,y,a:a*PI/180},close:false}))}
+function poly(p){let c=cos(p.a),s=sin(p.a);return [[-.88,.055],[-.79,.092],[.31,.092],[.62,.083],[.815,.018],[.86,.012],[.86,-.012],[.815,-.018],[.62,-.083],[.31,-.092],[-.79,-.092],[-.88,-.055]].map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c])}
+function clutchLimit(n,p){let base=n<=2?.45:n===3?.40:n<=5?.33:.42/1.74
+return min(.65,base+(p?.bonusPoints||0)/100)}
+function remaining(p,n=live().length){let q=poly(p)
+for(let j of [0,1])for(let k of [1,-1]){let out=[]
+q.forEach((a,i)=>{let b=q[(i+1)%q.length],d=edge-k*a[j],e=edge-k*b[j]
+if(d>=0)out.push(a)
+if((d>=0)!=(e>=0))out.push(a.map((v,m)=>v+(b[m]-v)*d/(d-e)))})
+q=out}
+if(!q.length)return 0
+let t=q.map(([x,y])=>(x-p.x)*cos(p.a)+(y-p.y)*sin(p.a))
+return min(...t)>.65?3:max(...t)-min(...t)<1.74*clutchLimit(n,p)?2:1}
+function collide(p,q){
+if(hypot(p.x-q.x,p.y-q.y)>1.8)return
+let A=poly(p),B=poly(q),depth=99,nx,ny
+for(let arr of [A,B])for(let i=0;i<arr.length;i++){let a=arr[i],b=arr[(i+1)%arr.length],x=b[1]-a[1],y=a[0]-b[0],l=hypot(x,y);x/=l;y/=l
+let dot=([u,v])=>u*x+v*y,U=A.map(dot),V=B.map(dot),d=max(...U)-min(...V),e=max(...V)-min(...U)
+if(min(d,e)<=0)return
+if(min(d,e)<depth){depth=min(d,e);nx=x*(d<e?1:-1);ny=y*(d<e?1:-1)}}
+let along=([x,y])=>x*nx+y*ny,across=([x,y])=>y*nx-x*ny,T=A.map(across),R=B.map(across),side=(max(min(...T),min(...R))+min(max(...T),max(...R)))/2
+let arm=o=>across([o.x,o.y])-side,r=arm(p),s=arm(q),speed=(p.u-q.u)*nx+(p.v-q.v)*ny+p.w*r-q.w*s
+for(let [o,k,t] of [[p,-1,r],[q,1,s]]){o.x+=k*nx*depth*.501;o.y+=k*ny*depth*.501
+if(speed>0){let J=k*1.73*speed/(2+4*(r*r+s*s));o.u+=J*nx;o.v+=J*ny;o.w+=4*J*t}}
+if(speed>1)tone(420+speed*48,.045)}
+function opening(){return !current().fired}
+
+function protectedAim(u,v){
+let p=current(),d=hypot(u,v)
+if(!d||!players.some(q=>q.live&&q!==p&&q.fresh))return false
+let source=poly(p),nearest=Infinity,target=null
+for(let q of live()){
+if(q===p)continue
+let other=poly(q),enter=0,exit=Infinity
+for(let shape of [source,other])for(let i=0;i<shape.length;i++){
+let a=shape[i],b=shape[(i+1)%shape.length],nx=b[1]-a[1],ny=a[0]-b[0],speed=(nx*u+ny*v)/d
+let dot=([x,y])=>x*nx+y*ny,A=source.map(dot),B=other.map(dot)
+let lo=min(...B)-max(...A),hi=max(...B)-min(...A)
+if(abs(speed)<1e-9){if(lo>0||hi<0)exit=-1;continue}
+enter=max(enter,min(lo/speed,hi/speed));exit=min(exit,max(lo/speed,hi/speed))}
+if(enter<=exit&&enter<nearest){nearest=enter;target=q}}
+return !!target?.fresh}
+function shotScale(u=drag?.u||0,v=drag?.v||0){
+if(opening())return .6
+return protectedAim(u,v)?min(1,6/hypot(u,v)):1}
+
+function step(dt){let list=live()
+for(let p of list){p.x+=p.u*dt;p.y+=p.v*dt;p.a+=p.w*dt
+let f=max(0,1-5.3*dt/(hypot(p.u,p.v)||1));p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*dt)}
+for(let p of list)for(let q of list)if(p.i<q.i)collide(p,q)
+for(let p of list)if(!remaining(p)){p.live=false;if(p!==current()){
+let shooter=current();shooter.reboots++;shooter.kos++;shooter.bonusPoints+=rates.limit;shooter.power=min(100,shooter.power+rates.ko)
+}
+pending.push(p);tone(145,.22)}
+return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
+
+function shoot(x,y,spin=0){rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
+
 let pending=[],reports=[],saved=null
 function respawn(p){
 let candidates=starts.map(([x,y,a])=>({x,y,a:a*PI/180}))
@@ -524,62 +731,184 @@ for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
 notice=''
 if(msg.length&&!offers.length)announce(msg.join(' · '))
 if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:.8;hud()}
-function next(){if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="begin()">REMATCH</button><button class=go onclick="menu()">CHANGE PLAYERS</button>`);return}
+function next(){if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
 do{turn=(turn+1)%count}while(!current().live);ready()}
 
-let surface=$('h')
-surface.onpointerdown=e=>{if(phase!=='aim'||paused||drag||e.button!==0)return
-surface.setPointerCapture(e.pointerId);let [x,y]=floor(e.clientX,e.clientY),p=current()
-drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,offset:hypot(x-p.x,y-p.y)<1.05?max(-.8,min(.8,(x-p.x)*cos(p.a)+(y-p.y)*sin(p.a))):0}}
-surface.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return
-let [x,y]=floor(e.clientX,e.clientY),dx=x-drag.x,dy=y-drag.y,d=hypot(dx,dy),p=current()
-let px=hypot(e.clientX-drag.sx,e.clientY-drag.sy),limit=min(300,min(W,H)*.36)
-let speed=px<7?0:10*min(1,px/limit),k=speed/(d||1)
-drag.u=dx*k;drag.v=dy*k;drag.w=drag.offset*(drag.v*cos(p.a)-drag.u*sin(p.a))*1.8}
-surface.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;surface.onpointermove(e)
-if(hypot(drag.u,drag.v)>0)shoot(drag.u,drag.v,drag.w);else drag=null}
-surface.onpointercancel=()=>drag=null
-window.onkeydown=e=>{if(e.key==='Escape')drag=null}
-function line(a,b,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
-function render(){displayPower();camera();let {classroom,seats,wreck}=edge===6?bigRoom:smallRoom;classroom();if(ruined)wreck();else seats()
-if(fx?.landing){glideScene();return}
-if(fx?.caster&&!fx.hit){
-for(let q of live())if(q!==fx.caster)models[q.i](q.x,q.y,q.a)
-ctx.drawImage(gl.canvas,0,0,W,H);inferno();return}
-if(home){let [x,y]=project(0,edge===6?15:11.4,5.6);ctx.fillStyle='#fffce2';ctx.textAlign='center';ctx.font='italic bold '+F*.054+'px Georgia';ctx.fillText('Pen Wars',x,y)}
-for(let p of live()){
-if(fx?.hit&&p===fx.caster){
-let drop=1-smooth((fx.t-strikeAt)/1.22)
-gl.uniform2f(loc('fly'),4.9*drop,-1.39*drop);models[p.i](p.x*(1-drop),p.y*(1-drop),p.a*(1-drop));gl.uniform2f(loc('fly'),0,0)
-}else models[p.i](p.x,p.y,p.a)
-if(home||fx||phase==='pass')continue
-let [x,y]=project(p.x,p.y,.15),c=colors[p.i]
-if(p.fresh&&p!==current()){
-ctx.beginPath();ctx.arc(x,y,F/D*1.05,0,PI*2);ctx.strokeStyle='#00768a';ctx.lineWidth=5;ctx.stroke()
-ctx.strokeStyle='#82ffff';ctx.lineWidth=2;ctx.stroke()}
-if(p===current()&&phase==='aim'){ctx.beginPath();ctx.arc(x,y,F/D*1.02,0,PI*2);ctx.setLineDash([5,6]);ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])
-if(drag){let {u,v,w}=drag,d=hypot(u,v),a=project(p.x+u*(.32*shotScale()),p.y+v*(.32*shotScale()),.16),angle=Math.atan2(a[1]-y,a[0]-x)
-if(d>0){for(let [col,width] of [['white',9],[c,5]]){line([x,y],a,col,width);for(let s of [-1,1])line(a,[a[0]-15*cos(angle+s*.6),a[1]-15*sin(angle+s*.6)],col,width)}
-ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillStyle='#173843';ctx.fillText(Math.round(d*10*shotScale())+'%'+(abs(w)>1?' ↻':''),x,y-25)}}}
-ctx.beginPath();ctx.arc(x,y,10,0,2*PI);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText(p.i+1,x,y+4)}
-if(fx){cinematic();if(fx.hit)bubbles();return}
-if(phase==='rest'&&saved&&!paused){
-let p=saved,w=min(260,W*.62,H*.47),h=w*.55,u=(W-w)/2,v=(H-h)/2,k=w/2.2
-ctx.save();ctx.fillStyle='#173843';ctx.fillRect(u-4,v-4,w+8,h+8);ctx.beginPath();ctx.rect(u,v,w,h);ctx.clip()
-ctx.fillStyle='#b7aa99';ctx.fillRect(u,v,w,h)
-ctx.translate(W/2,H/2);ctx.scale(k,-k);ctx.rotate(-p.a);ctx.translate(-p.x,-p.y)
-ctx.fillStyle='#fff3d8';ctx.fillRect(-edge,-edge,2*edge,2*edge);ctx.lineWidth=.018;ctx.strokeStyle='#173843';ctx.strokeRect(-edge,-edge,2*edge,2*edge)
-ctx.translate(p.x,p.y);ctx.rotate(p.a)
-for(let [a,b,r,R,c] of pen){ctx.fillStyle={ink:colors[p.i],dark:'#182d35',silver:'#91a3ab'}[c];ctx.beginPath();ctx.moveTo(a,r);ctx.lineTo(b,R);ctx.lineTo(b,-R);ctx.lineTo(a,-r);ctx.closePath();ctx.fill()}
-ctx.restore();ctx.fillStyle='#173843';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('EDGE CAM  /  '+(p.close===3?'NIB SAVE':'CLUTCH'),W/2,v+18)}
-if(notice&&performance.now()<until&&!paused&&['rest','move','aim','offer'].includes(phase)){if(!$('toast'))ui.insertAdjacentHTML('beforeend','<div id=toast></div>');$('toast').innerHTML=notice}else $('toast')?.remove()}
+
+
+function ready(){current().fresh=false;phase='aim'}
+names=roster;count=humans=names.length;setup();phase='aim'
+if(old){
+players=old.players;turn=old.turn;phase=old.phase;shots=old.shots;ruined=old.ruined;offers=old.offers;resumeTurn=old.resumeTurn;pending=old.pending.map(i=>players[i])
+if(old.waiting)fx={caster:current(),checked:true,waiting:old.waiting.map(i=>players[i]),guards:old.guards.map(i=>players[i])}
+if(op==='shoot'&&phase==='aim'&&args.length===3&&args.every(Number.isFinite)&&hypot(args[0],args[1])<=10.00001&&abs(args[2])<=14.41){shoot(...args);let n=0;while(step(1/180)&&++n<1260){}settle()}
+else if(op==='launch'&&['offer','aim'].includes(phase)&&current().power===100)launch()
+else if(op==='offerNext'&&phase==='offer')offerNext()
+else if(args.length===1&&typeof args[0]==='boolean'){
+if(op==='reserve'&&['aim','offer'].includes(phase))reserve(args[0])
+else if(op==='rebootChoice'&&phase==='reboot')rebootChoice(args[0])
+else if(op==='defend'&&fx?.waiting.length)defend(args[0])
+else return null
+}else return null
+for(let i=0;i<40;i++){
+if(fx){skipScene();if(fx?.waiting?.length)break}
+else if(phase==='rest'){if(offers.length)offerNext();else next()}
+else break
+}}
+let actor=fx?.waiting?.[0]?.i??pending[0]?.i??turn
+return {turn,phase,shots,players,ruined,offers,resumeTurn,actor,pending:pending.map(p=>p.i),waiting:fx?.waiting?.map(p=>p.i),guards:fx?.guards?.map(p=>p.i)}
+}
+let online=null,processing=false,peer=null,hostConn=null,matchRoom=null,queue=[],peers=[],deadline,attempt=0
+function loadPeer(){
+if(window.Peer)return Promise.resolve()
+return new Promise((resolve,reject)=>{
+let s=document.createElement('script')
+s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+s.onload=()=>window.Peer?resolve():reject()
+s.onerror=()=>{s.remove();reject()}
+document.head.append(s)})}
+function shut(){
+attempt++;clearTimeout(deadline);let p=peer;peer=null;hostConn=null;matchRoom=null;online=null;queue=[];peers=[];processing=false
+if(p)p.destroy()}
+function leaveRoom(){shut();history.replaceState(null,'',location.pathname);names=[];count=4;humans=1;menu()}
+function fail(message){
+shut();panel('<small>PEN WARS • ONLINE</small><h2>Room unavailable</h2><p>'+esc(message)+'</p><button class=go onclick="leaveRoom()">Main menu</button>')}
+function openRoom(join,code,name){
+let id=++attempt
+deadline=setTimeout(()=>{if(attempt===id)fail('Connection timed out. Check the room code and try another network.')},22000)
+loadPeer().then(()=>{
+if(id!==attempt)return
+if(!join)code=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
+let prefix='pw08-live-v1-'
+let p=peer=new Peer(join?undefined:prefix+code,{secure:true})
+p.on('error',e=>{
+if(p!==peer)return
+if(online&&e.type==='peer-unavailable')return
+if(e.type==='peer-unavailable')fail('Host not found. Check the code and ask the host to keep the matchRoom open.')
+else if(!online||p.destroyed)fail('Could not connect to PeerJS ('+e.type+'). Try a different network.')})
+p.on('disconnected',()=>{if(peer===p&&!p.destroyed)try{p.reconnect()}catch{}})
+p.on('open',()=>{
+if(p!==peer||online||hostConn)return
+if(!join){
+matchRoom={code,names:[name],rev:0,game:null,last:null};online={rev:0};peers=[null];publishRoom()
+}else{
+let c=hostConn=p.connect(prefix+code,{reliable:true,serialization:'json'})
+c.on('open',()=>c.send({op:'join',name}))
+c.on('close',()=>{if(c===hostConn)fail('The host closed the room or the connection dropped.')})
+c.on('error',()=>{if(c===hostConn)fail('Lost the host connection.')})
+c.on('data',data=>{if(c!==hostConn)return
+if(data?.error)return fail('That room is full or already playing.')
+if(!data||data.code!==code||!Array.isArray(data.names)||data.names.length>8||data.names.some(n=>typeof n!=='string'||n.length>12))return
+if(!online)online={rev:0}
+acceptPacket(data)})}})
+p.on('connection',c=>{
+if(join||p!==peer){c.close();return}
+c.on('data',data=>{
+if(p!==peer||!matchRoom)return
+let i=peers.indexOf(c)
+if(i<0){
+if(matchRoom.game||peers.length>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
+peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
+}else if(data?.op==='action')processAction(i,data)})
+c.on('close',()=>{
+if(p!==peer||!matchRoom)return
+let i=peers.indexOf(c);if(i<1)return
+if(matchRoom.game){matchRoom.game=null;matchRoom.last=null;fx=null;events=[];home=true;queue=[];online.sync=false}
+peers.splice(i,1);matchRoom.names.splice(i,1);publishRoom()})})
+}).catch(()=>{if(id===attempt)fail('The online connection library could not load. Check your connection and try again.')})}
+function publishRoom(){
+matchRoom.rev++
+for(let i=peers.length-1;i>=0;i--){
+let data=JSON.parse(JSON.stringify({...matchRoom,seat:i}))
+if(i){if(peers[i].open)peers[i].send(data)}
+else acceptPacket(data)}}
+function acceptPacket(r){
+clearTimeout(deadline);processing=false
+if(!online.code)history.replaceState(null,'','#room='+r.code)
+if(r.game){
+if(!Array.isArray(r.game.players)||r.game.players.length!==r.names.length)return
+r.game.players.forEach((p,i)=>{p.name=esc(r.names[i]);p.displayName=r.names[i];p.i=i})
+if(r.last&&(!Object.hasOwn(actions,r.last.action)||!Array.isArray(r.last.args)))return
+}else{queue=[];fx=null;drag=null;events=[];home=true;phase='menu'}
+if(online.sync&&r.game)queue.push(r)
+else receive(r)}
+function processAction(i,m){
+if(!matchRoom?.game||matchRoom.game.actor!==i||m.rev!==matchRoom.rev||!Object.hasOwn(actions,m.action)||!Array.isArray(m.args)||m.args.length>3)return
+let next=engine(matchRoom.names,JSON.parse(JSON.stringify(matchRoom.game)),m.action,m.args)
+if(!next)return
+matchRoom.last={action:m.action,args:m.args};matchRoom.game=next;publishRoom()}
+function sendRoom(op,action,args=[]){
+if(!online||processing||online.sync)return
+if(op==='start'||op==='rematch'){
+if(!matchRoom||peers.length<2||matchRoom.game&&matchRoom.game.phase!=='end')return
+matchRoom.game=engine(matchRoom.names);matchRoom.last=null;publishRoom();return}
+let msg={op,action,args,rev:online.rev}
+if(matchRoom)processAction(0,msg)
+else if(hostConn?.open){processing=true;hostConn.send(msg)}
+else fail('Host disconnected.')}
+function invite(){
+let url=location.origin+location.pathname+'#room='+online.code
+if(!navigator.clipboard)return prompt('Copy this invite link',url)
+navigator.clipboard.writeText(url).then(()=>{if($('copy'))$('copy').textContent='Copied!';else prompt('Copy invite link',url)}).catch(()=>prompt('Copy invite link',url))}
+
+
+function form(join=false,code=''){
+panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%;text-transform:uppercase" id=pin maxlength=8></label>':'<p>Invite up to seven friends. Start when everyone is here.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'JOIN ROOM':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
+if(join)$('pin').value=code
+$('connect').onclick=async()=>{
+let name=$('nick').value.trim(),pin=join?$('pin').value.trim().toUpperCase():''
+try{audio??=new AudioContext();audio.resume()}catch{}
+if(!name){$('msg').textContent='Enter your name.';return}
+if(join&&!/^[A-Z2-9]{8}$/.test(pin)){$('msg').textContent='Enter the eight-character code.';return}
+$('connect').disabled=true;$('msg').textContent=join?'Connecting to host…':'Opening room…'
+openRoom(join,pin,name)
+}}
+function lobby(){
+let r=online
+panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><button id=copy onclick="invite()">Copy invite link</button><p>Share this link or code. Keep this tab open. If a player disconnects, the match returns to the lobby.</p>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start match</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
+function restore(g){
+names=online.names;count=humans=names.length;setup();home=false;paused=false;drag=null;fx=null;events=[];saved=null;reports=[];offers=g.offers;resumeTurn=g.resumeTurn;shots=g.shots;turn=g.turn;ruined=g.ruined;players=g.players;phase=g.phase;pending=g.pending.map(i=>players[i]);until=0;rates=rewardRates(live().length)
+if(g.waiting){fx={caster:current(),target:{x:0,y:0},t:2.12,checked:true,waiting:g.waiting.map(i=>players[i]),guards:g.guards.map(i=>players[i])};defensePrompt()}
+else if(phase==='reboot')rebootPrompt()
+else if(phase==='end')next()
+else hud()
+watchTurn()}
+function watchTurn(){
+if(!online?.game)return
+let r=online,g=r.game
+if(g.phase==='end'){panel('<small>FINAL BELL</small><h2>'+(live().length?live()[0].name+' wins!':'Draw')+'</h2>'+(r.seat===0?'<button class=go onclick="sendRoom(\'rematch\')">Rematch</button>':'<p>Waiting for a rematch…</p>')+'<button class=go onclick="leaveRoom()">Leave</button>');return}
+if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="invite()">Invite</button><button onclick="leaveRoom()">Leave</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
+function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
+function receive(r){
+if(!online||r.same||r.rev<=online.rev)return
+let prev=online;online=r
+if(!r.game)return lobby()
+if(prev.game&&r.last&&r.rev===prev.rev+1){
+let {action,args}=r.last
+drag=null;ui.innerHTML=''
+actions[action](...args)
+if(animating()){online.sync=true;return}}
+restore(r.game)}
+const actions={shoot,reserve,launch,offerNext,defend,rebootChoice}
+function act(name,...args){
+if(!online)return actions[name](...args)
+if(online.seat===online.game?.actor&&!online.sync)sendRoom('action',name,args)}
+function netTick(){
+if(!online?.sync||animating())return
+online.sync=false;restore(online.game);while(queue.length&&!online.sync)receive(queue.shift())}
 function frame(t){let dt=min(.05,(t-previous)/1000);previous=t
 if(fx){tickEvent(dt)}else if(!paused){timer-=dt
 if(phase==='bot'&&timer<=0)bot()
 if(phase==='move'){acc+=dt;while(acc>=1/180){acc-=1/180;if(!step(1/180)||timer< -7){acc=0;settle();break}}}
 if(phase==='offer'&&turn>=humans&&timer<=0)launch()
 if(phase==='rest'&&timer<=0){if(offers.length)offerNext();else next()}}
-render();requestAnimationFrame(frame)}
-menu();requestAnimationFrame(frame)
+netTick();render();requestAnimationFrame(frame)}
+function entry(){
+menu()
+if(typeof location==='undefined')return
+if(location.hash.startsWith('#room='))form(true,location.hash.slice(6))
+else if(location.hash==='#join')form(true)
+else if(location.hash==='#host')form(false)}
+entry();window.onhashchange=()=>{if(!online){shut();entry()}};requestAnimationFrame(frame)
 </script></html>
 
