@@ -1022,20 +1022,37 @@ let msg={op,action,args,rev:online.rev}
 if(matchRoom)processAction(0,msg)
 else if(hostConn?.open){processing=true;hostConn.send(msg)}
 else fail('Host disconnected.')}
-function invite(){
-let url=location.origin+location.pathname+'#room='+online.code
-if(!navigator.clipboard)return prompt('Copy this invite link',url)
-navigator.clipboard.writeText(url).then(()=>{if($('copy'))$('copy').textContent='Copied!';else prompt('Copy invite link',url)}).catch(()=>prompt('Copy invite link',url))}
-
-
+function readRoomCode(value){
+ const text=value.trim().replace(/[\u200b-\u200f\ufeff]/g,'')
+ const code=text.match(/(?:[#?&]room=)([a-z2-9]{8})(?=$|[&\s.,!?)])/i)?.[1]||text
+ return /^[A-Z2-9]{8}$/i.test(code)?code.toUpperCase():''
+}
+async function invite(codeOnly=false){
+ const data=codeOnly?online.code:location.origin+location.pathname+location.search+'#room='+online.code
+ const button=$(codeOnly?'copyCode':'copy'),label=codeOnly?'Copy code':'Copy invite link'
+ if(!button)return prompt(label,data)
+ try{
+ await navigator.clipboard.writeText(data)
+ button.textContent=codeOnly?'Code copied!':'Link copied!'
+ setTimeout(()=>button.textContent=label,1800)
+ }catch{prompt(label,data)}
+}
 function openRoomScreen(join=false,code=''){
-panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%;text-transform:uppercase" id=pin maxlength=8></label>':'<p>Invite friends or add bots in the lobby. Up to eight pens can play.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
-if(join)$('pin').value=code
+panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%" id=pin placeholder="Code or invite link" autocapitalize=characters spellcheck=false autocomplete=off></label>':'<p>Invite friends or add bots in the lobby. Up to eight pens can play.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
+if(join){
+ const field=$('pin')
+ field.value=readRoomCode(code)
+ field.oninput=()=>{let parsed=readRoomCode(field.value);if(parsed)field.value=parsed;$('msg').textContent=''}
+ field.onpaste=e=>{
+ let parsed=readRoomCode(e.clipboardData?.getData('text/plain')||'')
+ if(parsed){e.preventDefault();field.value=parsed;field.oninput()}
+ }
+}
 $('connect').onclick=async()=>{
-let name=$('nick').value.trim(),pin=join?$('pin').value.trim().toUpperCase():''
+let name=$('nick').value.trim(),pin=join?readRoomCode($('pin').value):''
 try{audio??=new AudioContext();audio.resume()}catch{}
 if(!name){$('msg').textContent='Enter your name.';return}
-if(join&&!/^[A-Z2-9]{8}$/.test(pin)){$('msg').textContent='Enter the eight-character code.';return}
+if(join&&!pin){$('msg').textContent='Paste a room invite link or enter the eight-character code.';return}
 $('connect').disabled=true;$('msg').textContent=join?'Connecting to host…':'Opening room…'
 openRoom(join,pin,name)
 }}
@@ -1043,7 +1060,7 @@ function lobby(){
 let r=online,n=r.bots||0,real=r.names.length-n
 let options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
 let selector=r.seat===0?'<label style="padding:8px 12px;background:#e0f3eb;border-radius:12px">Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
-panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><button id=copy onclick="invite()">Copy invite link</button><p>Keep this tab open. A disconnect returns everyone to the lobby.</p>${selector}<small>${real} HUMAN${real===1?"":"S"} · ${n} BOT${n===1?"":"S"} · ${8-r.names.length} FREE</small>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+(i>=real?' <small>CPU</small>':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
+panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p>Keep this tab open. A disconnect returns everyone to the lobby.</p>${selector}<small>${real} HUMAN${real===1?"":"S"} · ${n} BOT${n===1?"":"S"} · ${8-r.names.length} FREE</small>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+(i>=real?' <small>CPU</small>':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
 function restore(g){
 names=online.names;count=humans=names.length;setup();home=false;paused=false;drag=null;fx=null;events=[];saved=null;reports=[];offers=g.offers;resumeTurn=g.resumeTurn;shots=g.shots;turn=g.turn;ruined=g.ruined;pit=g.pit;players=g.players;phase=g.phase;pending=g.pending.map(i=>players[i]);until=0;rates=rewardRates(live().length)
 if(g.waiting){fx={caster:current(),target:{x:0,y:0},t:2.12,checked:true,waiting:g.waiting.map(i=>players[i]),guards:g.guards.map(i=>players[i])};defensePrompt()}
