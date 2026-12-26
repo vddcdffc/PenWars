@@ -58,7 +58,7 @@ for(let [x,t] of [[a,r],[b,R]])face(color,.77,[x,0,.112],pt(x,t,i),pt(x,t,i+1))}
 box('#eef5fa',-.41,0,.215,.46,.042,.028);box('#354655',-.623,0,.2,.05,.05,.05)
 return mesh()})
 let W,H,F,D,S,C,X,Y,home=true,overhead=false
-function camera(){W=innerWidth;H=innerHeight;let r=min(devicePixelRatio,2)
+function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,2)
 for(let el of [$('g'),$('h')])if(el.width!==Math.round(W*r)||el.height!==Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}
 ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);gl.viewport(0,0,$('g').width,$('g').height);gl.clearColor(.71,.87,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 D=home?(edge===6?15:11):(edge===6?26:18);S=home?.46:overhead?1:.91;C=Math.sqrt(1-S*S);X=home&&W>=850?W*.66:W*.5;Y=home?H*.64:H*.47
