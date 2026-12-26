@@ -504,7 +504,7 @@ function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
 let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
 function menu(){fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
-ui.innerHTML=`<section class="panel home"><small>ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><h1>PEN <em>WARS</em></h1><p>Four tiles · Gulag for 4–8 pens. Last pen standing wins.</p><div class=row><button style="background:#173843;color:white" onclick="form()">Host Game</button><button style="background:#80edd1" onclick="form(true)">Join Game</button></div><hr style="margin:18px 0;border:1px solid #dbd6c4"><small>PLAY ON THIS DEVICE</small><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>PLAY LOCAL &nbsp; ➜</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">▶ Preview ultimate</button></section>`
+ui.innerHTML=`<section class="panel home"><small>ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><h1>PEN <em>WARS</em></h1><p>Four tiles · Gulag for 4–8 pens. Last pen standing wins.</p><div class=row><button style="background:#173843;color:white" onclick="openRoomScreen()">Host Game</button><button style="background:#80edd1" onclick="openRoomScreen(true)">Join Game</button></div><hr style="margin:18px 0;border:1px solid #dbd6c4"><small>PLAY ON THIS DEVICE</small><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>PLAY LOCAL &nbsp; ➜</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">▶ Preview ultimate</button></section>`
 $('num').onchange=()=>{let all=humans===count;count=+$('num').value;humans=all?count:min(count,humans);menu()}
 $('hum').innerHTML=Array.from({length:count},(_,i)=>'<option '+(i+1===humans?'selected':'')+'>'+(i+1)+'</option>').join('')
 $('hum').onchange=()=>{humans=+$('hum').value;menu()}
@@ -1006,7 +1006,7 @@ if(!navigator.clipboard)return prompt('Copy this invite link',url)
 navigator.clipboard.writeText(url).then(()=>{if($('copy'))$('copy').textContent='Copied!';else prompt('Copy invite link',url)}).catch(()=>prompt('Copy invite link',url))}
 
 
-function form(join=false,code=''){
+function openRoomScreen(join=false,code=''){
 panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%;text-transform:uppercase" id=pin maxlength=8></label>':'<p>Invite up to seven friends. Start when everyone is here.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
 if(join)$('pin').value=code
 $('connect').onclick=async()=>{
@@ -1060,9 +1060,9 @@ netTick();render();requestAnimationFrame(frame)}
 function entry(){
 menu()
 if(typeof location==='undefined')return
-if(location.hash.startsWith('#room='))form(true,location.hash.slice(6))
-else if(location.hash==='#join')form(true)
-else if(location.hash==='#host')form(false)}
+if(location.hash.startsWith('#room='))openRoomScreen(true,location.hash.slice(6))
+else if(location.hash==='#join')openRoomScreen(true)
+else if(location.hash==='#host')openRoomScreen(false)}
 entry();window.onhashchange=()=>{if(!online){shut();entry()}};requestAnimationFrame(frame)
 </script></html>
 
