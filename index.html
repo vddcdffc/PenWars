@@ -19,7 +19,7 @@ const {room,pen,colors,poses}={"room":[["Terrazzo","#d9cbb6",-24,-12,-0.07,5.96,
 if(!gl){ui.innerHTML='<div class=panel>Enable WebGL in your browser to play Pen Wars.</div>';throw Error('WebGL')}
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,obj;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,1.05*d-2.0,d);v=col;}`)
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,obj;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,1.05*d-2.0,d);v=col;}`)
 shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
 let loc=n=>gl.getUniformLocation(prog,n),obj=loc('obj'),verts=[]
@@ -58,6 +58,19 @@ for(let [x,t] of [[a,r],[b,R]])face(color,.77,[x,0,.112],pt(x,t,i),pt(x,t,i+1))}
 box('#eef5fa',-.41,0,.215,.46,.042,.028);box('#354655',-.623,0,.2,.05,.05,.05)
 return mesh()})
 let W,H,F,D,S,C,X,Y,home=true,overhead=false
+let vc=1,vs=0
+function playerView(){
+ vc=1;vs=0
+ if(!home&&online?.game){
+ if(inside()){
+ if(pit.pair[1]?.i===online.seat)vc=-1
+ }else if(!fx?.landing&&!(fx?.caster&&!fx.hit)){
+ let [x,y]=starts[online.seat],d=hypot(x,y)
+ vc=-y/d;vs=-x/d
+ if(x&&y)F*=.73
+ }}
+ gl.uniform2f(loc('viewAxis'),vc,vs)
+}
 function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,2)
 for(let el of [$('g'),$('h')])if(el.width!==Math.round(W*r)||el.height!==Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}
 ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);gl.viewport(0,0,$('g').width,$('g').height);gl.clearColor(.71,.87,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -70,9 +83,9 @@ if(fx?.caster&&!fx.hit)flightPose()
 if(fx?.hit){let b=fx.t-strikeAt;Y+=H*.32*(1-smooth(b/.64));F*=1-.29*min(1,b*6)*min(1,max(0,(1.96-b)*2))
 if(!reduced){let shake=17*Math.exp(-5*b);X+=shake*sin(b*92);Y+=shake*cos(b*122)}}
 if(inside()){D=14;S=spectator()?.63:.84;C=Math.sqrt(1-S*S);X=W/2;Y=H*.53;F=D*min(W/7.9,H/9.6)}
-gl.uniform4f(loc('cam'),D,S,C,1-2*Y/H);gl.uniform3f(loc('lens'),2*F/W,2*F/H,2*X/W-1)}
-function project(x,y,z=0){let k=F/(D+y*C-z*S);return [X+x*k,Y-(y*S+z*C)*k]}
-function floor(x,y){let v=(Y-y)/F,b=v*D/(S-v*C);return [(x-X)*(D+b*C)/F,b]}
+playerView();gl.uniform4f(loc('cam'),D,S,C,1-2*Y/H);gl.uniform3f(loc('lens'),2*F/W,2*F/H,2*X/W-1)}
+function project(a,b,z=0){let x=vc*a-vs*b,y=vs*a+vc*b,k=F/(D+y*C-z*S);return [X+x*k,Y-(y*S+z*C)*k]}
+function floor(x,y){let v=(Y-y)/F,b=v*D/(S-v*C);let a=(x-X)*(D+b*C)/F;return [vc*a+vs*b,vc*b-vs*a]}
 
 let players=[],turn=0,count=4,humans=1,names=[],phase='',drag=null,shots=0,timer=0,notice='',until=0,previous=0,acc=0,paused=false,mode='menu'
 const live=()=>players.filter(p=>p.live),current=()=>players[turn],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -523,14 +536,14 @@ if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Ⅱ</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
 function pause(){if(online){if(confirm('Leave this room? Leaving ends the current match.'))leaveRoom();return}drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 function shoot(x,y,spin=0){if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
-function bot(){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shoot(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
-if(p.power===100)return launch()
+function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
+if(p.power===100)return ultAction()
 if(opening()){
 let a=Math.atan2(-p.y,-p.x)+(Math.random()-.5)*.68,l=7.5+Math.random()*2.5
-return shoot(l*cos(a),l*sin(a))}
+return shootAction(l*cos(a),l*sin(a))}
 
 let q=others.sort((a,b)=>hypot(a.x-p.x,a.y-p.y)-hypot(b.x-p.x,b.y-p.y))[0],d=hypot(q.x-p.x,q.y-p.y),a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.28,l=min(9.95,Math.sqrt(10.6*(d+(edge===6?4.7:2.1)+Math.random()*.6)))
-shoot(l*cos(a),l*sin(a),(Math.random()-.5)*2)}
+shootAction(l*cos(a),l*sin(a),(Math.random()-.5)*2)}
 let pending=[],reports=[],saved=null
 function respawn(p){
 let candidates=starts.map(([x,y,a])=>({x,y,a:a*PI/180}))
@@ -615,7 +628,7 @@ function buildCage(){
  return mesh()
 }
 function pitDraw(){
- cage??=buildCage();cage()
+ cage??=buildCage();gl.uniform2f(loc('viewAxis'),1,0);cage();gl.uniform2f(loc('viewAxis'),vc,vs)
  let g=ctx,t=performance.now(),seat=online?.seat??pit.line[0],watch=spectator()
  g.save();g.textAlign='center'
  function caption(s,y,c='#fff4d2',n=17){
@@ -670,7 +683,8 @@ if(p===current()&&phase==='aim'&&(!online||online.seat===turn)){ctx.beginPath();
 if(drag){let {u,v,w}=drag,d=hypot(u,v),a=project(p.x+u*(.32*shotScale()),p.y+v*(.32*shotScale()),.16),angle=Math.atan2(a[1]-y,a[0]-x)
 if(d>0){for(let [col,width] of [['white',9],[c,5]]){line([x,y],a,col,width);for(let s of [-1,1])line(a,[a[0]-15*cos(angle+s*.6),a[1]-15*sin(angle+s*.6)],col,width)}
 ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillStyle='#173843';ctx.fillText(Math.round(d*10*shotScale())+'%'+(abs(w)>1?' ↻':''),x,y-25)}}}
-ctx.beginPath();ctx.arc(x,y,10,0,2*PI);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText(p.i+1,x,y+4)}
+ctx.beginPath();ctx.arc(x,y,10,0,2*PI);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText(p.i+1,x,y+4)
+if(online?.seat===p.i){ctx.save();ctx.font='900 11px Arial';ctx.lineWidth=4;ctx.strokeStyle='#143541';ctx.strokeText('YOU',x,y+24);ctx.fillText('YOU',x,y+24);ctx.restore()}}
 if(fx){cinematic();if(fx.hit)bubbles();return}
 if(phase==='rest'&&saved&&!paused){
 let p=saved,w=min(260,W*.62,H*.47),h=w*.55,u=(W-w)/2,v=(H-h)/2,k=w/2.2
@@ -944,7 +958,7 @@ p.on('disconnected',()=>{if(peer===p&&!p.destroyed)try{p.reconnect()}catch{}})
 p.on('open',()=>{
 if(p!==peer||online||hostConn)return
 if(!join){
-matchRoom={code,names:[name],rev:0,game:null,last:null};online={rev:0};peers=[null];publishRoom()
+matchRoom={code,bots:0,names:[name],rev:0,game:null,last:null};online={rev:0};peers=[null];publishRoom()
 }else{
 let c=hostConn=p.connect(prefix+code,{reliable:true,serialization:'json'})
 c.on('open',()=>c.send({op:'join',name}))
@@ -961,7 +975,7 @@ c.on('data',data=>{
 if(p!==peer||!matchRoom)return
 let i=peers.indexOf(c)
 if(i<0){
-if(matchRoom.game||peers.length>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
+if(matchRoom.game||peers.length+matchRoom.bots>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
 peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
 }else if(data?.op==='action')processAction(i,data)})
 c.on('close',()=>{
@@ -970,10 +984,18 @@ let i=peers.indexOf(c);if(i<1)return
 if(matchRoom.game){matchRoom.game=null;matchRoom.last=null;fx=null;events=[];home=true;queue=[];online.sync=false}
 peers.splice(i,1);matchRoom.names.splice(i,1);publishRoom()})})
 }).catch(()=>{if(id===attempt)fail('The online connection library could not load. Check your connection and try again.')})}
+function rosterNames(){
+ return matchRoom.names.concat(Array.from({length:matchRoom.bots},(_,i)=>'Bot '+(i+1)))
+}
+function chooseBots(value){
+ if(!matchRoom||matchRoom.game||online.seat!==0)return
+ let n=Number(value)
+ if(Number.isInteger(n)&&n>=0&&n<=8-peers.length){matchRoom.bots=n;publishRoom()}
+}
 function publishRoom(){
 matchRoom.rev++
 for(let i=peers.length-1;i>=0;i--){
-let data=JSON.parse(JSON.stringify({...matchRoom,seat:i}))
+let data=JSON.parse(JSON.stringify({...matchRoom,names:rosterNames(),seat:i}))
 if(i){if(peers[i].open)peers[i].send(data)}
 else acceptPacket(data)}}
 function acceptPacket(r){
@@ -988,14 +1010,14 @@ if(online.sync&&r.game)queue.push(r)
 else receive(r)}
 function processAction(i,m){
 if(!matchRoom?.game||matchRoom.game.actor!==i||m.rev!==matchRoom.rev||!Object.hasOwn(actions,m.action)||!Array.isArray(m.args)||m.args.length>3)return
-let next=engine(matchRoom.names,JSON.parse(JSON.stringify(matchRoom.game)),m.action,m.args)
+let next=engine(rosterNames(),JSON.parse(JSON.stringify(matchRoom.game)),m.action,m.args)
 if(!next)return
 matchRoom.last={action:m.action,args:m.args};matchRoom.game=next;publishRoom()}
 function sendRoom(op,action,args=[]){
 if(!online||processing||online.sync)return
 if(op==='start'||op==='rematch'){
-if(!matchRoom||peers.length<2||matchRoom.game&&matchRoom.game.phase!=='end')return
-matchRoom.game=engine(matchRoom.names);matchRoom.last=null;publishRoom();return}
+if(!matchRoom||peers.length+matchRoom.bots<2||matchRoom.game&&matchRoom.game.phase!=='end')return
+matchRoom.game=engine(rosterNames());matchRoom.last=null;publishRoom();return}
 let msg={op,action,args,rev:online.rev}
 if(matchRoom)processAction(0,msg)
 else if(hostConn?.open){processing=true;hostConn.send(msg)}
@@ -1007,7 +1029,7 @@ navigator.clipboard.writeText(url).then(()=>{if($('copy'))$('copy').textContent=
 
 
 function openRoomScreen(join=false,code=''){
-panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%;text-transform:uppercase" id=pin maxlength=8></label>':'<p>Invite up to seven friends. Start when everyone is here.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
+panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%;text-transform:uppercase" id=pin maxlength=8></label>':'<p>Invite friends or add bots in the lobby. Up to eight pens can play.</p>'}<p style="font-size:12px">Uses PeerJS and a direct connection. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
 if(join)$('pin').value=code
 $('connect').onclick=async()=>{
 let name=$('nick').value.trim(),pin=join?$('pin').value.trim().toUpperCase():''
@@ -1018,8 +1040,10 @@ $('connect').disabled=true;$('msg').textContent=join?'Connecting to host…':'Op
 openRoom(join,pin,name)
 }}
 function lobby(){
-let r=online
-panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><button id=copy onclick="invite()">Copy invite link</button><p>Share this link or code. Keep this tab open. If a player disconnects, the match returns to the lobby.</p>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
+let r=online,n=r.bots||0,real=r.names.length-n
+let options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
+let selector=r.seat===0?'<label style="padding:8px 12px;background:#e0f3eb;border-radius:12px">Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
+panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><button id=copy onclick="invite()">Copy invite link</button><p>Keep this tab open. A disconnect returns everyone to the lobby.</p>${selector}<small>${real} HUMAN${real===1?"":"S"} · ${n} BOT${n===1?"":"S"} · ${8-r.names.length} FREE</small>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+(i>=real?' <small>CPU</small>':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
 function restore(g){
 names=online.names;count=humans=names.length;setup();home=false;paused=false;drag=null;fx=null;events=[];saved=null;reports=[];offers=g.offers;resumeTurn=g.resumeTurn;shots=g.shots;turn=g.turn;ruined=g.ruined;pit=g.pit;players=g.players;phase=g.phase;pending=g.pending.map(i=>players[i]);until=0;rates=rewardRates(live().length)
 if(g.waiting){fx={caster:current(),target:{x:0,y:0},t:2.12,checked:true,waiting:g.waiting.map(i=>players[i]),guards:g.guards.map(i=>players[i])};defensePrompt()}
@@ -1047,6 +1071,19 @@ const actions={shoot,reserve,launch,offerNext,defend,rebootChoice}
 function act(name,...args){
 if(!online)return actions[name](...args)
 if(online.seat===online.game?.actor&&!online.sync)sendRoom('action',name,args)}
+let botDelay=0
+function runRoomBot(dt){
+ const game=matchRoom?.game
+ if(!game||game.phase==='end'||online?.sync||online?.rev!==matchRoom.rev||game.actor<peers.length){botDelay=0;return}
+ botDelay+=dt
+ if(botDelay<.92)return
+ botDelay=0
+ const send=(action,...args)=>processAction(game.actor,{rev:matchRoom.rev,action,args})
+ if(game.waiting?.length)return send('defend',true)
+ if(game.phase==='reboot')return send('rebootChoice',true)
+ if(game.phase==='offer')return send('launch')
+ if(game.phase==='aim')bot((x,y,w=0)=>send('shoot',x,y,w),()=>send('launch'))
+}
 function netTick(){
 if(!online?.sync||animating())return
 online.sync=false;restore(online.game);while(queue.length&&!online.sync)receive(queue.shift())}
@@ -1056,7 +1093,7 @@ if(phase==='bot'&&timer<=0)bot()
 if(phase==='move'){acc+=dt;while(acc>=1/180){acc-=1/180;if(!step(1/180)||timer< -7){acc=0;settle();break}}}
 if(phase==='offer'&&turn>=humans&&timer<=0)launch()
 if(phase==='rest'&&timer<=0){if(offers.length)offerNext();else next()}}
-netTick();render();requestAnimationFrame(frame)}
+netTick();runRoomBot(dt);render();requestAnimationFrame(frame)}
 function entry(){
 menu()
 if(typeof location==='undefined')return
