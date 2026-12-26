@@ -71,7 +71,7 @@ for(let [x,t] of [[a,r],[b,R]])face(color,.77,[x,0,.112],pt(x,t,i),pt(x,t,i+1))}
 box('#eef5fa',-.41,0,.215,.46,.042,.028);box('#354655',-.623,0,.2,.05,.05,.05)
 return mesh()})
 let W,H,F,D,S,C,X,Y,home=true,overhead=false
-let following=null,watchKey=''
+let waitView=false,following=null,watchKey=''
 function cameraSeat(){return following??online?.seat}
 function contenders(){
  return players.filter(p=>p.live||pit.line.includes(p.i)).map(p=>p.i)
@@ -79,21 +79,29 @@ function contenders(){
 function spectatorUpdate(direction=0){
  const me=online?.seat??0
  const eliminated=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&players[me]&&!players[me].live&&!pit.line.includes(me)&&!pending.some(p=>p.i===me)
- const seats=eliminated?contenders():[]
+ const place=pit.line.indexOf(me)
+ const waiting=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&place>=0&&(pit.line.length===1||place>=2)
+ if(!waiting)waitView=false
+ const seats=eliminated?contenders():waiting&&waitView?contenders().filter(i=>i!==me):[]
  if(!seats.length){
  following=null
- if(watchKey){$('watchDock').innerHTML='';watchKey=''}
+ if(waiting){
+ if(watchKey!=='wait'){
+ watchKey='wait'
+ $('watchDock').innerHTML='<div class="bar watchTop">Gulag queue<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
+ }
+ }else if(watchKey){$('watchDock').innerHTML='';watchKey=''}
  return
  }
  if(!seats.includes(following))following=seats.includes(turn)?turn:seats[0]
  if(direction)following=seats[(seats.indexOf(following)+direction+seats.length)%seats.length]
  const p=players[following],idx=pit.line.indexOf(following)
  const locationName=idx<0?'Classroom':idx>1?'Gulag queue':'Gulag'
- const key=[following,turn,seats.join(','),locationName,p.name,overhead].join('|')
+ const key=[waitView,following,turn,seats.join(','),locationName,p.name,overhead].join('|')
  if(key===watchKey)return
  watchKey=key
  const arrow=(dir,label)=>'<button aria-label="'+label+' player" onclick="spectatorUpdate('+dir+')" '+(seats.length===1?'disabled':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg></button>'
- $('watchDock').innerHTML='<div class="bar watchTop"><span>Turn · '+current().name+'</span><button onclick="overhead=!overhead">'+(overhead?'3D':'Top view')+'</button><button onclick="pause()">Menu</button></div><div class="bar bottom watchBar">'+arrow(-1,'Previous')+'<div aria-live="polite"><small>SPECTATING · '+(seats.indexOf(following)+1)+'/'+seats.length+'</small><strong><i style="background:'+colors[following]+'"></i>'+p.name+'</strong><span>'+locationName+'</span></div>'+arrow(1,'Next')+'</div>'
+ $('watchDock').innerHTML='<div class="bar watchTop"><span>Turn · '+current().name+'</span>'+(waitView?'<button onclick="waitView=false;spectatorUpdate()">Back to Gulag</button>':'')+'<button onclick="overhead=!overhead">'+(overhead?'3D':'Top view')+'</button><button onclick="pause()">Menu</button></div><div class="bar bottom watchBar">'+arrow(-1,'Previous')+'<div aria-live="polite"><small>SPECTATING · '+(seats.indexOf(following)+1)+'/'+seats.length+'</small><strong><i style="background:'+colors[following]+'"></i>'+p.name+'</strong><span>'+locationName+'</span></div>'+arrow(1,'Next')+'</div>'
 }
 window.onkeydown=e=>{
  if(following===null||e.altKey||e.ctrlKey||e.metaKey)return
@@ -113,6 +121,41 @@ function playerView(){
  }}
  gl.uniform2f(loc('viewAxis'),vc,vs)
 }
+let closeView=false
+function phoneCamera(){
+ closeView=false
+ if(home||fx||inside()||phase==='end'||overhead||min(W,H)>600)return
+ const mine=cameraSeat()??turn,p=players[mine]
+ if(!p?.live)return
+ const a=vc*p.x-vs*p.y,b=vs*p.x+vc*p.y
+ const scale=min(W/8.35,H/6.6)
+ const near=scale*(D+b*C)/D
+ const zoom=max(F/D,near)
+ const fit=(v,lo,hi)=>max(lo,min(hi,v))
+ const action=phase==='move'?smooth(min(1,-timer*3)):phase==='rest'?1:0
+ const blend=reduced?1:1-action
+ const k=zoom*D/(D+b*C)
+ let px=fit(W*.5+a*k,W*.22,W*.78)
+ let py=fit(H*.53-b*k*S,max(H*.27,min(152,H*.4)),min(H*.72,H-103))
+ X+=(px-a*k-W*.5)*blend
+ Y+=(py+b*S*k-Y)*blend
+ F+=(zoom*D-F)*blend
+ closeView=true
+}
+function edgePointer(x,y,p){
+ let top=min(127,H*.3),bottom=H-min(106,H*.26)
+ if(!closeView||x>=16&&x<=W-16&&y>=top&&y<=bottom)return false
+ let o=players[cameraSeat()??turn],[cx,cy]=project(o.x,o.y,.15)
+ let dx=x-cx,dy=y-cy
+ let k=min(1,dx?(dx>0?W-17-cx:17-cx)/dx:1,dy?(dy>0?bottom-cy:top-cy)/dy:1)
+ if(k<0)return false
+ ctx.save();ctx.translate(cx+dx*k,cy+dy*k)
+ ctx.fillStyle=colors[p.i];ctx.strokeStyle='#fff';ctx.lineWidth=2
+ ctx.save();ctx.rotate(Math.atan2(dy,dx));ctx.beginPath()
+ ctx.moveTo(15,0);ctx.lineTo(6,-8);ctx.arc(0,0,10,-.927,.927,true);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()
+ ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(p.i+1,0,4);ctx.restore();return true
+}
+
 function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,2)
 for(let el of [$('g'),$('h')])if(el.width!==Math.round(W*r)||el.height!==Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}
 ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);gl.viewport(0,0,$('g').width,$('g').height);gl.clearColor(.71,.87,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -125,7 +168,7 @@ if(fx?.caster&&!fx.hit)flightPose()
 if(fx?.hit){let b=fx.t-strikeAt;Y+=H*.32*(1-smooth(b/.64));F*=1-.29*min(1,b*6)*min(1,max(0,(1.96-b)*2))
 if(!reduced){let shake=17*Math.exp(-5*b);X+=shake*sin(b*92);Y+=shake*cos(b*122)}}
 if(inside()){D=14;S=spectator()?.63:.84;C=Math.sqrt(1-S*S);X=W/2;Y=H*.53;F=D*min(W/7.9,H/9.6)}
-playerView();gl.uniform4f(loc('cam'),D,S,C,1-2*Y/H);gl.uniform3f(loc('lens'),2*F/W,2*F/H,2*X/W-1)}
+playerView();phoneCamera();gl.uniform4f(loc('cam'),D,S,C,1-2*Y/H);gl.uniform3f(loc('lens'),2*F/W,2*F/H,2*X/W-1)}
 function project(a,b,z=0){let x=vc*a-vs*b,y=vs*a+vc*b,k=F/(D+y*C-z*S);return [X+x*k,Y-(y*S+z*C)*k]}
 function floor(x,y){let v=(Y-y)/F,b=v*D/(S-v*C);let a=(x-X)*(D+b*C)/F;return [vc*a+vs*b,vc*b-vs*a]}
 
@@ -133,10 +176,10 @@ let players=[],turn=0,count=4,humans=1,names=[],phase='',drag=null,shots=0,timer
 const live=()=>players.filter(p=>p.live),current=()=>players[turn],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let fx=null,events=[],ruined=false,previewing=false
 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-function powerControl(){return '<span style="white-space:nowrap"><span id="shotLabel">'+(opening()?'First · max 60%':'Shot')+'</span> <b id="amount">0%</b><br><progress id="force" style="width:min(34vw,150px);height:10px;accent-color:#ffbe24" max="100" value="0"></progress></span>'}
+function powerControl(){return '<span style="white-space:nowrap"><span id="shotLabel">'+(pit.active?'Gulag · max 50%':opening()?'First · max 60%':'Shot')+'</span> <b id="amount">0%</b><br><progress id="force" style="width:min(34vw,150px);height:10px;accent-color:#ffbe24" max="100" value="0"></progress></span>'}
 function displayPower(){
 if(phase!=='aim'||paused||(online&&online.seat!==turn))return
-let label=opening()?'First · max 60%':drag&&protectedAim(drag.u,drag.v)?'Reboot · max 60%':'Shot'
+let label=pit.active?'Gulag · max 50%':opening()?'First · max 60%':drag&&protectedAim(drag.u,drag.v)?'Reboot · max 60%':'Shot'
 if($('shotLabel')&&$('shotLabel').textContent!==label)$('shotLabel').textContent=label
 let n=drag?Math.round(hypot(drag.u,drag.v)*10*shotScale()):0
 if($('force')&&$('force').value!==n){$('force').value=n;$('amount').textContent=n+'%';$('force').style.accentColor=n>85?'#ff6938':'#ffbe24'}}
@@ -420,7 +463,7 @@ function duelPair(){
 }
 function fighter(){return pit.pair[pit.index]}
 function duelShot(x,y,w){
- Object.assign(fighter(),{u:x,v:y,w});phase='move';drag=null;timer=0;hud();tone(730,.08)
+ Object.assign(fighter(),{u:x*.5,v:y*.5,w:w*.5});phase='move';drag=null;timer=0;hud();tone(730,.08)
 }
 function duelDone(){
  shots++;pit.round++;
@@ -477,7 +520,7 @@ let along=([x,y])=>x*nx+y*ny,across=([x,y])=>y*nx-x*ny,T=A.map(across),R=B.map(a
 let arm=o=>across([o.x,o.y])-side,r=arm(p),s=arm(q),speed=(p.u-q.u)*nx+(p.v-q.v)*ny+p.w*r-q.w*s
 for(let [o,k,t] of [[p,-1,r],[q,1,s]]){o.x+=k*nx*depth*.501;o.y+=k*ny*depth*.501
 if(speed>0){let J=k*1.73*speed/(2+4*(r*r+s*s));o.u+=J*nx;o.v+=J*ny;o.w+=4*J*t}}
-if(speed>1)tone(420+speed*48,.045)}
+if(speed>1)tone(420+speed*48,.045);return speed}
 function opening(){return !pit.active&&!current().fired}
 const wings=colors.map(ink=>{
 function panelPoint(i,j){
@@ -537,13 +580,23 @@ enter=max(enter,min(lo/speed,hi/speed));exit=min(exit,max(lo/speed,hi/speed))}
 if(enter<=exit&&enter<nearest){nearest=enter;target=q}}
 return !!target?.fresh}
 function shotScale(u=drag?.u||0,v=drag?.v||0){
+if(pit.active)return .5
 if(opening())return .6
 return protectedAim(u,v)?min(1,6/hypot(u,v)):1}
 
 function step(dt){let list=pit.active?pit.pair:live()
 for(let p of list){p.x+=p.u*dt;p.y+=p.v*dt;p.a+=p.w*dt
 let f=max(0,1-5.3*dt/(hypot(p.u,p.v)||1));p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*dt)}
-for(let p of list)for(let q of list)if(p.i<q.i)collide(p,q)
+contactTime+=dt
+for(let p of list)for(let q of list)if(p.i<q.i){
+ const impactSpeed=collide(p,q)
+ if(impactSpeed===undefined||p.i!==turn&&q.i!==turn)continue
+ const rival=p.i===turn?q.i:p.i
+ if(impactSpeed>0&&contactTime-(shotContacts.get(rival)??-1)>.08){
+ current().bonusPoints+=live().length<=4?3:2
+ }
+ shotContacts.set(rival,contactTime)
+}
 if(pit.active){
  let size=edge;edge=2.7
  let loser=list.find(p=>!remaining(p,2));edge=size
@@ -566,7 +619,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Classroom and duel shots alternate. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. You can also choose Shield while the orb charges. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>On mobile, use Top view to see the full arena. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. Classroom and duel shots alternate. Gulag shots max out at 50% power. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. You can also choose Shield while the orb charges. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -577,7 +630,8 @@ function hud(){let p=current();
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Ⅱ</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
 function pause(){if(online){if(confirm('Leave this room? Leaving ends the current match.'))leaveRoom();return}drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
-function shoot(x,y,spin=0){if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
+let shotContacts=new Map(),contactTime=0
+function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
 if(p.power===100)return ultAction()
 if(opening()){
@@ -647,10 +701,11 @@ window.onkeydown=e=>{if(e.key==='Escape')drag=null}
 function line(a,b,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
 let cage,arrival=0,wasInside=false
 function inside(){
+ if(watchKey==="wait")return true
  if(following!==null)return pit.line.includes(following)
  return !home&&phase!=='end'&&pit&&(!online?pit.active||phase==='rest'&&pit.arriving:pit.active||pit.line.includes(online.seat))
 }
-function spectator(){return pit.line.indexOf(cameraSeat())>1}
+function spectator(){return pit.line.indexOf(cameraSeat()??(watchKey==="wait"?0:-1))>1}
 function buildCage(){
  box('#152433',0,0,-.25,36,36,.36)
  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++)box((i+j)%2?'#495b66':'#4c5e69',i*1.1,j*1.1,-.04,1.09,1.09,.08)
@@ -672,7 +727,7 @@ function buildCage(){
 }
 function pitDraw(){
  cage??=buildCage();gl.uniform2f(loc('viewAxis'),1,0);cage();gl.uniform2f(loc('viewAxis'),vc,vs)
- let g=ctx,t=performance.now(),seat=cameraSeat()??pit.line[0],watch=spectator()
+ let g=ctx,t=performance.now(),seat=cameraSeat()??(watchKey==="wait"?0:pit.line[0]),watch=spectator()
  g.save();g.textAlign='center'
  function caption(s,y,c='#fff4d2',n=17){
  g.font='900 '+n+'px Arial';g.strokeStyle='#101b28';g.lineWidth=5;g.lineJoin='round';g.strokeText(s,W/2,y,W*.92);g.fillStyle=c;g.fillText(s,W/2,y,W*.92)}
@@ -683,7 +738,7 @@ function pitDraw(){
  let a=project(p.x,p.y,.12)
  if(p===fighter()){
  g.beginPath();g.arc(...a,F/D,0,2*PI);g.strokeStyle='#fff3bc';g.setLineDash([6,4]);g.lineWidth=2;g.stroke();g.setLineDash([])
- if(drag&&pit.active){let b=project(p.x+.3*drag.u,p.y+.3*drag.v,.12)
+ if(drag&&pit.active){let b=project(p.x+.15*drag.u,p.y+.15*drag.v,.12)
  line(a,b,'white',8);line(a,b,colors[p.i],5)}
  }
  g.font='bold 13px Arial';g.fillStyle='#fff';g.strokeStyle='#162133';g.lineWidth=4
@@ -719,6 +774,7 @@ gl.uniform2f(loc('fly'),4.9*drop,-1.39*drop);models[p.i](p.x*(1-drop),p.y*(1-dro
 }else models[p.i](p.x,p.y,p.a)
 if(home||fx||phase==='pass')continue
 let [x,y]=project(p.x,p.y,.15),c=colors[p.i]
+if(edgePointer(x,y,p))continue
 if(p.fresh&&p!==current()){
 ctx.beginPath();ctx.arc(x,y,F/D*1.05,0,PI*2);ctx.strokeStyle='#00768a';ctx.lineWidth=5;ctx.stroke()
 ctx.strokeStyle='#82ffff';ctx.lineWidth=2;ctx.stroke()}
@@ -804,7 +860,7 @@ function duelPair(){
 }
 function fighter(){return pit.pair[pit.index]}
 function duelShot(x,y,w){
- Object.assign(fighter(),{u:x,v:y,w});phase='move';drag=null;timer=0;hud();tone(730,.08)
+ Object.assign(fighter(),{u:x*.5,v:y*.5,w:w*.5});phase='move';drag=null;timer=0;hud();tone(730,.08)
 }
 function duelDone(){
  shots++;pit.round++;
@@ -861,7 +917,7 @@ let along=([x,y])=>x*nx+y*ny,across=([x,y])=>y*nx-x*ny,T=A.map(across),R=B.map(a
 let arm=o=>across([o.x,o.y])-side,r=arm(p),s=arm(q),speed=(p.u-q.u)*nx+(p.v-q.v)*ny+p.w*r-q.w*s
 for(let [o,k,t] of [[p,-1,r],[q,1,s]]){o.x+=k*nx*depth*.501;o.y+=k*ny*depth*.501
 if(speed>0){let J=k*1.73*speed/(2+4*(r*r+s*s));o.u+=J*nx;o.v+=J*ny;o.w+=4*J*t}}
-if(speed>1)tone(420+speed*48,.045)}
+if(speed>1)tone(420+speed*48,.045);return speed}
 function opening(){return !pit.active&&!current().fired}
 
 function protectedAim(u,v){if(pit.active)return false;
@@ -880,13 +936,23 @@ enter=max(enter,min(lo/speed,hi/speed));exit=min(exit,max(lo/speed,hi/speed))}
 if(enter<=exit&&enter<nearest){nearest=enter;target=q}}
 return !!target?.fresh}
 function shotScale(u=drag?.u||0,v=drag?.v||0){
+if(pit.active)return .5
 if(opening())return .6
 return protectedAim(u,v)?min(1,6/hypot(u,v)):1}
 
 function step(dt){let list=pit.active?pit.pair:live()
 for(let p of list){p.x+=p.u*dt;p.y+=p.v*dt;p.a+=p.w*dt
 let f=max(0,1-5.3*dt/(hypot(p.u,p.v)||1));p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*dt)}
-for(let p of list)for(let q of list)if(p.i<q.i)collide(p,q)
+contactTime+=dt
+for(let p of list)for(let q of list)if(p.i<q.i){
+ const impactSpeed=collide(p,q)
+ if(impactSpeed===undefined||p.i!==turn&&q.i!==turn)continue
+ const rival=p.i===turn?q.i:p.i
+ if(impactSpeed>0&&contactTime-(shotContacts.get(rival)??-1)>.08){
+ current().bonusPoints+=live().length<=4?3:2
+ }
+ shotContacts.set(rival,contactTime)
+}
 if(pit.active){
  let size=edge;edge=2.7
  let loser=list.find(p=>!remaining(p,2));edge=size
@@ -898,7 +964,8 @@ let shooter=current();shooter.reboots++;shooter.kos++;shooter.bonusPoints+=rates
 pending.push(p);tone(145,.22)}
 return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
 
-function shoot(x,y,spin=0){if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
+let shotContacts=new Map(),contactTime=0
+function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 
 let pending=[],reports=[],saved=null
 function respawn(p){
@@ -1115,7 +1182,7 @@ function watchTurn(){
 if(!online?.game)return
 let r=online,g=r.game
 if(g.phase==='end'){panel('<small>FINAL BELL</small><h2>'+(live().length?live()[0].name+' wins!':'Draw')+'</h2>'+(r.seat===0?'<button class=go onclick="sendRoom(\'rematch\')">Rematch</button>':'<p>Waiting for a rematch…</p>')+'<button class=go onclick="leaveRoom()">Leave</button>');return}
-if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="invite()">Invite</button><button onclick="leaveRoom()">Leave</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
+if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="invite()">Invite</button><button onclick="leaveRoom()">Leave</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
 function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
 function receive(r){
 if(!online||r.same||r.rev<=online.rev)return
