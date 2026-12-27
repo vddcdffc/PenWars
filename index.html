@@ -1515,7 +1515,7 @@ function cityTick(s,dt){
  let old=p[k];p[k]=clamp(old+speed*(k==='x'?dx*u.y+dy*u.x:dy*u.y-dx*u.x),-18,18)
  if(obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)+o.h>p.z+.43))p[k]=old
  }
- let ground=0
+ p.walking=hypot(u.x,u.y)>.1;let ground=0
  for(let o of obs)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
  if(u.jump&&!p.air&&p.z<=ground+.01)p.vz=7.6
  p.vz=p.air?-5.6:p.vz-19*dt;p.z+=p.vz*dt
@@ -1527,7 +1527,7 @@ function cityTick(s,dt){
  if(p.load>0){p.load-=dt;if(p.load<=0)p.ammo=24;continue}
  if(!p.ammo||u.reload&&p.ammo<24){p.load=1.35;u.reload=0;continue}
  if(!u.fire||p.cd>0)continue
- p.cd=cpuSeat(p.i)?.26:.123;p.ammo--
+ p.lastFire=s.t;p.cd=cpuSeat(p.i)?.26:.123;p.ammo--
  let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+1.37],dist=48,target=null
  for(let o of [...obs,{...q,h:2,w:1,d:1,enemy:true}]){
  let d=rayBox(...origin,...v,o)
@@ -1535,14 +1535,14 @@ function cityTick(s,dt){
  }
  if(target?.enemy){q.hp-=17;q.hurt=s.t;p.hit=s.t}
  else if(target?.hp&&(target.hp-=25)<=0)s.walls.splice(s.walls.indexOf(target),1)
- s.rays.push({i:p.i,t:s.t,start:[p.x+.26*dy,p.y-.26*dx,p.z+1.24],end:origin.map((a,i)=>a+dist*v[i])})
+ s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+1.14+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
  }
  if(s.pair.some(p=>p.hp<=0)){
  let [p,q]=s.pair
  endSide(p.hp===q.hp?(Math.random()<.5?p.i:q.i):p.hp<q.hp?p.i:q.i)
  }
 }
-let skyline,actorMeshes,combatMeshes,ringMesh
+let skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
  box('#4a5369',0,0,-.12,42,42,.2)
  for(let k=-18;k<=18;k+=3)for(let j of [-16,-5.5,5.5,16]){
@@ -1583,17 +1583,35 @@ function buildCity(){
  }
  }
  skyline=mesh()
- actorMeshes=colors.map(c=>{
- box(c,0,0,1.12,.48,.48,1.46);box('#192842',0,0,1.68,.55,.56,.33)
- box('#82fbfc',0,.29,1.68,.44,.06,.15);box(c,0,0,1.93,.5,.52,.18)
- box('#f3e6bd',0,-.25,1.41,.1,.07,.68)
- for(let j of [-1,1]){
- box('#192842',j*.16,0,.27,.19,.22,.46);box('#162439',j*.16,.07,.10,.24,.42,.18)
- box(c,j*.34,.19,1.21,.18,.59,.19)
+ // The only body is the classroom mesh. The rifle pivots around its grip.
+ rifleKits=colors.map(ink=>{
+ const glove=(x,y,z)=>{
+ box('#fff7e8',x,y,z,.138,.136,.138)
+ box('#ffdeb2',x-.02,y-.055,z+.052,.08,.064,.07)
+ for(let j of [-1,0,1])box('#ffffff',x+.047,y+j*.043,z+.003,.064,.035,.11)
  }
- box('#182139',.28,.53,1.33,.21,1.06,.21);box('#303d50',.28,1.14,1.33,.11,.48,.1)
- box('#fa9640',.28,.54,1.17,.15,.23,.32);box('#fcbd63',.28,.53,1.48,.13,.22,.12)
- return mesh()
+ box(ink,-.17,.044,1.02,.26,.079,.08)
+ box('#252943',-.275,.044,1.02,.063,.11,.113)
+ glove(-.345,.053,1.02)
+ const grip=mesh()
+ // Local X points along the barrel, with the pivot at z=.112.
+ box('#263147',-.275,0,.187,.31,.115,.115)
+ box('#151f33',-.438,0,.169,.065,.15,.204)
+ box('#384460',.057,0,.216,.4,.147,.16)
+ box(ink,.074,0,.237,.245,.154,.072)
+ box('#171e32',.025,0,.086,.083,.08,.19)
+ box('#17243a',.183,0,.035,.102,.105,.246)
+ box('#ffa839',.183,0,-.065,.11,.112,.044)
+ box('#263147',.385,0,.224,.29,.13,.13)
+ for(let j=0;j<5;j++)box('#52617a',.28+.05*j,0,.228,.018,.138,.136)
+ box('#182336',.655,0,.226,.27,.068,.068)
+ box('#fdab38',.798,0,.226,.07,.093,.093)
+ box('#192336',.04,0,.32,.145,.081,.077)
+ box('#70e7ee',-.03,0,.326,.018,.067,.055)
+ glove(.365,-.058,.15)
+ const rifle=mesh()
+ box(ink,0,0,0,.083,.083,.083)
+ return {grip,rifle,sleeve:mesh()}
  })
  combatMeshes=[false,true].map(r=>{
  let w=r?.59:.22,h=r?.38:2.65
@@ -1627,7 +1645,25 @@ function cityView(s,p,index,n){
  for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
  for(let q of s.pair){
  if(p===q&&back<1.2)continue
- gl.uniform2f(loc('fly'),q.z,0);actorMeshes[q.i](q.x,q.y,-(q===p?a:q.a))
+ const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
+ const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
+ const base=q.z+hop,kit=rifleKits[q.i]
+ // Stand on the original writing tip and turn the silver clip toward the camera.
+ gl.uniform2f(loc('fly'),base+.748,-PI/2)
+ models[q.i](q.x,q.y,-PI/2-yaw)
+ gl.uniform2f(loc('fly'),base,0)
+ kit.grip(q.x,q.y,-yaw)
+ const tilt=smooth((age-.28)/.24)
+ const pitch=(1-tilt)*((q===p?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
+ // Bend the little support arm to keep both mitts on the rifle as it swings.
+ const reach=.053+.365*cos(pitch)-.038*sin(pitch)
+ for(let j=1;j<10;j++){
+ const t=j/10,x=-.287*t,y=reach*t-.07*sin(t*PI)
+ gl.uniform2f(loc('fly'),base+1.25+t*(.365*sin(pitch)+.038*cos(pitch)-.23)-.062*sin(t*PI),0)
+ kit.sleeve(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),-yaw)
+ }
+ gl.uniform2f(loc('fly'),base+.908,pitch)
+ kit.rifle(q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
  if(q.air){gl.uniform2f(loc('fly'),q.z+1.75,0);wings[q.i](q.x,q.y,-q.a)}
  }
  gl.uniform2f(loc('fly'),0,0);gl.uniform1f(loc('city'),0);gl.uniform3f(loc('eye'),0,0,0)
