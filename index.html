@@ -38,8 +38,20 @@
 #ultBlock:disabled{opacity:1;background:#104e49;color:#99ffe6}
 @keyframes shieldPulse{50%{background:#98fff6;color:#062c42;border-color:white;box-shadow:0 0 0 5px #6ffcff55,0 0 30px #51faff}}
 @media(prefers-reduced-motion:reduce){#ultBlock:not(:disabled){animation:none;background:#98fff6;color:#062c42}}
+
+#partyDialog{padding:20px;background:#fff9e9;color:#173843;border:3px solid;border-radius:20px;width:min(370px,92vw);max-height:90dvh;overflow:auto;box-shadow:5px 6px #153844}
+#partyDialog::backdrop{background:#0a1b2cb8}
+#partyDialog h2{letter-spacing:4px;margin:9px 0}
+.partyList{display:grid;gap:4px}
+.partyList>div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 9px;background:#1738430b;border-radius:6px;font-size:14px}
+.partyList b{overflow-wrap:anywhere}
+.partyList small{font-size:10px;letter-spacing:1px}
+.partyExit{width:100%;margin-top:9px;border:none;background:transparent;font-size:14px}
+.partyBots{background:#ddf3eb;border-radius:10px;padding:6px 10px}
+.partyResult{background:#173843;color:#89f0d5;border-radius:12px;margin-bottom:14px;padding:12px}
+.partyResult h2{margin:4px 0 0;color:#fff9e9;overflow-wrap:anywhere}
 </style>
-<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
+<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -705,7 +717,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. A three-second draw picks Gulag Wars or Tilted Showdown with equal odds. Online duels run separately from the classroom. Each pen’s first Gulag shot is capped at 50%, then full power returns. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>In Tilted Showdown, steer your parachute, find cover and stay in the shrinking zone. WASD moves, mouse aims, [ and ] adjust mouse sensitivity, hold click to fire, Space jumps, Q builds a wall, E builds stairs, R reloads. On phones use the left stick, swipe to aim and hold Fire. On a shared PC player two uses arrows to move, J/L to turn, I/K to aim, Enter to fire, U to jump, O/P to build.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. A three-second draw picks Gulag Wars or Tilted Showdown with equal odds. Online duels run separately from the classroom. Each pen’s first Gulag shot is capped at 50%, then full power returns. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>In Tilted Showdown, steer your parachute, find cover and stay in the shrinking zone. WASD moves, mouse aims, [ and ] adjust mouse sensitivity, hold click to fire, Space jumps, Q builds a wall, E builds stairs, R reloads. On phones use the left stick, swipe to aim and hold Fire. On a shared PC player two uses arrows to move, J/L to turn, I/K to aim, Enter to fire, U to jump, O/P to build.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -715,7 +727,7 @@ function aim(){phase='aim';hud()}
 function hud(){let p=current();
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Ⅱ</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
-function pause(){if(online){if(confirm('Leave this room? Leaving ends the current match.'))leaveRoom();return}drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
+function pause(){if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 let shotContacts=new Map(),contactTime=0
 function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
@@ -768,7 +780,7 @@ for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
 notice=''
 if(msg.length&&!offers.length)announce(msg.join(' · '))
 if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:pit.arriving?1.85:.8;hud()}
-function next(){pit.arriving=false;if(schedule())return;if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="online?sendRoom('rematch'):begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
+function next(){pit.arriving=false;if(schedule())return;if(live().length<=1){phase='end';if(online)return;panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="online?sendRoom('rematch'):begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
 do{turn=(turn+1)%count}while(!current().live);ready()}
 
 let surface=$('h')
@@ -1147,7 +1159,7 @@ return {pit,turn,phase,shots,players,ruined,offers,resumeTurn,actor,pending:pend
 }
 let online=null,processing=false,peer=null,hostConn=null,matchRoom=null,queue=[],peers=[],deadline,attempt=0
 function loadPeer(){return window.Peer?Promise.resolve():Promise.reject()}
-function shut(){if(hostConn?.relay)hostConn.send({op:'bye'});for(let c of peers)if(c?.relay)c.send({op:'bye'});let oldBridge=bridge;bridge=null;if(oldBridge)setTimeout(oldBridge.stop,180);clearSecret();resetSide();clearTimeout(alarm);hostRevision=-1;hostUntil=0;guestClock=null;
+function shut(){closeParty();if(hostConn?.relay)hostConn.send({op:'bye'});for(let c of peers)if(c?.relay)c.send({op:'bye'});let oldBridge=bridge;bridge=null;if(oldBridge)setTimeout(oldBridge.stop,180);clearSecret();resetSide();clearTimeout(alarm);hostRevision=-1;hostUntil=0;guestClock=null;
 attempt++;clearTimeout(deadline);let p=peer;peer=null;hostConn=null;matchRoom=null;online=null;queue=[];peers=[];processing=false
 if(p)p.destroy()}
 function leaveRoom(){shut();history.replaceState(null,'',location.pathname+(location.search||''));names=[];count=4;humans=1;menu()}
@@ -1334,8 +1346,8 @@ c.on('data',data=>{
 if(id!==attempt||!matchRoom)return
 let i=peers.indexOf(c)
 if(i<0){
-if(matchRoom.game||peers.length+matchRoom.bots>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
-peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
+if((matchRoom.game&&matchRoom.game.phase!=="end")||peers.length+matchRoom.bots>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
+matchRoom.game=null;matchRoom.last=null;peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
 }else if(data?.op==='pick')selectVictim(i,data);else if(data?.op==='duel')duelInput(i,data);else if(data?.op==='action')processAction(i,data)})
 c.on('close',()=>{
 if(id!==attempt||!matchRoom)return
@@ -1379,9 +1391,9 @@ function rosterNames(){
  return matchRoom.names.concat(Array.from({length:matchRoom.bots},(_,i)=>'Bot '+(i+1)))
 }
 function chooseBots(value){
- if(!matchRoom||matchRoom.game||online.seat!==0)return
+ if(!matchRoom||matchRoom.game&&matchRoom.game.phase!=="end"||online.seat!==0)return
  let n=Number(value)
- if(Number.isInteger(n)&&n>=0&&n<=8-peers.length){matchRoom.bots=n;publishRoom()}
+ if(Number.isInteger(n)&&n>=0&&n<=8-peers.length){matchRoom.game=null;matchRoom.last=null;matchRoom.bots=n;publishRoom()}
 }
 function publishRoom(){
 clearTimeout(alarm)
@@ -1392,13 +1404,20 @@ let data=JSON.parse(JSON.stringify({...matchRoom,names:rosterNames(),seat:i}))
 if(i){if(peers[i].open)peers[i].send(data)}
 else acceptPacket(data)}}
 function acceptPacket(r){
+if(!online||r.rev<=online.rev)return
+if(!r.game||r.round!==online.round){
+ closeParty();clearSecret();resetSide();queue=[];fx=drag=following=null;events=[];pending=[];offers=[]
+ paused=shieldQueued=online.sync=false;guestClock=null;hostRevision=-1;hostUntil=0;clearTimeout(alarm)
+ $('turnClock').hidden=true;$('ultBlock').hidden=true;shieldKey='';$('watchDock').innerHTML='';watchKey='';waitView=false
+}
+if(r.game?.phase==='end')closeParty()
 clearTimeout(deadline);processing=false
 if(!online.code)history.replaceState(null,'','#room='+r.code)
 if(r.game){
 if(!Array.isArray(r.game.players)||r.game.players.length!==r.names.length)return
 r.game.players.forEach((p,i)=>{p.name=esc(r.names[i]);p.displayName=r.names[i];p.i=i})
 if(r.last&&(!Object.hasOwn(actions,r.last.action)||!Array.isArray(r.last.args)))return
-}else{clearSecret();resetSide();queue=[];fx=null;drag=null;events=[];home=true;phase='menu'}
+}else{home=true;phase='menu';ruined=false;setup()}
 if(online.sync&&r.game)queue.push(r)
 else receive(r)}
 function processAction(i,m){if(secretScene)return;
@@ -1411,7 +1430,7 @@ function sendRoom(op,action,args=[]){
 if(!online||processing||online.sync||secretScene)return
 if(op==='start'||op==='rematch'){
 if(!matchRoom||peers.length+matchRoom.bots<2||matchRoom.game&&matchRoom.game.phase!=='end')return
-clearSecret();matchRoom.game=engine(rosterNames());matchRoom.last=null;publishRoom();return}
+clearSecret();matchRoom.round=(matchRoom.round||0)+1;matchRoom.game=engine(rosterNames());matchRoom.last=null;publishRoom();return}
 let msg={op,action,args,rev:online.rev}
 if(matchRoom)processAction(0,msg)
 else if(hostConn?.open){processing=true;hostConn.send(msg)}
@@ -1450,16 +1469,45 @@ if(join&&!pin){$('msg').textContent='Paste a room invite link or enter the eight
 $('connect').disabled=true;$('msg').textContent=join?'Connecting to host…':'Opening room…'
 openRoom(join,pin,name)
 }}
-function lobby(){
-let r=online,n=r.bots||0,real=r.names.length-n
-let options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
-let selector=r.seat===0?'<label style="padding:8px 12px;background:#e0f3eb;border-radius:12px">Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
-panel(`<small>ROOM 08 • ${r.names.length} / 8 PLAYERS</small><h2 style="letter-spacing:4px">${r.code}</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p>${hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':''}Keep this tab open. A disconnect returns everyone to the lobby.</p>${selector}<small>${real} HUMAN${real===1?"":"S"} · ${n} BOT${n===1?"":"S"} · ${8-r.names.length} FREE</small>${r.names.map((n,i)=>'<div style="padding:5px 10px;margin:5px 0;border-left:6px solid '+colors[i]+'">'+esc(n)+(i===0?' · Host':'')+(i===r.seat?' (you)':'')+(i>=real?' <small>CPU</small>':'')+'</div>').join('')}${r.seat===0?'<button class=go onclick="sendRoom(\'start\')" '+(r.names.length<2?'disabled':'')+'>Start</button>':'<p>Waiting for host…</p>'}<button class=go onclick="leaveRoom(${r.seat===0})">${r.seat===0?'Close room':'Back to menu'}</button><p id=msg></p>`)}
+function closeParty(){
+ const d=$('partyDialog')
+ if(d?.open)d.close()
+}
+function partyRoster(r){
+ const real=r.names.length-(r.bots||0)
+ return '<div class="partyList">'+r.names.map((name,i)=>'<div style="border-left:5px solid '+colors[i]+'"><b>'+esc(name)+(i===r.seat?' (you)':'')+'</b><small>'+(i===0?'HOST':i>=real?'BOT':'PLAYER')+'</small></div>').join('')+'</div>'
+}
+function quitParty(){
+ if(!online)return
+ if(!confirm(online.seat===0?'Disband this party and disconnect everyone?':online.game&&online.game.phase!=='end'?'Leave the party? The remaining players will return to the lobby.':'Leave this party?'))return
+ closeParty();leaveRoom()
+}
+function endToParty(){
+ if(!matchRoom?.game||online?.seat!==0)return
+ if(matchRoom.game.phase!=='end'&&!confirm('End this match for everyone and keep the party together?'))return
+ matchRoom.game=matchRoom.last=null;publishRoom()
+}
+function openParty(){
+ if(!online?.game||online.game.phase==='end')return
+ drag=null;keyMap={};pad=[]
+ const d=$('partyDialog')
+ d.innerHTML='<small>PARTY &middot; MATCH '+(online.round||1)+'</small><h2>'+online.code+'</h2>'+partyRoster(online)+'<p>The match clock keeps running.</p><button class=go onclick="closeParty()">Resume</button>'+(online.seat===0?'<button class=partyExit onclick="endToParty()">End match &amp; keep party</button>':'<button class=partyExit onclick="quitParty()">Leave party</button>')
+ if(!d.open)d.showModal()
+}
+function lobby(result=''){
+ const r=online,n=r.bots||0,real=r.names.length-n,host=r.seat===0
+ const options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
+ const selector=host?'<label class=partyBots>Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
+ const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(r.names.length<2?'disabled':'')+'>'+(r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
+ const banner=result?'<div class=partyResult><small>MATCH '+(r.round||1)+' &middot; FINAL BELL</small><h2>'+result+'</h2></div>':''
+ panel(banner+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partyRoster(r)+selector+start+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
+}
 function drawResult(){
  resetSide();clearSecret();following=null;fx=drag=null;phase='end'
  localKey='';hostUntil=0;clearTimeout(alarm)
  $('turnClock').hidden=true
- const again=online?(online.seat===0?'<button class=go onclick="sendRoom(&quot;rematch&quot;)">Rematch</button>':'<p>Waiting for a rematch.</p>'):'<button class=go onclick="begin()">Rematch</button>'
+ if(online)return lobby('Draw! &middot; 50 hits')
+ const again='<button class=go onclick="begin()">Rematch</button>'
  panel('<small>50 CLASSROOM HITS</small><h2>Draw!</h2><p>The classroom hit limit was reached.</p>'+again+'<button class=go onclick="online?leaveRoom():menu()">Leave</button>')
 }
 function restore(g){
@@ -1476,8 +1524,8 @@ function watchTurn(){
 if(!online?.game)return
 let r=online,g=r.game
 if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Last duel in progress… <button onclick="pause()">Menu</button></div>';return}
- if(g.phase==='end'){panel('<small>FINAL BELL</small><h2>'+(live().length?live()[0].name+' wins!':'Draw')+'</h2>'+(r.seat===0?'<button class=go onclick="sendRoom(\'rematch\')">Rematch</button>':'<p>Waiting for a rematch…</p>')+'<button class=go onclick="leaveRoom()">Leave</button>');return}
-if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="invite()">Invite</button><button onclick="leaveRoom()">Leave</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
+ if(g.phase==='end')return lobby(live().length?live()[0].name+' wins!':'Draw!')
+if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="openParty()">Party</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
 function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
 function receive(r){if(r.rev>online.rev&&secretScene&&r.game)hideSecret();
 if(!online||r.same||r.rev<=online.rev)return
@@ -1595,10 +1643,11 @@ function sideSeat(){return online?.seat??(humans>1&&side?(side.mode==='cage'?sid
 function viewingSide(){return side&&!paused&&!home&&(online||humans===1?side.pair.some(p=>p.i===(following??sideSeat()))||pit.line.indexOf(following??sideSeat())>=2:true)}
 function sendSide(extra={}){
  if(!matchRoom)return
- const packet={op:'side',state:side,rev:matchRoom.rev,...extra}
+ const packet={op:'side',state:side,roundId:matchRoom.round,rev:matchRoom.rev,...extra}
  for(let c of peers.slice(1))if(c.open)c.send(packet)
 }
 function receiveSide(m){
+ if(online&&(!online.game||m.roundId!=null&&m.roundId!==online.round))return
  if(online?.game?.phase==='end')return
  if(m.patch){returns.push(m);return}
  if(!m.state)return
@@ -2049,7 +2098,7 @@ function controls(s,views){
  duelKey=key;root.innerHTML='';sideDrag=null
  if(!s)return
  if(following===null&&(!online||myFighters().length)){
- const leave=document.createElement('button');leave.style.cssText='position:fixed;z-index:12;right:8px;top:70px;padding:6px 10px;background:#16233bcc;color:white;font-size:12px';leave.textContent=online?'Leave':'Pause'
+ const leave=document.createElement('button');leave.style.cssText='position:fixed;z-index:12;right:8px;top:70px;padding:6px 10px;background:#16233bcc;color:white;font-size:12px';leave.textContent=online?'Party':'Pause'
  leave.onclick=()=>{if(!online&&side){duel.pauseAt=performance.now()}pause()};root.append(leave)
  }
  if(active){
