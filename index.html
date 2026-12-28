@@ -659,7 +659,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. A three-second draw picks Gulag Wars or Tilted Showdown with equal odds. Online duels run separately from the classroom. Each pen’s first Gulag shot is capped at 50%, then full power returns. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>In Tilted Showdown, steer your parachute, find cover and stay in the shrinking zone. WASD moves, mouse aims, hold click to fire, Space jumps, Q builds a wall, E builds stairs, R reloads. On phones use the left stick, swipe to aim and hold Fire. On a shared PC player two uses arrows to move, J/L to turn, I/K to aim, Enter to fire, U to jump, O/P to build.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. You can also choose Shield while the orb charges. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. A three-second draw picks Gulag Wars or Tilted Showdown with equal odds. Online duels run separately from the classroom. Each pen’s first Gulag shot is capped at 50%, then full power returns. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>In Tilted Showdown, steer your parachute, find cover and stay in the shrinking zone. WASD moves, mouse aims, [ and ] adjust mouse sensitivity, hold click to fire, Space jumps, Q builds a wall, E builds stairs, R reloads. On phones use the left stick, swipe to aim and hold Fire. On a shared PC player two uses arrows to move, J/L to turn, I/K to aim, Enter to fire, U to jump, O/P to build.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. You can also choose Shield while the orb charges. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -1708,10 +1708,16 @@ function cityTick(s,dt){
  for(let p of s.pair){
  let q=s.pair.find(o=>o!==p),obs=blocks.concat(s.walls),u=duel.input[p.i]
  if(cpuSeat(p.i)){
- let dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy),a=Math.atan2(dx,dy)
+ let dx=q.x-p.x,dy=q.y-p.y,d=max(.001,hypot(dx,dy)),a=Math.atan2(dx,dy)
  let seen=obs.every(o=>rayBox(p.x,p.y,p.z+1.35,dx/d,dy/d,(q.z-p.z)/d,o)>d)
  if(!seen||hypot(p.x,p.y)>s.zone-2)a=Math.atan2(-p.x,-p.y)+sin(s.t*1.8)*.67
- u={a:a+sin(s.t*4+p.i)*.062,b:Math.atan2(q.z-p.z-.25,d),x:sin(s.t*1.5)*.48,y:seen&&d<6?0:1,fire:seen&&s.t>4&&sin(s.t*3)>.1,jump:!seen&&sin(s.t*5)>.8,at:s.t}
+ // Bots need continuous sight to start a burst and cannot snap to a target.
+ const tracking=seen&&!p.air&&!q.air&&s.t>=3.1
+ p.sight=tracking?(p.sight||0)+dt:0
+ const error=a+sin(s.t*3+p.i)*.105-p.a
+ const yaw=p.a+clamp(Math.atan2(sin(error),cos(error)),-2*dt,2*dt)
+ const pitch=seen?Math.atan2(q.z-p.z-.25,d)+.035*sin(4*s.t):0
+ u={a:yaw,b:p.b+clamp(pitch-p.b,-dt,dt),x:sin(s.t*1.5)*.34,y:seen&&d<7?0:.8,fire:p.sight>=.85&&(p.sight-.85)%1.65<.63&&cos(yaw-a)>.97,jump:!seen&&sin(s.t*5)>.8,at:s.t}
  }
  if(!u||s.t-u.at>.45)u={a:p.a,b:p.b,x:0,y:0}
  p.a=u.a;p.b=u.b
@@ -1732,13 +1738,13 @@ function cityTick(s,dt){
  if(p.load>0){p.load-=dt;if(p.load<=0)p.ammo=24;continue}
  if(!p.ammo||u.reload&&p.ammo<24){p.load=1.35;u.reload=0;continue}
  if(!u.fire||p.cd>0)continue
- p.lastFire=s.t;p.cd=cpuSeat(p.i)?.26:.123;p.ammo--
+ p.lastFire=s.t;p.cd=cpuSeat(p.i)?.38:.123;p.ammo--
  let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+1.37],dist=48,target=null
  for(let o of [...obs,{...q,h:2,w:1,d:1,enemy:true}]){
  let d=rayBox(...origin,...v,o)
  if(d<dist){dist=d;target=o}
  }
- if(target?.enemy){q.hp-=17;q.hurt=s.t;p.hit=s.t}
+ if(target?.enemy){q.hp-=cpuSeat(p.i)?12:17;q.hurt=s.t;p.hit=s.t}
  else if(target?.hp&&(target.hp-=25)<=0)s.walls.splice(s.walls.indexOf(target),1)
  s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+1.14+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
  }
@@ -1923,6 +1929,13 @@ window.onblur=()=>{keyMap={};pad=[]}
 window.onkeydown=e=>{
  if(e.key==='Escape'){drag=null;sideDrag=null}
  if(!viewingSide()||side.mode!=='city'||!myFighters().length)return
+ if(['BracketLeft','BracketRight'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+ mouseAim=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100)
+ try{localStorage.setItem('pwMouseAim',mouseAim)}catch{}
+ const label=$('mouseGain')
+ if(label)label.textContent=mouseAim+'%'
+ return
+ }
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
  keyMap[e.code]=true
  if(e.repeat)return
@@ -1933,6 +1946,8 @@ window.onkeydown=e=>{
  if(e.code==='KeyR'&&!k)u.reload=1
  })
 }
+let mouseAim=50
+try{const saved=Number(localStorage.getItem('pwMouseAim'));if(saved>=20&&saved<=100)mouseAim=saved}catch{}
 function attachPad(el,p){
  const u=stick(p),touch={}
  el.oncontextmenu=e=>e.preventDefault()
@@ -1950,8 +1965,9 @@ function attachPad(el,p){
  u.x=clamp((e.clientX-t.x)/34,-1,1);u.y=clamp((t.y-e.clientY)/34,-1,1)
  el.querySelector('i').style.transform='translate('+u.x*26+'px,'+(-u.y*26)+'px)'
  }else if(t?.mode==='look'||t?.mode==='fire'||!t&&e.pointerType==='mouse'&&abs(e.movementX)<150){
- u.a+=(t?e.clientX-t.x:e.movementX)*.006
- u.b=clamp(u.b-(t?e.clientY-t.y:e.movementY)*.004,-.95,.95)
+ const gain=e.pointerType==="mouse"?mouseAim/100:1
+ u.a+=(t?e.clientX-t.x:e.movementX)*.006*gain
+ u.b=clamp(u.b-(t?e.clientY-t.y:e.movementY)*.004*gain,-.95,.95)
  if(t){t.x=e.clientX;t.y=e.clientY}
  }
  }
@@ -1997,7 +2013,7 @@ function controls(s,views){
  let style='position:absolute;border-radius:50%;color:white;background:#142849aa;border:2px solid #fff9;font:900 12px Arial;padding:0;touch-action:none;'
  area.innerHTML='<button aria-label="Move" data-cmd="move" style="'+style+'left:5%;bottom:12%;width:90px;height:90px"><i style="display:inline-block;width:34px;height:34px;background:#fffc;border-radius:50%;pointer-events:none"></i></button>'+
  [['fire','FIRE',20,67,72],['jump','Jump',103,67,52],['wall','Wall Q',145,9,54],['stairs','Stairs E',79,9,54],['reload','R',17,9,46]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
- (W>750?'<span style="position:absolute;bottom:12px;left:20%;color:white;background:#122445ce;padding:6px;font:600 12px Arial">'+(k?'Arrows · J/L turn · I/K aim · Enter fire · U jump · O/P build':'WASD · Mouse aim · Click fire · Space jump · Q/E build · R reload')+'</span>':'')
+ (W>750?'<span style="position:absolute;bottom:12px;left:20%;color:white;background:#122445ce;padding:6px;font:600 12px Arial">'+(k?'Arrows · J/L turn · I/K aim · Enter fire · U jump · O/P build':'WASD · Mouse [ ] <b id="mouseGain">'+mouseAim+'%</b> · Click fire · Space jump · Q/E build · R reload')+'</span>':'')
  root.append(area);attachPad(area,p)
  })
 }
