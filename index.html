@@ -111,6 +111,14 @@ dialog::backdrop{background:#041322b5}
 #profile button{margin:6px 3px}
 #profile input{margin:5px 0}
 @media(max-width:460px){.home .league{letter-spacing:1px}.home .links button{font-size:12px}}
+.tileEditor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#081b30e8;padding:10px;border:1px solid #77d3fa;border-radius:12px;color:white;text-align:center;display:grid;justify-items:center;gap:6px;touch-action:none;z-index:20;pointer-events:auto}
+.tileEditor strong,.tileEditor small{font:800 12px Arial;white-space:nowrap;letter-spacing:.04em}
+.tileEditor .cells{display:grid;width:var(--tileWidth);height:var(--tileWidth);grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:3px;touch-action:none}
+.tileEditor button{margin:0;border:1px solid #9de7ff;border-radius:4px;box-shadow:none;background:#197fdc;color:white;font:800 13px Arial;padding:0;min-height:0;min-width:0;touch-action:none}
+.tileEditor .cells .cut{background:linear-gradient(45deg,transparent 48%,#9cb4c8 49% 51%,transparent 52%),linear-gradient(-45deg,transparent 48%,#9cb4c8 49% 51%,transparent 52%),#253e51}
+.tileEditor .editRow{display:flex;gap:5px}
+.tileEditor .editRow button{background:#24475d;padding:7px 10px}
+.tileEditor .editRow button:last-child{background:#75f0c7;color:#102638}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -426,9 +434,9 @@ function spectatorUpdate(direction=0){
  const me=online?.seat??0
  const eliminated=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&players[me]&&!players[me].live&&!pit.line.includes(me)&&!pending.some(p=>p.i===me)
  const place=pit.line.indexOf(me)
- const waiting=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&place>=0&&pit.line.length===1
+ const waiting=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&place>=0&&!!side?.staging
  if(!waiting)waitView=false
- const seats=eliminated?contenders():waiting&&waitView?contenders().filter(i=>i!==me):[]
+ const seats=eliminated?contenders():waiting&&waitView?contenders().filter(i=>players[i].live):[]
  if(!seats.length){
  following=null
  if(waiting){
@@ -830,7 +838,7 @@ g.restore()}
 
 let pit
 function enterPit(p){
- if(count<4||p.served)return false
+ if(count<4||p.live||p.served||pit.finalist!=null||pit.line.includes(p.i))return false
  p.served=true;pit.line.push(p.i);return true
 }
 function duelPair(){
@@ -858,7 +866,9 @@ function duelDone(){
 }
 function schedule(){
  if(!pit.active&&pit.line.length>=2){
- if(live().length<=1){phase='hold';drag=null;return true}
+ if(live().length===1){
+ pit.finalist=live()[0].i;pit.line=[...new Set(pit.line)].filter(i=>i!==pit.finalist&&!players[i].live)
+ turn=pit.finalist;phase='hold';drag=null;return true}
  return false
  }
  let was=pit.active
@@ -990,10 +1000,16 @@ if(pit.active){
  let loser=list.find(p=>!remaining(p,2));edge=size
  if(loser){pit.out=loser.i;return false}
  return list.some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
-for(let p of list)if(!remaining(p)){p.live=false;p.outs=(p.outs||0)+1;if(p!==current()){
+const protect=count>=4&&pit.finalist==null
+for(let p of list)if(!remaining(p)){
+if(protect&&live().length===1){
+ Object.assign(p,{x:max(-edge+.12,min(edge-.12,p.x)),y:max(-edge+.12,min(edge-.12,p.y)),u:0,v:0,w:0});break
+}
+p.live=false;p.outs=(p.outs||0)+1;if(p!==current()){
 let shooter=current();shooter.reboots++;shooter.kos++;shooter.bonusPoints+=rates.limit;shooter.power=min(100,shooter.power+rates.ko);if(!online&&!previewing)awardHunter(pit,shooter,p)
 }
 pending.push(p);tone(145,.22)}
+if(protect&&live().length===1){Object.assign(live()[0],{u:0,v:0,w:0});return false}
 return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
 let audio,lastSound=0
 function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
@@ -1007,7 +1023,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Q builds walls, E stairs, C floors and V cones. G edits your nearby piece. Hold to repeat with turbo enabled. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>The first pen drops in immediately. The circle starts shrinking only after an opponent joins.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Q builds walls, E stairs, C floors and V cones. G edits your nearby piece. Hold to repeat with turbo enabled. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>Only eliminated pens enter Showdown. The last pen in class keeps its spot. When one pen remains in class, the fight starts. Only the winner glides back for the final duel.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -1015,6 +1031,7 @@ if(online||humans===1)return aim()
 phase='pass';panel(`<small>PASS THE DEVICE</small><h2 style="border-left:10px solid ${colors[turn]};padding-left:10px">${p.name}</h2><button class=go onclick="aim()">I'M READY</button>`)}
 function aim(){phase='aim';hud()}
 function hud(){let p=current();
+if(phase==='hold'){ui.innerHTML='<div class="bar bottom">'+p.name+' holds the classroom · Waiting for the Showdown winner <button onclick="pause()">Menu</button></div>';return}
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">${online?"Party":"Ⅱ"}</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
 function pause(){if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
@@ -1070,7 +1087,7 @@ for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
 notice=''
 if(msg.length&&!offers.length)announce(msg.join(' · '))
 if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:pit.arriving?1.85:.8;hud()}
-function next(){pit.arriving=false;if(schedule())return;if(live().length<=1){phase='end';if(online)return;panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="online?sendRoom('rematch'):begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
+function next(){pit.arriving=false;if(schedule()){if(!online)hud();return}if(live().length<=1){phase='end';if(online)return;panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="online?sendRoom('rematch'):begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
 do{turn=(turn+1)%count}while(!current().live);ready()}
 
 let surface=$('h')
@@ -1089,7 +1106,7 @@ window.onkeydown=e=>{if(e.key==='Escape')drag=null}
 function line(a,b,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
 let cage,arrival=0,wasInside=false
 function inside(){
- if(drawingSide||watchKey==="wait")return true
+ if(drawingSide)return true;if(!pit.active)return false
  if(following!==null)return pit.line.includes(following)
  return !home&&phase!=='end'&&pit&&(!online?pit.active||phase==='rest'&&pit.arriving:pit.active||pit.line.includes(online.seat))
 }
@@ -1248,7 +1265,7 @@ turn=offers.shift();phase='offer';hud();if(turn>=humans)timer=.9}
 
 let pit
 function enterPit(p){
- if(count<4||p.served)return false
+ if(count<4||p.live||p.served||pit.finalist!=null||pit.line.includes(p.i))return false
  p.served=true;pit.line.push(p.i);return true
 }
 function duelPair(){
@@ -1276,7 +1293,9 @@ function duelDone(){
 }
 function schedule(){
  if(!pit.active&&pit.line.length>=2){
- if(live().length<=1){phase='hold';drag=null;return true}
+ if(live().length===1){
+ pit.finalist=live()[0].i;pit.line=[...new Set(pit.line)].filter(i=>i!==pit.finalist&&!players[i].live)
+ turn=pit.finalist;phase='hold';drag=null;return true}
  return false
  }
  let was=pit.active
@@ -1367,10 +1386,16 @@ if(pit.active){
  let loser=list.find(p=>!remaining(p,2));edge=size
  if(loser){pit.out=loser.i;return false}
  return list.some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
-for(let p of list)if(!remaining(p)){p.live=false;p.outs=(p.outs||0)+1;if(p!==current()){
+const protect=count>=4&&pit.finalist==null
+for(let p of list)if(!remaining(p)){
+if(protect&&live().length===1){
+ Object.assign(p,{x:max(-edge+.12,min(edge-.12,p.x)),y:max(-edge+.12,min(edge-.12,p.y)),u:0,v:0,w:0});break
+}
+p.live=false;p.outs=(p.outs||0)+1;if(p!==current()){
 let shooter=current();shooter.reboots++;shooter.kos++;shooter.bonusPoints+=rates.limit;shooter.power=min(100,shooter.power+rates.ko);awardHunter(pit,shooter,p)
 }
 pending.push(p);tone(145,.22)}
+if(protect&&live().length===1){Object.assign(live()[0],{u:0,v:0,w:0});return false}
 return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
 
 let shotContacts=new Map(),contactTime=0
@@ -1833,7 +1858,7 @@ watchTurn();armRoomClock()}
 function watchTurn(){
 if(!online?.game)return
 let r=online,g=r.game
-if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Last duel in progress… <button onclick="pause()">Menu</button></div>';return}
+if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Waiting for the Showdown winner… <button onclick="pause()">Menu</button></div>';return}
  if(g.phase==='end')return lobby(live().length?live()[0].name+' wins!':'Draw!')
 if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="openParty()">Party</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
 function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
@@ -1975,13 +2000,13 @@ function mergeReturn(m){
  if(winner){
  if(online?.game?.phase==='hold'){Object.assign(online.game,m.patch.next);restore(online.game)}
  else if(!online&&phase==='hold')next()
- if((online?.seat??0)===winner.i||!online&&humans>1)dropBack={landing:players[winner.i],gulag:true,t:0}
+ if(!online||online.seat===winner.i||online.seat===pit.finalist)dropBack={landing:players[winner.i],gulag:true,t:0}
  rates=rewardRates(live().length)
  }
  side=null;duel=null;sideDrag=null;pad=[]
 }
 function startSide(g){
- const pair=g.pit.line.slice(0,2).map((i,k)=>({i,x:0,y:k?1.48:-1.48,a:k?PI:0,u:0,v:0,w:0,bonus:g.players[i].bonusPoints}))
+ const pair=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist).slice(0,2).map((i,k)=>({i,x:0,y:k?1.48:-1.48,a:k?PI:0,u:0,v:0,w:0,bonus:g.players[i].bonusPoints}))
  side={id:++serial,pair,mode:'roll',t:0,idx:0,round:0,left:30,walls:[],rays:[],zone:25}
  duel={choice:'city',input:{},tx:0,lag:0,started:performance.now(),until:0}
  pad=[]
@@ -1990,7 +2015,7 @@ function startSide(g){
 }
 function completeSide(g){if(secretScene)return;
  if(online&&(online.sync||online.rev!==matchRoom.rev)||!['hold','aim','bot','pass'].includes(g.phase)||!online&&fx)return
- const line=g.pit.line.filter(i=>!(side.out||[side.loser]).includes(i)),bonus=side.pair.map(p=>[p.i,p.bonus])
+ const line=g.pit.line.filter(i=>i===side.winner&&!g.players[i].live&&i!==g.pit.finalist),bonus=side.pair.map(p=>[p.i,p.bonus])
  let winner=null,nextState=null
  if(line.length===1){
  const id=line.shift()
@@ -2027,6 +2052,8 @@ function duelInput(i,m){
  if(s.mode==='cage'&&s.pair[s.idx].i===i&&!s.moving&&m.round===s.round&&s.left>0&&(!duel.until||performance.now()<duel.until)&&m.v.length===3&&hypot(x,y)<=10.001&&abs(a)<=15){
  const p=s.pair[s.idx],k=p.fired?1:.5
  Object.assign(p,{u:x*k,v:y*k,w:a*k,fired:true});s.moving=true;duel.hit=-1;sendSide()
+ }else if(s.mode==='city'&&m.v.length===4&&x===-5&&Number.isSafeInteger(y)){
+ editBuild(s,s.pair.find(p=>p.i===i),y,a)
  }else if(s.mode==='city'&&m.v.length===10){
  duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,aim,sprint,at:s.t}
  }
@@ -2074,7 +2101,7 @@ function sideTick(dt){
  if(duel?.pauseAt){let elapsed=performance.now()-duel.pauseAt;duel.started+=elapsed;if(duel.until)duel.until+=elapsed;duel.pauseAt=0}
  if(online&&!online.sync&&returns.length)while(returns.length&&returns[0].rev<=online.rev)mergeReturn(returns.shift())
  const g=matchRoom?.game??{players,pit,phase}
- if(!secretScene&&(matchRoom&&!online.sync||!online)&&!side&&g.pit.line.length>=(online||humans===1?1:2)&&!g.pit.active&&['hold','aim','pass','bot'].includes(g.phase))startSide(g)
+ if(!secretScene&&(matchRoom&&!online.sync||!online)&&!side&&(online||humans===1||g.phase==='hold')&&g.pit.line.length>0&&!g.pit.active&&['hold','aim','pass','bot'].includes(g.phase))startSide(g)
  if(!side)return
  if(g.phase==='end'){resetSide();ui.style.visibility='';return}
  if(side.mode==='city')controlTick(dt)
@@ -2121,35 +2148,82 @@ function dropCity(s){
  for(const p of s.pair)spawnPen(s,p)
 }
 function syncCity(s,g){
- for(const i of g.pit.line)if(!s.pair.some(p=>p.i===i))addFighter(s,i)
+ s.staging=g.phase!=='hold'
+ for(const i of g.pit.line)if(!g.players[i].live&&i!==g.pit.finalist&&!s.pair.some(p=>p.i===i))addFighter(s,i)
 }
+function editSize(m){return m.kind===1?3:2}
 function shape(m){
- let cells=[]
- const part=(a,b,z,w,d,h)=>cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:m.edit,hp:m.hp})
- if(m.kind===1){
- if(!m.edit)part(0,0,0,3.4,.18,2.7)
- else{for(let j of [-1,1])part(j*1.2,0,0,1,.18,2.7);part(0,0,2.22,1.4,.18,.48)}
- }else if(m.kind===2){
- for(let j=0;j<8;j++)part(0,(j-3.5)*.425*m.sign*(m.edit?-1:1),0,3.4,.425,(j+1)*.3375)
- }else if(m.kind===3){
- if(m.edit)part(-.85,0,0,1.7,3.4,.14);else part(0,0,0,3.4,3.4,.14)
- }else{
- for(let j=0;j<(m.edit?1:5);j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
+ const cells=[],mask=m.mask||0
+ function part(a,b,z,w,d,h){
+  cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:!!mask,hp:m.hp})
+ }
+ const n=editSize(m),size=3.4/n,mirror=(m.axis?-1:1)*m.sign
+ if(!mask&&m.kind===1)part(0,0,0,3.4,.18,2.7)
+ else if(!mask&&m.kind===3)part(0,0,0,3.4,3.4,.14)
+ else if(!mask&&m.kind===4)for(let j=0;j<5;j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
+ else for(let i=0;i<n*n;i++){
+  if(mask&(1<<i))continue
+  const col=i%n,row=Math.floor(i/n),a=(col-(n-1)/2)*size*mirror,b=(.5-row)*size*m.sign
+  if(m.kind===1)part(a,0,(2-row)*.9,size,.18,.9)
+  if(m.kind===3)part(a,b,0,size,size,.14)
+  if(m.kind===2)for(let j=0;j<4;j++)part(a,b+(j-1.5)*.425*m.sign,0,size,.425,(5-4*row+j)*.3375)
+  if(m.kind===4)for(let j=0;j<5;j++){const l=1.7-j*.325;part(Math.sign(a)*l/2,Math.sign(b)*l/2,j*.31,l,l,.31)}
  }
  return cells
 }
+// Require a shared face, never just a corner. Traverse from the ground or a roof.
+function joins(a,b){
+ const x=(a.w+b.w)/2-abs(a.x-b.x),y=(a.d+b.d)/2-abs(a.y-b.y),z=min(a.z+a.h,b.z+b.h)-max(a.z,b.z)
+ return min(x,y,z)>=-.012&&+(x>.02)+ +(y>.02)+ +(z>.02)>=2
+}
+function supported(s,skip){
+ const pile=s.walls.filter(w=>w.id!==skip)
+ const queue=pile.filter(w=>w.z<=.012||blocks.some(b=>abs(w.z-b.h)<.04&&abs(w.x-b.x)<(w.w+b.w)/2-.02&&abs(w.y-b.y)<(w.d+b.d)/2-.02))
+ const seen=new Set(queue)
+ for(const w of queue)for(const b of pile)if(!seen.has(b)&&joins(w,b)){seen.add(b);queue.push(b)}
+ return seen
+}
+function collapse(s){
+ let removed=0
+ while(s.walls.length){
+  const held=supported(s),lost=new Set(s.walls.filter(w=>!held.has(w)).map(w=>w.id))
+  if(!lost.size)break
+  s.walls=s.walls.filter(w=>!lost.has(w.id))
+  for(const id of lost){delete s.blueprints[id];removed++}
+ }
+ return removed
+}
+function connectedTiles(n,mask){
+ const open=Array.from({length:n*n},(_,i)=>i).filter(i=>!(mask&(1<<i)))
+ if(!open.length)return false
+ const seen=new Set([open[0]])
+ for(const i of seen)for(const j of open)if(abs(i%n-j%n)+abs(Math.floor(i/n)-Math.floor(j/n))===1)seen.add(j)
+ return seen.size===open.length
+}
+function targetBuild(s,p){
+ const dx=sin(p.a),dy=cos(p.a)
+ const range=o=>rayBox(p.x,p.y,p.z+1.37,dx*cos(p.b),dy*cos(p.b),sin(p.b),o)
+ const pick=s.walls.filter(w=>w.owner===p.i).map(w=>[range(w),w]).sort((a,b)=>a[0]-b[0]).find(t=>t[0]<7)?.[1]
+ const w=pick||s.walls.filter(w=>w.owner===p.i&&(w.x-p.x)*dx+(w.y-p.y)*dy>-.3&&abs(w.z-p.z)<3.2&&hypot(w.x-p.x,w.y-p.y)<4.2).sort((a,b)=>hypot(p.x-a.x,p.y-a.y)-hypot(p.x-b.x,p.y-b.y))[0]
+ return w&&s.blueprints?.[w.id]
+}
+function editBuild(s,p,id,mask){
+ const m=s.blueprints?.[id]
+ if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=2**(editSize(m)**2)||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||s.t-(p.lastEdit??-1)<.09)return
+ p.lastEdit=s.t
+ const parts=connectedTiles(editSize(m),mask)?shape({...m,mask}):[]
+ if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
+ s.walls=s.walls.filter(w=>w.id!==id).concat(parts)
+ if(!parts.length)delete s.blueprints[id]
+ else Object.assign(m,{mask,edit:!!mask})
+ const lost=collapse(s)+ +!parts.length
+ p.buildNote=lost?lost+' broken · no support':mask?'Edit applied':'Build restored'
+}
+
 function cityBuild(s,p,type){
  if(p.buildCD>0||p.air||!Number.isInteger(type)||type<1||type>5)return
  let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
- if(type===5){
- const o=s.walls.filter(o=>o.owner===p.i).map(o=>[rayBox(p.x,p.y,p.z+1.37,dx*cos(p.b),dy*cos(p.b),sin(p.b),o),o]).sort((a,b)=>a[0]-b[0]).find(t=>t[0]<7)?.[1]
- const target=o||s.walls.filter(w=>w.owner===p.i&&(w.x-p.x)*dx+(w.y-p.y)*dy>-.3&&abs(w.z-p.z)<3&&hypot(w.x-p.x,w.y-p.y)<4).sort((a,b)=>hypot(p.x-a.x,p.y-a.y)-hypot(p.x-b.x,p.y-b.y))[0]
- if(!target)return
- let m=s.blueprints[target.id],newParts=shape({...m,edit:!m.edit})
- if(newParts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))return
- m.edit=!m.edit;s.walls=s.walls.filter(w=>w.id!==m.id).concat(newParts)
- p.buildCD=.25;p.edited=s.t;return
- }
+ if(type===5)return
  if(!p.stock||s.walls.length>220)return
  let x=Math.round(p.x/3.4)*3.4,y=Math.round(p.y/3.4)*3.4
  let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
@@ -2161,7 +2235,9 @@ function cityBuild(s,p,type){
  if(abs(x)>28||abs(y)>28||cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)||s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))return
  s.blueprints??={}
  if(Object.values(s.blueprints).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return
- s.blueprints[m.id]=m;p.stock--;p.buildCD=.16;s.walls.push(...cells)
+ s.blueprints[m.id]=m;s.walls.push(...cells)
+ if(collapse(s)){p.lastEdit=s.t;p.buildNote='No support · build broke';return}
+ p.stock--;p.buildCD=.16
 }
 const builtModels=new Map()
 function renderPiece(o){
@@ -2229,7 +2305,7 @@ function rayBox(x,y,z,dx,dy,dz,o){
  return start
 }
 function cityTick(s,dt){
- const waiting=s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?44:max(0,38-max(0,elapsed-20)*.51)
+ const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?44:max(0,38-max(0,elapsed-20)*.51)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
  const survivors=()=>s.pair.filter(o=>o.hp>0)
  if(!waiting&&survivors().length<2)return
@@ -2268,10 +2344,11 @@ function cityTick(s,dt){
  if(u.jump&&!p.air&&s.t-p.grounded<.11){p.vz=8.45;p.grounded=-1;u.jump=0}
  p.vz=p.air?-5.6:p.vz-19*dt;p.z+=p.vz*dt
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
- if(p.air||waiting||elapsed<3.1)continue
- if(hypot(p.x,p.y)>s.zone||elapsed>96)p.hp-=dt*12;if(p.hp<=0)continue
+ if(p.air)continue
+ if(!waiting&&(hypot(p.x,p.y)>s.zone||elapsed>96))p.hp-=dt*12;if(p.hp<=0)continue
  p.cd-=dt;p.buildCD-=dt
  if(u.build&&p.buildCD<=0){cityBuild(s,p,u.build);u.build=0}
+ if(waiting||elapsed<3.1)continue
  if(p.load>0){p.load-=dt;if(p.load<=0)p.ammo=24;continue}
  if(!p.ammo||u.reload&&p.ammo<24){p.load=1.35;u.reload=0;continue}
  if(!u.fire||p.cd>0)continue
@@ -2288,7 +2365,7 @@ function cityTick(s,dt){
  if(ko){p.kills++;p.hp+=heal;p.stock=min(60,p.stock+8)}
  s.damage.push({by:p.i,t:s.t,value:amount,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+2.45]})
  }else if(target?.id&&s.blueprints?.[target.id]&&(s.blueprints[target.id].hp-=25)<=0){
- s.walls=s.walls.filter(w=>w.id!==target.id);delete s.blueprints[target.id]
+ s.walls=s.walls.filter(w=>w.id!==target.id);delete s.blueprints[target.id];collapse(s)
  }
  s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+1.14+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
  }
@@ -2442,7 +2519,11 @@ function cityView(s,p,index,n){
  g.fillStyle='white';g.font='bold 13px Arial';g.textAlign='left';g.fillText(players[p.i].displayName+'   '+Math.ceil(max(0,p.hp))+' HP',21,35,139)
  g.fillStyle='#11223bef';g.fillRect(W-155,12,143,50);g.fillStyle='#fff';g.textAlign='right';g.fillText(p.load>0?'RELOADING':'AR   '+p.ammo+' / 24',W-24,34);g.fillText('BUILD  '+p.stock+'   •   '+Math.ceil(s.zone)+' m',W-24,52)
  g.textAlign='center';g.lineWidth=4;g.strokeStyle='#172039'
- let msg=s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
+ if(!s.staging&&pit.finalist!=null&&s.t-(s.warmup||0)<4){
+ g.font='bold 14px Arial';g.fillStyle='#a9ffe8';let label=players[pit.finalist].displayName+' stays in class · '+s.pair.length+' in Showdown'
+ g.strokeText(label,W/2,h*.35,W*.8);g.fillText(label,W/2,h*.35,W*.8)
+ }
+ let msg=pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
  if(msg)for(let m of ['strokeText','fillText'])g[m](msg,W/2,84,W*.92)
  g.restore()
 }
@@ -2486,7 +2567,7 @@ function settings(page='Aim'){
  const toggle=(k,label)=>'<label>'+label+'<input type="checkbox" data-setting="'+k+'" '+(prefs[k]?'checked':'')+'></label>'
  const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
  const pages={
- Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Hold a build key to place more pieces. Edit your nearest piece in view to open it, change its shape or restore it.</p>',
+ Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Aim at your build and press Edit. Drag across tiles to cut them. Turbo applies connected edits on release. Otherwise press Apply or Edit again. Detached pieces break.</p>',
  Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
  Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
@@ -2521,10 +2602,46 @@ function trySound(){
  if(prefs.mute||!prefs.master){$('settingStatus').textContent='Unmute and raise master volume first.';return}
  try{audio??=new AudioContext();audio.resume();lastSound=-1;tone(640,.26)}catch{$('settingStatus').textContent='Audio unavailable.'}
 }
+function editPanel(p,area){
+ const u=stick(p)
+ if(u.editor?.isConnected){u.confirm?.();return}
+ const m=targetBuild(side,{...p,a:u.a,b:u.b})
+ if(!m){announce('Face one of your builds');u.hint=performance.now()+1300;return}
+ const n=editSize(m),box=document.createElement('div')
+ box.className='tileEditor'
+ box.style.setProperty('--n',n)
+ box.style.setProperty('--tileWidth',min(240,max(76,(area.clientHeight-107)*.76),innerWidth*.62)+'px')
+ let mask=m.mask||0,dragId=null,cut=true
+ box.innerHTML='<strong>'+pieces[m.kind].toUpperCase()+' · EDIT</strong><div class="cells"></div><small></small><div class="editRow"><button>Cancel</button><button>Reset</button><button>Apply</button></div>'
+ const grid=box.querySelector('.cells'),note=box.querySelector('small')
+ for(let i=0;i<n*n;i++){let b=document.createElement('button');b.setAttribute('aria-label','Tile '+(i+1));grid.append(b)}
+ const paint=()=>{
+  Array.from(grid.children).forEach((el,i)=>{el.classList.toggle('cut',!!(mask&(1<<i)));el.setAttribute('aria-pressed',String(!!(mask&(1<<i))))})
+  const ok=connectedTiles(n,mask)
+  note.textContent=ok?'Drag to cut · Keep tiles connected':'Disconnected · Build will break'
+  note.style.color=ok?'white':'#ffaf82'
+ }
+ const close=()=>{box.remove();u.editor=null;u.confirm=null;u.cancel=null;u.held=u.build=u.fire=u.tap=0}
+ const apply=()=>{if(side?.mode==='city')postInput(p.i,[-5,m.id,mask,0]);close()}
+ const [cancel,reset,ok]=box.querySelectorAll('.editRow button')
+ cancel.onclick=close;reset.onclick=()=>{mask=0;paint()};ok.onclick=apply
+ const at=e=>{const r=grid.getBoundingClientRect(),x=Math.floor(n*(e.clientX-r.left)/r.width),y=Math.floor(n*(e.clientY-r.top)/r.height);return x>=0&&y>=0&&x<n&&y<n?y*n+x:-1}
+ const mark=i=>{if(i>=0){mask=cut?mask|(1<<i):mask&~(1<<i);paint()}}
+ grid.onpointerdown=e=>{let i=at(e);if(i<0)return;dragId=e.pointerId;grid.setPointerCapture(dragId);cut=!(mask&(1<<i));mark(i)}
+ grid.onpointermove=e=>{if(dragId===e.pointerId)mark(at(e))}
+ grid.onpointercancel=()=>dragId=null
+ grid.onpointerup=e=>{if(dragId!==e.pointerId)return;dragId=null;if(prefs.rapid&&connectedTiles(n,mask))apply()}
+ for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation())
+ u.editor=box;u.confirm=apply;u.cancel=close;u.held=u.build=u.fire=u.tap=u.ads=u.x=u.y=0
+ area.append(box);paint()
+}
+
 function pressCode(code){
  keyMap[code]=true
  const p=myFighters()[0];if(!p)return
  const u=stick(p),action=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
+ if(action==='edit'){if(u.area)editPanel(p,u.area);return}
+ if(u.editor?.isConnected)return
  if(pieces.includes(action))u.build=pieces.indexOf(action)
  if(['jump','reload','fire'].includes(action))u[action]=1
 }
@@ -2538,7 +2655,8 @@ function controlTick(dt){
  if(k)u.b=clamp(u.b+dt*1.55*(key('KeyI')-key('KeyK')),-.95,.95)
  if(lastTx>=(hostConn?.relay?.07:.033)){
  let held=u.held||pieces.findIndex((name,i)=>i&&key(k?['','KeyO','KeyP','KeyN','KeyM','KeyH'][i]:prefs.keys[name]))
- let build=u.build||(held>0&&(held===5?prefs.rapid:prefs.turbo)?held:0)
+ if(u.editor?.isConnected){postInput(p.i,[0,0,u.a,u.b,0,0,0,0,0,0]);continue}
+ let build=u.build||(held>0&&held<5&&prefs.turbo?held:0)
  postInput(p.i,[x,y,u.a,u.b,u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint')])
  u.jump=u.build=u.reload=u.fire=0
  }
@@ -2550,7 +2668,7 @@ window.onblur=releaseKeys
 window.onmouseup=e=>keyMap['Mouse'+e.button]=false
 window.onkeydown=e=>{
  if($('options').open||$('partyDialog').open||$('profile').open)return
- if(e.key==='Escape'){drag=null;sideDrag=null}
+ if(e.key==='Escape'){for(const u of pad)u?.cancel?.();drag=null;sideDrag=null;return}
  if(!viewingSide()||side.mode!=='city'||!myFighters().length||e.ctrlKey||e.metaKey||e.altKey)return
  if(['BracketLeft','BracketRight'].includes(e.code)){
  prefs.mouse=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100);commitPrefs();return
@@ -2560,15 +2678,18 @@ window.onkeydown=e=>{
  pressCode(e.code)
  if(myFighters()[1]){
  const n=['KeyO','KeyP','KeyN','KeyM','KeyH'].indexOf(e.code)
- if(n>=0)stick(myFighters()[1]).build=n+1
+ if(n===4){const q=myFighters()[1];editPanel(q,stick(q).area)}
+ else if(n>=0)stick(myFighters()[1]).build=n+1
  }
 }
 function attachPad(el,p){
- const u=stick(p),touch={}
+ const u=stick(p),touch={};u.area=el
  el.oncontextmenu=e=>e.preventDefault()
  el.onmousedown=e=>{if(!e.target.dataset.cmd)pressCode('Mouse'+e.button)}
  el.onpointerdown=e=>{
  let mode=e.target.dataset.cmd||'look'
+ if(mode==='edit'){e.preventDefault();editPanel(p,el);return}
+ if(u.editor?.isConnected){e.preventDefault();return}
  if(mode==='fire')u.tap=u.fire=1
  if(mode==='ads')u.ads=1
  if(mode==='jump'||mode==='reload')u[mode]=1
@@ -2576,6 +2697,7 @@ function attachPad(el,p){
  el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
  }
  el.onpointermove=e=>{
+ if(u.editor?.isConnected)return
  const t=touch[e.pointerId]
  if(t?.mode==='move'){
  u.x=clamp((e.clientX-t.x)/34,-1,1);u.y=clamp((t.y-e.clientY)/34,-1,1)
@@ -2980,7 +3102,7 @@ function shadowFilm(t,attacker,victim){
 
 function frame(t){let dt=min(.05,(t-previous)/1000);previous=t
 sideTick(dt)
- if(!online&&side&&humans>1&&!paused&&!secretScene){if(localKey)localUntil+=dt*1000;render();requestAnimationFrame(frame);return}
+ if(!online&&side&&humans>1&&!paused&&!secretScene){checkpoint();if(localKey)localUntil+=dt*1000;render();requestAnimationFrame(frame);return}
  if(!secretScene&&fx){tickEvent(dt)}else if(!secretScene&&!paused){timer-=dt
 if(phase==='bot'&&timer<=0)bot()
 if(phase==='move'){acc+=dt;while(acc>=1/180){acc-=1/180;if(!step(1/180)||timer< -7){acc=0;settle();break}}}
