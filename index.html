@@ -85,8 +85,34 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .home h1{font-size:min(8vh,15vw,61px)}
 @media(max-width:420px){.home h1{font-size:min(7.7vh,13.4vw)}.home .row button{font-size:14px}.home p{font-size:13px}}
 @media(max-width:350px){.home .row button{font-size:12px}.home>button:not(.go){font-size:11px}.home small{letter-spacing:1px}}
+#options,#profile{width:min(94vw,435px);max-height:94dvh;overflow:auto;border:1px solid #45647b;border-radius:20px;background:linear-gradient(145deg,#183547,#091727);color:#f4f9ff;padding:20px;box-shadow:0 28px 90px #04102088}
+dialog::backdrop{background:#041322b5}
+#options :is(header,nav,footer),.home .head,.home .links{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#options h2{margin:0}
+#options button,#profile button,.home .links button,.home .head button{background:#254459;color:white;border:1px solid #537082;padding:9px 10px;font-size:13px}
+#options nav{margin:16px 0}
+#options nav button{flex:1;padding:9px 4px}
+#options [aria-pressed=true],#options button.primary,#profile button.primary{color:#0d2331;background:#ffcf58}
+#options label{flex-wrap:wrap;font-size:14px;margin:14px 0}
+#options input{accent-color:#ffcc54;margin:6px 0 0;min-height:22px}
+#options input[type=range],#profile input{width:100%;padding:0}
+#options input[type=checkbox]{width:24px}
+#options select,#profile input{background:#f4f8fc;color:#18364a;padding:9px}
+#options output,.bindings b{color:#80f3d8}
+#options p,#profile p{font-size:13px;color:#bfd4df}
+.bindings{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bindings button{text-align:left;text-transform:capitalize}
+.bindings b{float:right}
+.home .links{margin-top:9px;flex-wrap:wrap}
+.home .links button{flex:1;white-space:nowrap;padding:8px}
+.home .head button{color:#84f6d9}
+.home .league{font-size:10px}
+.settingsLink{width:100%;padding:9px;margin-top:9px;background:#daefe9}
+#profile button{margin:6px 3px}
+#profile input{margin:5px 0}
+@media(max-width:460px){.home .league{letter-spacing:1px}.home .links button{font-size:12px}}
 </style>
-<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
+<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -119,8 +145,77 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},el=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eh=()=>Math.random().toString(36).slice(2),eu={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ef=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eu,this.browser=ed.getBrowser(),this.browserVersion=ed.getVersion(),this.pack=s,this.unpack=i,this.supports=function(){let e,t={browser:ed.isBrowserSupported(),webRTC:ed.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eu),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!ed.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=el,this.randomToken=eh}};"use strict";var em=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},e_={},eg=Object.prototype.hasOwnProperty,ey="~";function eC(){}function ev(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eb(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var s=new ev(n,r||e,i),o=ey?ey+t:t;return e._events[o]?e._events[o].fn?e._events[o]=[e._events[o],s]:e._events[o].push(s):(e._events[o]=s,e._eventsCount++),e}function eT(e,t){0==--e._eventsCount?e._events=new eC:delete e._events[t]}function eS(){this._events=new eC,this._eventsCount=0}Object.create&&(eC.prototype=Object.create(null),new eC().__proto__||(ey=!1)),eS.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eg.call(e,t)&&n.push(ey?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eS.prototype.listeners=function(e){var t=ey?ey+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,s=Array(i);r<i;r++)s[r]=n[r].fn;return s},eS.prototype.listenerCount=function(e){var t=ey?ey+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eS.prototype.emit=function(e,t,n,r,i,s){var o=ey?ey+e:e;if(!this._events[o])return!1;var a,c,p=this._events[o],d=arguments.length;if(p.fn){switch(p.once&&this.removeListener(e,p.fn,void 0,!0),d){case 1:return p.fn.call(p.context),!0;case 2:return p.fn.call(p.context,t),!0;case 3:return p.fn.call(p.context,t,n),!0;case 4:return p.fn.call(p.context,t,n,r),!0;case 5:return p.fn.call(p.context,t,n,r,i),!0;case 6:return p.fn.call(p.context,t,n,r,i,s),!0}for(c=1,a=Array(d-1);c<d;c++)a[c-1]=arguments[c];p.fn.apply(p.context,a)}else{var l,h=p.length;for(c=0;c<h;c++)switch(p[c].once&&this.removeListener(e,p[c].fn,void 0,!0),d){case 1:p[c].fn.call(p[c].context);break;case 2:p[c].fn.call(p[c].context,t);break;case 3:p[c].fn.call(p[c].context,t,n);break;case 4:p[c].fn.call(p[c].context,t,n,r);break;default:if(!a)for(l=1,a=Array(d-1);l<d;l++)a[l-1]=arguments[l];p[c].fn.apply(p[c].context,a)}}return!0},eS.prototype.on=function(e,t,n){return eb(this,e,t,n,!1)},eS.prototype.once=function(e,t,n){return eb(this,e,t,n,!0)},eS.prototype.removeListener=function(e,t,n,r){var i=ey?ey+e:e;if(!this._events[i])return this;if(!t)return eT(this,i),this;var s=this._events[i];if(s.fn)s.fn!==t||r&&!s.once||n&&s.context!==n||eT(this,i);else{for(var o=0,a=[],c=s.length;o<c;o++)(s[o].fn!==t||r&&!s[o].once||n&&s[o].context!==n)&&a.push(s[o]);a.length?this._events[i]=1===a.length?a[0]:a:eT(this,i)}return this},eS.prototype.removeAllListeners=function(e){var t;return e?(t=ey?ey+e:e,this._events[t]&&eT(this,t)):(this._events=new eC,this._eventsCount=0),this},eS.prototype.off=eS.prototype.removeListener,eS.prototype.addListener=eS.prototype.on,eS.prefixed=ey,eS.EventEmitter=eS,e_=eS;var ek=function(e){return e.Data="data",e.Media="media",e}({}),eR=function(e){return e.BrowserIncompatible="browser-incompatible",e.Disconnected="disconnected",e.InvalidID="invalid-id",e.InvalidKey="invalid-key",e.Network="network",e.PeerUnavailable="peer-unavailable",e.SslUnavailable="ssl-unavailable",e.ServerError="server-error",e.SocketError="socket-error",e.SocketClosed="socket-closed",e.UnavailableID="unavailable-id",e.WebRTC="webrtc",e}({}),eP=function(e){return e.NegotiationFailed="negotiation-failed",e.ConnectionClosed="connection-closed",e}({}),ew=function(e){return e.NotOpenYet="not-open-yet",e.MessageToBig="message-too-big",e}({}),eE=function(e){return e.Binary="binary",e.BinaryUTF8="binary-utf8",e.JSON="json",e.None="raw",e}({}),ex=function(e){return e.Message="message",e.Disconnected="disconnected",e.Error="error",e.Close="close",e}({}),eD=function(e){return e.Heartbeat="HEARTBEAT",e.Candidate="CANDIDATE",e.Offer="OFFER",e.Answer="ANSWER",e.Open="OPEN",e.Error="ERROR",e.IdTaken="ID-TAKEN",e.InvalidKey="INVALID-KEY",e.Leave="LEAVE",e.Expire="EXPIRE",e}({});let eI="1.5.5";class eM extends e_.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+eI),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),em.log("Server message received:",t)}catch(t){em.log("Invalid server message",e.data);return}this.emit(ex.Message,t)},this._socket.onclose=e=>{this._disconnected||(em.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(ex.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),em.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen())return void em.log("Cannot send heartbeat, because socket closed");let e=JSON.stringify({type:eD.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id)return void this._messagesQueue.push(e);if(!e.type)return void this.emit(ex.Error,"Invalid message");if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,s=5e3){super(),this.pingInterval=s,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class eO{startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===ek.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){em.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;em.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(em.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:eD.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":em.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(eP.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":em.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(eP.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":em.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},em.log("Listening for data channel"),e.ondatachannel=e=>{em.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},em.log("Listening for remote stream"),e.ontrack=e=>{em.log("Received remote stream");let r=e.streams[0],s=i.getConnection(t,n);s.type===ek.Media&&this._addStreamToMediaConnection(r,s)}}cleanup(){em.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);em.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===ek.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:eD.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();em.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:eD.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;em.log("Setting remote description",t);try{await n.setRemoteDescription(t),em.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(eR.WebRTC,e),em.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){em.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),em.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(eR.WebRTC,e),em.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(em.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return em.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){em.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eL extends e_.EventEmitter{emitError(e,t){em.error("Error:",t),this.emit("error",new eA(`${e}`,t))}}class eA extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class ej extends eL{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eB extends ej{get type(){return ek.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){em.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case eD.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case eD.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:em.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream)return void em.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eB.ID_PREFIX+ef.randomToken(),this._negotiator=new eO(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eB.ID_PREFIX="mc_";class eU{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:s}=this._options,o=new URL(`${t}://${n}:${r}${i}${s}/${e}`);return o.searchParams.set("ts",`${Date.now()}${Math.random()}`),o.searchParams.set("version",eI),fetch(o.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){em.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ef.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ef.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw em.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eF extends ej{get type(){return ek.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{em.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){return this.open?this._send(e,t):void this.emitError(ew.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.")}async handleMessage(e){let t=e.payload;switch(e.type){case eD.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case eD.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:em.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eF.ID_PREFIX+eh(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new eO(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eF.ID_PREFIX="dc_",eF.MAX_BUFFERED_AMOUNT=8388608;class eN extends eF{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eF.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return em.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class ez extends eN{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n)return"close"===n.type?void this.close():void this._handleChunk(t);this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=s(e);return n instanceof Promise?this._send_blob(n):!t&&n.byteLength>this.chunker.chunkedMTU?void this._sendChunks(n):void this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU)return void this._sendChunks(t);this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(em.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=eE.Binary,this._chunkedData={}}}class e$ extends eN{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=eE.None}}class eV extends eN{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type)return void this.close();this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ef.chunkedMTU)return void this.emitError(ew.MessageToBig,"Message too big for JSON channel");this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=eE.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eG extends eL{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eM(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(ex.Message,e=>{this._handleMessage(e)}),e.on(ex.Error,e=>{this._abort(eR.SocketError,e)}),e.on(ex.Disconnected,()=>{this.disconnected||(this.emitError(eR.Network,"Lost connection to server."),this.disconnect())}),e.on(ex.Close,()=>{this.disconnected||this._abort(eR.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case eD.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case eD.Error:this._abort(eR.ServerError,n.msg);break;case eD.IdTaken:this._abort(eR.UnavailableID,`ID "${this.id}" is taken`);break;case eD.InvalidKey:this._abort(eR.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case eD.Leave:em.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case eD.Expire:this.emitError(eR.PeerUnavailable,`Could not connect to peer ${r}`);break;case eD.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),em.warn(`Offer received for existing Connection ID:${e}`)),n.type===ek.Media){let i=new eB(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else{if(n.type!==ek.Data)return void em.warn(`Received malformed connection type:${n.type}`);let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n)return void em.warn(`You received a malformed message from ${r} of type ${t}`);let i=n.connectionId,s=this.getConnection(r,i);s&&s.peerConnection?s.handleMessage(e):i?this._storeMessage(i,e):em.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t)return void em.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");let r=new eB(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){em.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){em.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(em.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;em.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)em.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else em.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(eR.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:e$,json:eV,binary:ez,"binary-utf8":ez,default:ez},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ef.CLOUD_HOST,port:ef.CLOUD_PORT,path:"/",key:eG.DEFAULT_KEY,token:ef.randomToken(),config:ef.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ef.CLOUD_HOST?this._options.secure=ef.isSecure():this._options.host==ef.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&em.setLogFunction(this._options.logFunction),em.logLevel=this._options.debug||0,this._api=new eU(t),this._socket=this._createServerConnection(),!ef.supports.audioVideo&&!ef.supports.data)return void this._delayedAbort(eR.BrowserIncompatible,"The current browser does not support WebRTC");if(n&&!ef.validateId(n))return void this._delayedAbort(eR.InvalidID,`ID "${n}" is invalid`);n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(eR.ServerError,e))}}eG.DEFAULT_KEY="peerjs",window.peerjs={Peer:eG,util:ef},window.Peer=eG})();
 
 </script><script>
-const {room,pen,colors,poses}={"room":[["Terrazzo","#d9cbb6",-24,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-24,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-24,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-24,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-24,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-18,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-18,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-12,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-12,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-6,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-6,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",0,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",0,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#fff3d8",0,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",0,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",0,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",6,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",6,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",12,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",12,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",18,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",18,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",24,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",24,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,12,-0.07,5.96,5.96,0.14],["Grout","#685e56",0,0,-0.16,55,33,0.14],["Boundary","#183f46",0,-3,0.004,6.06,0.065,0.008],["Corner","#fb803c",-2.71,-2.9,0.011,0.44,0.06,0.01],["Corner","#fb803c",-2.71,2.9,0.011,0.44,0.06,0.01],["Boundary","#183f46",-3,0,0.004,0.065,6.06,0.008],["Corner","#fb803c",-2.9,-2.71,0.011,0.06,0.44,0.01],["Corner","#fb803c",-2.9,2.71,0.011,0.06,0.44,0.01],["Boundary","#183f46",0,3,0.004,6.06,0.065,0.008],["Corner","#fb803c",2.71,-2.9,0.011,0.44,0.06,0.01],["Corner","#fb803c",2.71,2.9,0.011,0.44,0.06,0.01],["Boundary","#183f46",3,0,0.004,0.065,6.06,0.008],["Corner","#fb803c",2.9,-2.71,0.011,0.06,0.44,0.01],["Corner","#fb803c",2.9,2.71,0.011,0.06,0.44,0.01],["Desk leg","#354f56",-11.35,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,-4,2.89,3.42,1.98,0.08],["Workbook","#0ab47c",-9.37,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,-4,2.89,3.42,1.98,0.08],["Workbook","#a47b54",-5.0200000000000005,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,-4,2.89,3.42,1.98,0.08],["Workbook","#ff453b",6.28,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",10,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",10,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,-4,2.89,3.42,1.98,0.08],["Workbook","#02bacc",10.63,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,1,2.89,3.42,1.98,0.08],["Workbook","#a47b54",-9.37,1,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,1,2.89,3.42,1.98,0.08],["Workbook","#995cff",-5.0200000000000005,1,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,1,2.89,3.42,1.98,0.08],["Workbook","#02bacc",6.28,1,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",10,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,1,2.89,3.42,1.98,0.08],["Workbook","#ffac06",10.63,1,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,6,2.89,3.42,1.98,0.08],["Workbook","#995cff",-9.37,6,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,6,2.89,3.42,1.98,0.08],["Workbook","#157aff",-5.0200000000000005,6,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-1.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-1.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-0.75,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",1.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",1.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",0.75,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",0,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",0,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",0,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",0,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",0,6,2.89,3.42,1.98,0.08],["Workbook","#02bacc",0.63,6,2.99,1,1.42,0.11],["Paper","#fff8e0",0.63,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",0.63,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,6,2.89,3.42,1.98,0.08],["Workbook","#ffac06",6.28,6,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",10,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,6,2.89,3.42,1.98,0.08],["Workbook","#157aff",10.63,6,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,10,2.89,3.42,1.98,0.08],["Workbook","#157aff",-9.37,10,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,10,2.89,3.42,1.98,0.08],["Workbook","#995cff",-5.0200000000000005,10,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-1.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-1.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-0.75,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",1.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",1.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",0.75,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",0,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",0,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",0,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",0,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",0,10,2.89,3.42,1.98,0.08],["Workbook","#0ab47c",0.63,10,2.99,1,1.42,0.11],["Paper","#fff8e0",0.63,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",0.63,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,10,2.89,3.42,1.98,0.08],["Workbook","#a47b54",6.28,10,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",10,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,10,2.89,3.42,1.98,0.08],["Workbook","#995cff",10.63,10,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,9.78,3.065,0.78,0.015,0.005],["Plaster","#f8e4bc",0,12,5,38,0.2,10],["Wainscot","#70a6a0",0,11.85,1.9,38,0.12,3.8],["Chalk rail","#b5814c",0,11.7,5.55,12,0.23,4.85],["Board","#164841",0,11.55,5.55,11.7,0.1,4.56],["Tray","#d9b682",0,11.35,3.23,12,0.5,0.13],["Chalk","#ffffff",3.0,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",3.42,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",3.84,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",4.26,11.2,3.36,0.32,0.07,0.07],["Poster","#fffbde",-7.0,11.7,5.7,1.4,0.05,2.2],["Print","#157aff",-7.0,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",-8.7,11.7,5.7,1.4,0.05,2.2],["Print","#ff453b",-8.7,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",-10.4,11.7,5.7,1.4,0.05,2.2],["Print","#0ab47c",-10.4,11.66,5.9,1.14,0.05,1.38],["Window","#baecff",-13,-8,5,0.25,4,10],["Mullion","#fff3d8",-12.8,-8,5,0.3,0.16,10],["Window","#baecff",-13,-4,5,0.25,4,10],["Mullion","#fff3d8",-12.8,-4,5,0.3,0.16,10],["Window","#baecff",-13,0,5,0.25,4,10],["Mullion","#fff3d8",-12.8,0,5,0.3,0.16,10],["Window","#baecff",-13,4,5,0.25,4,10],["Mullion","#fff3d8",-12.8,4,5,0.3,0.16,10],["Window","#baecff",-13,8,5,0.25,4,10],["Mullion","#fff3d8",-12.8,8,5,0.3,0.16,10],["Sill","#fff3d8",-12.8,0,3,0.4,26,0.25],["Poster","#fffbde",7.0,11.7,5.7,1.4,0.05,2.2],["Print","#157aff",7.0,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",8.7,11.7,5.7,1.4,0.05,2.2],["Print","#ff453b",8.7,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",10.4,11.7,5.7,1.4,0.05,2.2],["Print","#0ab47c",10.4,11.66,5.9,1.14,0.05,1.38],["Window","#baecff",13,-8,5,0.25,4,10],["Mullion","#fff3d8",12.8,-8,5,0.3,0.16,10],["Window","#baecff",13,-4,5,0.25,4,10],["Mullion","#fff3d8",12.8,-4,5,0.3,0.16,10],["Window","#baecff",13,0,5,0.25,4,10],["Mullion","#fff3d8",12.8,0,5,0.3,0.16,10],["Window","#baecff",13,4,5,0.25,4,10],["Mullion","#fff3d8",12.8,4,5,0.3,0.16,10],["Window","#baecff",13,8,5,0.25,4,10],["Mullion","#fff3d8",12.8,8,5,0.3,0.16,10],["Sill","#fff3d8",12.8,0,3,0.4,26,0.25]],"pen":[[-0.88,-0.79,0.055,0.055,"dark"],[-0.79,-0.65,0.092,0.092,"ink"],[-0.65,-0.59,0.095,0.095,"silver"],[-0.59,0.27,0.089,0.089,"ink"],[0.27,0.31,0.092,0.092,"silver"],[0.31,0.62,0.092,0.083,"dark"],[0.62,0.815,0.083,0.018,"silver"],[0.815,0.86,0.018,0.012,"dark"],[0.33,0.343,0.094,0.094,"ink"],[0.386,0.399,0.094,0.094,"ink"],[0.442,0.455,0.094,0.094,"ink"],[0.498,0.511,0.094,0.094,"ink"],[0.554,0.5670000000000001,0.094,0.094,"ink"]],"colors":["#157aff","#ff453b","#0ab47c","#ffac06","#995cff","#ef3d99","#02bacc","#a47b54"],"poses":[[0,-3,90],[0,3,-90],[-3,0,0],[3,0,180],[-3,-3,45],[3,3,-135],[3,-3,135],[-3,3,-45]]}, $=id=>document.getElementById(id),gl=$('g').getContext('webgl',{antialias:true,alpha:true}),ctx=$('h').getContext('2d'),ui=$('layer'),{cos,sin,abs,min,max,hypot,PI}=Math
-if(!gl){ui.innerHTML='<div class=panel>Enable WebGL in your browser to play Pen Wars.</div>';throw Error('WebGL')}
+const {room,pen,colors,poses}={"room":[["Terrazzo","#d9cbb6",-24,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-24,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-24,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-24,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-24,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-18,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-18,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-18,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-12,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-12,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-12,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-6,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",-6,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",-6,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",0,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",0,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#fff3d8",0,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",0,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",0,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",6,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",6,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",6,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",12,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",12,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",12,12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",18,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,0,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",18,6,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",18,12,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,-12,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",24,-6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,0,-0.07,5.96,5.96,0.14],["Terrazzo","#e4d7c4",24,6,-0.07,5.96,5.96,0.14],["Terrazzo","#d9cbb6",24,12,-0.07,5.96,5.96,0.14],["Grout","#685e56",0,0,-0.16,55,33,0.14],["Boundary","#183f46",0,-3,0.004,6.06,0.065,0.008],["Corner","#fb803c",-2.71,-2.9,0.011,0.44,0.06,0.01],["Corner","#fb803c",-2.71,2.9,0.011,0.44,0.06,0.01],["Boundary","#183f46",-3,0,0.004,0.065,6.06,0.008],["Corner","#fb803c",-2.9,-2.71,0.011,0.06,0.44,0.01],["Corner","#fb803c",-2.9,2.71,0.011,0.06,0.44,0.01],["Boundary","#183f46",0,3,0.004,6.06,0.065,0.008],["Corner","#fb803c",2.71,-2.9,0.011,0.44,0.06,0.01],["Corner","#fb803c",2.71,2.9,0.011,0.44,0.06,0.01],["Boundary","#183f46",3,0,0.004,0.065,6.06,0.008],["Corner","#fb803c",2.9,-2.71,0.011,0.06,0.44,0.01],["Corner","#fb803c",2.9,2.71,0.011,0.06,0.44,0.01],["Desk leg","#354f56",-11.35,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,-4,2.89,3.42,1.98,0.08],["Workbook","#0ab47c",-9.37,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,-4,2.89,3.42,1.98,0.08],["Workbook","#a47b54",-5.0200000000000005,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,-4,2.89,3.42,1.98,0.08],["Workbook","#ff453b",6.28,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,-6.220000000000001,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,-4.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,-4.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-6.220000000000001,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,-3.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,-3.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-5.08,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,-6.220000000000001,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,-5.65,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,-6.26,2.78,1.81,0.15,0.68],["Shelf","#986341",10,-3.88,2.48,3.1,1.55,0.11],["Trim","#97512a",10,-4,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,-4,2.89,3.42,1.98,0.08],["Workbook","#02bacc",10.63,-4,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,-4,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,-3.66,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-3.8000000000000003,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-3.9400000000000004,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-4.08,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,-4.220000000000001,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,1,2.89,3.42,1.98,0.08],["Workbook","#a47b54",-9.37,1,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,1,2.89,3.42,1.98,0.08],["Workbook","#995cff",-5.0200000000000005,1,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,1,2.89,3.42,1.98,0.08],["Workbook","#02bacc",6.28,1,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,-1.2200000000000002,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,0.29000000000000004,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,0.29000000000000004,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-1.2199999999999998,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,1.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,1.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,-0.07999999999999996,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,-1.2200000000000002,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,-0.6499999999999999,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,-1.2599999999999998,2.78,1.81,0.15,0.68],["Shelf","#986341",10,1.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,1,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,1,2.89,3.42,1.98,0.08],["Workbook","#ffac06",10.63,1,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,1,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,1.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,1.2000000000000002,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,1.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,0.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,0.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,6,2.89,3.42,1.98,0.08],["Workbook","#995cff",-9.37,6,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,6,2.89,3.42,1.98,0.08],["Workbook","#157aff",-5.0200000000000005,6,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-1.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-1.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-0.75,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",1.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",1.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",0.75,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",0,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",0,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",0,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",0,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",0,6,2.89,3.42,1.98,0.08],["Workbook","#02bacc",0.63,6,2.99,1,1.42,0.11],["Paper","#fff8e0",0.63,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",0.63,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,6,2.89,3.42,1.98,0.08],["Workbook","#ffac06",6.28,6,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,3.78,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,5.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,5.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,3.78,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,6.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,6.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,4.92,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,3.78,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,4.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,3.74,2.78,1.81,0.15,0.68],["Shelf","#986341",10,6.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,6,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,6,2.89,3.42,1.98,0.08],["Workbook","#157aff",10.63,6,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,6,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,6.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,6.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,6.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,5.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,5.779999999999999,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-11.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-11.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-11.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-10.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-10.75,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-8.65,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-8.65,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-8.65,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-9.25,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-9.25,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",-10,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-10,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-10,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-10,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",-10,10,2.89,3.42,1.98,0.08],["Workbook","#157aff",-9.37,10,2.99,1,1.42,0.11],["Paper","#fff8e0",-9.37,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-9.37,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-9.37,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-7.0,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-7.0,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-7.0,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-6.4,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-6.4,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",-4.300000000000001,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-4.300000000000001,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-4.300000000000001,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-4.9,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-4.9,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",-5.65,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",-5.65,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",-5.65,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",-5.65,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",-5.65,10,2.89,3.42,1.98,0.08],["Workbook","#995cff",-5.0200000000000005,10,2.99,1,1.42,0.11],["Paper","#fff8e0",-5.0200000000000005,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",-5.0200000000000005,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",-5.0200000000000005,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",-1.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",-1.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",-1.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",-0.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",-0.75,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",1.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",1.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",1.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",0.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",0.75,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",0,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",0,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",0,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",0,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",0,10,2.89,3.42,1.98,0.08],["Workbook","#0ab47c",0.63,10,2.99,1,1.42,0.11],["Paper","#fff8e0",0.63,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",0.63,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",0.63,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",4.300000000000001,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",4.300000000000001,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",4.300000000000001,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",4.9,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",4.9,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",7.0,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",7.0,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",7.0,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",6.4,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",6.4,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",5.65,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",5.65,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",5.65,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",5.65,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",5.65,10,2.89,3.42,1.98,0.08],["Workbook","#a47b54",6.28,10,2.99,1,1.42,0.11],["Paper","#fff8e0",6.28,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",6.28,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",6.28,9.78,3.065,0.78,0.015,0.005],["Desk leg","#354f56",8.65,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",8.65,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",8.65,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",9.25,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",9.25,7.779999999999999,2.34,0.09,0.09,1.48],["Desk leg","#354f56",11.35,9.29,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,9.29,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,7.779999999999999,0.84,0.09,0.09,1.68],["Desk leg","#354f56",11.35,10.71,1.4,0.095,0.095,2.8],["Foot","#172f35",11.35,10.71,0.09,0.14,0.14,0.17],["Chair leg","#354f56",10.75,8.92,0.84,0.09,0.09,1.68],["Frame","#354f56",10.75,7.779999999999999,2.34,0.09,0.09,1.48],["Seat","#208c8b",10,8.35,1.67,1.75,1.42,0.14],["Backrest","#23898b",10,7.74,2.78,1.81,0.15,0.68],["Shelf","#986341",10,10.12,2.48,3.1,1.55,0.11],["Trim","#97512a",10,10,2.77,3.4,1.96,0.21],["Desktop","#edac63",10,10,2.89,3.42,1.98,0.08],["Workbook","#995cff",10.63,10,2.99,1,1.42,0.11],["Paper","#fff8e0",10.63,10,3.05,0.96,1.36,0.02],["Rule","#81b3c7",10.63,10.34,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,10.2,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,10.06,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,9.92,3.065,0.78,0.015,0.005],["Rule","#81b3c7",10.63,9.78,3.065,0.78,0.015,0.005],["Plaster","#f8e4bc",0,12,5,38,0.2,10],["Wainscot","#70a6a0",0,11.85,1.9,38,0.12,3.8],["Chalk rail","#b5814c",0,11.7,5.55,12,0.23,4.85],["Board","#164841",0,11.55,5.55,11.7,0.1,4.56],["Tray","#d9b682",0,11.35,3.23,12,0.5,0.13],["Chalk","#ffffff",3.0,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",3.42,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",3.84,11.2,3.36,0.32,0.07,0.07],["Chalk","#ffffff",4.26,11.2,3.36,0.32,0.07,0.07],["Poster","#fffbde",-7.0,11.7,5.7,1.4,0.05,2.2],["Print","#157aff",-7.0,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",-8.7,11.7,5.7,1.4,0.05,2.2],["Print","#ff453b",-8.7,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",-10.4,11.7,5.7,1.4,0.05,2.2],["Print","#0ab47c",-10.4,11.66,5.9,1.14,0.05,1.38],["Window","#baecff",-13,-8,5,0.25,4,10],["Mullion","#fff3d8",-12.8,-8,5,0.3,0.16,10],["Window","#baecff",-13,-4,5,0.25,4,10],["Mullion","#fff3d8",-12.8,-4,5,0.3,0.16,10],["Window","#baecff",-13,0,5,0.25,4,10],["Mullion","#fff3d8",-12.8,0,5,0.3,0.16,10],["Window","#baecff",-13,4,5,0.25,4,10],["Mullion","#fff3d8",-12.8,4,5,0.3,0.16,10],["Window","#baecff",-13,8,5,0.25,4,10],["Mullion","#fff3d8",-12.8,8,5,0.3,0.16,10],["Sill","#fff3d8",-12.8,0,3,0.4,26,0.25],["Poster","#fffbde",7.0,11.7,5.7,1.4,0.05,2.2],["Print","#157aff",7.0,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",8.7,11.7,5.7,1.4,0.05,2.2],["Print","#ff453b",8.7,11.66,5.9,1.14,0.05,1.38],["Poster","#fffbde",10.4,11.7,5.7,1.4,0.05,2.2],["Print","#0ab47c",10.4,11.66,5.9,1.14,0.05,1.38],["Window","#baecff",13,-8,5,0.25,4,10],["Mullion","#fff3d8",12.8,-8,5,0.3,0.16,10],["Window","#baecff",13,-4,5,0.25,4,10],["Mullion","#fff3d8",12.8,-4,5,0.3,0.16,10],["Window","#baecff",13,0,5,0.25,4,10],["Mullion","#fff3d8",12.8,0,5,0.3,0.16,10],["Window","#baecff",13,4,5,0.25,4,10],["Mullion","#fff3d8",12.8,4,5,0.3,0.16,10],["Window","#baecff",13,8,5,0.25,4,10],["Mullion","#fff3d8",12.8,8,5,0.3,0.16,10],["Sill","#fff3d8",12.8,0,3,0.4,26,0.25]],"pen":[[-0.88,-0.79,0.055,0.055,"dark"],[-0.79,-0.65,0.092,0.092,"ink"],[-0.65,-0.59,0.095,0.095,"silver"],[-0.59,0.27,0.089,0.089,"ink"],[0.27,0.31,0.092,0.092,"silver"],[0.31,0.62,0.092,0.083,"dark"],[0.62,0.815,0.083,0.018,"silver"],[0.815,0.86,0.018,0.012,"dark"],[0.33,0.343,0.094,0.094,"ink"],[0.386,0.399,0.094,0.094,"ink"],[0.442,0.455,0.094,0.094,"ink"],[0.498,0.511,0.094,0.094,"ink"],[0.554,0.5670000000000001,0.094,0.094,"ink"]],"colors":["#157aff","#ff453b","#0ab47c","#ffac06","#995cff","#ef3d99","#02bacc","#a47b54"],"poses":[[0,-3,90],[0,3,-90],[-3,0,0],[3,0,180],[-3,-3,45],[3,3,-135],[3,-3,135],[-3,3,-45]]}, $=id=>document.getElementById(id),gpu=$('g').getContext('webgl',{antialias:true,alpha:true}),gl=gpu||basicRenderer(),ctx=$('h').getContext('2d'),ui=$('layer'),{cos,sin,abs,min,max,hypot,PI}=Math
+function basicRenderer(){
+ const canvas=$('g'),noop=()=>{}
+ return new Proxy({canvas,getShaderParameter:()=>true,getProgramParameter:()=>true},{get:(o,k)=>o[k]??noop})
+}
+function simpleFloor(){
+ const g=$('g').getContext('2d'),r=$('g').width/W
+ g.setTransform(r,0,0,r,0,0)
+ g.fillStyle='#254d50';g.fillRect(0,0,W,H)
+ function shape(points,color,stroke='#c3ae90',w=1){
+ g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+ g.closePath();g.fillStyle=color;g.fill();g.strokeStyle=stroke;g.lineWidth=w;g.stroke()
+ }
+ if(home){
+ let grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#163c43');grad.addColorStop(1,'#32716b')
+ g.fillStyle=grad;g.fillRect(0,0,W,H)
+ g.save();g.translate(.76*W,.45*H);g.rotate(-.22);g.globalAlpha=.15;g.strokeStyle='#fff';g.lineWidth=2
+ for(let i=-42;i<43;i++)for(let j of [-1,1]){g.beginPath();g.moveTo(i*36,-H);g.lineTo(i*36,H);g.stroke();g.rotate(Math.PI/2*j)}
+ g.restore()
+ for(let i=0;i<5;i++)draw(W*.78,H*(.29+.112*i),W*.24,i*.21-.48,colors[i])
+ return
+ }
+ const tile=(x,y,l)=>[[x,y],[x+l,y],[x+l,y+l],[x,y+l]].map(([a,b])=>project(a,b))
+ g.fillStyle='#aa9276';g.fillRect(0,0,W,H)
+ for(let i=-2;i<2;i++)for(let j=-2;j<2;j++)shape(tile(i*6,j*6,6),i>=-1&&i<1&&j>=-1&&j<1?(i===j?'#fff3d4':'#fff9e6'):'#d2bfa5')
+ shape(tile(-6,-6,12),'transparent','#163b43',4)
+ for(let p of live()){
+ const [x,y]=project(p.x,p.y),[a,b]=project(p.x+.86*cos(p.a),p.y+.86*sin(p.a))
+ draw(x,y,2*hypot(a-x,b-y),Math.atan2(b-y,a-x),colors[p.i])
+ }
+ function draw(x,y,len,ang,ink){
+ g.save();g.translate(x,y);g.rotate(ang);g.scale(len,len)
+ g.fillStyle='#172e38';g.fillRect(-.52,-.064,.95,.14)
+ g.fillStyle=ink;g.fillRect(-.51,-.055,.92,.105)
+ g.fillStyle='#fff9';g.fillRect(-.48,-.038,.84,.018)
+ g.fillStyle='#dce7e9';g.fillRect(-.32,-.056,.046,.11)
+ shape([[.4,-.056],[.54,0],[.4,.056]],'#eef2fc','#193746',.013);g.restore()
+ }
+}
+function simpleCity(s,p,g,screen,h){
+ g.fillStyle='#91c6e0';g.fillRect(0,0,W,h);g.fillStyle='#677485';g.fillRect(0,h*.5,W,h*.5)
+ const faces=[]
+ for(let o of blocks.concat(s.walls)){
+ const {x,y,w,d,kind}=o,z=o.z||0
+ const pts=Array.from({length:8},(_,i)=>screen([x+(i&1?w:-w)/2,y+(i&2?d:-d)/2,z+(i&4?o.h:0)]))
+ for(const [i,seq] of ['4576','0154','2376','0264','1375'].entries()){
+ const path=Array.from(seq,k=>pts[k]);if(path.includes(null))continue
+ const depth=hypot(x-p.x,y-p.y)+[0,1,-1,1,-1][i]
+ faces.push({depth,draw(){
+ g.beginPath();path.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y))
+ g.closePath();g.fillStyle=kind?(o.edit?'#62a7b8':'#cb9856'):['#efe5d0','#c88963','#b47e6c','#82646a','#a97d69'][i];g.fill();g.strokeStyle='#202f4c';g.stroke()
+ }})
+ }
+ }
+ for(let q of s.pair){
+ if(q.hp<=0)continue
+ const a=screen([q.x,q.y,q.z]),b=screen([q.x,q.y,q.z+2.15])
+ if(!a||!b)continue
+ faces.push({depth:hypot(q.x-p.x,q.y-p.y),draw(){
+ const size=max(3,hypot(a[0]-b[0],a[1]-b[1]))
+ g.save();g.translate(...a);g.scale(size,size);g.lineCap='round'
+ const stroke=(x,y,X,Y,w,color='#142539')=>{g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+ for(let j of [-1,1]){stroke(0,-.24,j*(.1+(q.walking?.07*sin(s.t*12):0)),0,.04);stroke(0,-.6,j*.17,-.45,.04)}
+ stroke(0,-.24,0,-1,.14);stroke(0,-.24,0,-1,.107,colors[q.i]);stroke(-.17,-.45,-.29,-.74,.075)
+ if(q.air){stroke(-.42,-1.25,.42,-1.25,.21,colors[q.i]);for(let j of [-1,1])stroke(.42*j,-1.25,0,-.99,.016)}
+ g.restore()
+ }})
+ }
+ faces.sort((a,b)=>b.depth-a.depth).forEach(f=>f.draw())
+}
+
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
 shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);world=vec4(p,mat);p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
@@ -128,12 +223,12 @@ shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 v;
 varying vec4 world;
 varying vec3 local;
-uniform sampler2D stone, sunlight, chalk, trees;
+uniform float quality;uniform vec3 eye;uniform sampler2D stone, sunlight, chalk, trees;
 void main(){
  vec3 p=world.xyz,c=v;
  float m=world.w;
  vec2 uv=p.xy;
- if(m>.5&&m<1.5){
+ if(m>.5&&m<1.5&&quality<.5){c*=.91;}else if(m>.5&&m<1.5){
    vec3 grain=texture2D(stone,uv/4.).rgb;
    vec3 sun=texture2D(sunlight,clamp(uv/36.+.5,.001,.999)).rgb;
    c=(c*.93+(grain-.73)*.59)*sun;
@@ -165,6 +260,16 @@ void main(){
    b.x+=mod(floor(b.y),2.)*.5;
    vec2 f=fract(b);
    c*=.83+.17*smoothstep(.0,.078,min(f.x,f.y))+.11*(texture2D(stone,b*.14).r-.7);
+ }else if(m>12.5){
+ vec3 view=normalize(p-eye);
+ float bands=sin((view.x+view.y)*14.+p.z*.6);
+ float horizon=smoothstep(-.18,.04,view.z+.09*bands);
+ vec3 reflected=mix(vec3(.14,.23,.37),vec3(.66,.85,.99),horizon);
+ c=mix(c,reflected,quality>1.5?.74:.0)+.11*pow(abs(bands),18.);
+ }else if(m>11.5){
+ vec2 b=vec2(p.x+p.y,p.z)*vec2(2.45,1.4);
+ c*=.7+.25*texture2D(stone,b*.37).r+.12*sin(49.*b.x+sin(b.y*2.));
+ c*=.65+.35*smoothstep(.0,.055,fract(b.x));
  }else if(m>10.5){
    float d=length(vec2(max(abs(local.x)-.71,0.),local.y)/vec2(.24,.17));
    gl_FragColor=vec4(.045,.032,.038,.62*(1.-smoothstep(.1,1.,d)));return;
@@ -174,8 +279,8 @@ void main(){
 `)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
 if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));let material=0;let loc=n=>gl.getUniformLocation(prog,n),obj=loc('obj'),verts=[]
-function face(c,l,...ps){let rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255*l);for(let i=2;i<ps.length;i++)for(let p of [ps[0],ps[i-1],ps[i]])verts.push(...p,...rgb,material)}
-function mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let n=verts.length/7;verts=[];return(x=0,y=0,a=0)=>{gl.uniform4f(obj,x,y,cos(a),sin(a));gl.bindBuffer(gl.ARRAY_BUFFER,b);['pos','col','mat'].forEach((k,i)=>{let t=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)});gl.drawArrays(gl.TRIANGLES,0,n)}}
+function face(c,l,...ps){if(!gpu)return;let rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255*l);for(let i=2;i<ps.length;i++)for(let p of [ps[0],ps[i-1],ps[i]])verts.push(...p,...rgb,material)}
+function mesh(){if(!gpu){verts=[];return ()=>{}}let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let n=verts.length/7;verts=[];return(x=0,y=0,a=0)=>{gl.uniform4f(obj,x,y,cos(a),sin(a));gl.bindBuffer(gl.ARRAY_BUFFER,b);['pos','col','mat'].forEach((k,i)=>{let t=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)});gl.drawArrays(gl.TRIANGLES,0,n)}}
 function box(c,x,y,z,w,d,h){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?d:-d)/2,z+(i&4?h:-h)/2]);['0132','4576','0154','2376','0264','1375'].forEach((s,i)=>face(c,[.55,1.04,.83,.76,.95,.67][i],...[...s].map(j=>p[j])))}
 function expandRoom(){
 let big=[]
@@ -321,7 +426,7 @@ function spectatorUpdate(direction=0){
  const me=online?.seat??0
  const eliminated=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&players[me]&&!players[me].live&&!pit.line.includes(me)&&!pending.some(p=>p.i===me)
  const place=pit.line.indexOf(me)
- const waiting=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&place>=0&&(pit.line.length===1||place>=2)
+ const waiting=!home&&!paused&&!previewing&&phase!=='end'&&(online?!!online.game:humans===1)&&place>=0&&pit.line.length===1
  if(!waiting)waitView=false
  const seats=eliminated?contenders():waiting&&waitView?contenders().filter(i=>i!==me):[]
  if(!seats.length){
@@ -329,7 +434,7 @@ function spectatorUpdate(direction=0){
  if(waiting){
  if(watchKey!=='wait'){
  watchKey='wait'
- $('watchDock').innerHTML='<div class="bar watchTop">Gulag queue<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
+ $('watchDock').innerHTML='<div class="bar watchTop">Showdown<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
  }
  }else if(watchKey){$('watchDock').innerHTML='';watchKey=''}
  return
@@ -337,7 +442,7 @@ function spectatorUpdate(direction=0){
  if(!seats.includes(following))following=seats.includes(turn)?turn:seats[0]
  if(direction)following=seats[(seats.indexOf(following)+direction+seats.length)%seats.length]
  const p=players[following],idx=pit.line.indexOf(following)
- const locationName=idx<0?'Classroom':idx>1?'Gulag queue':'Gulag'
+ const locationName=idx<0?'Classroom':idx>1?'Showdown' :'Showdown'
  const key=[waitView,following,turn,seats.join(','),locationName,p.name,overhead].join('|')
  if(key===watchKey)return
  watchKey=key
@@ -397,7 +502,7 @@ function edgePointer(x,y,p){
  ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(p.i+1,0,4);ctx.restore();return true
 }
 
-function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,2)
+function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,prefs.quality==="Low"?1:prefs.quality==="Medium"?1.5:2)*Number(prefs.res)/100;gl.uniform1f(loc("quality"),prefs.quality==="Low"?0:prefs.quality==="Medium"?1:2)
 for(let el of [$('g'),$('h')])if(el.width!==Math.round(W*r)||el.height!==Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}
 ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);gl.viewport(0,0,$('g').width,$('g').height);gl.clearColor(.71,.87,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 D=home?6.5:(edge===6?26:18);S=home?.32:overhead?1:.91;C=Math.sqrt(1-S*S);X=home&&W>=850?W*.66:W*.5;Y=home?H*(W<850?.49:.61):H*.47
@@ -460,7 +565,7 @@ for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1
 let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
 src.buffer=n;filter.type='lowpass';filter.frequency.setValueAtTime(4800,t);filter.frequency.exponentialRampToValueAtTime(95,t+1.2)
 gain.gain.setValueAtTime(.32,t);gain.gain.exponentialRampToValueAtTime(.001,t+1.35)
-src.connect(filter);filter.connect(gain);gain.connect(audio.destination);src.start(t);tone(132,.85)}
+src.connect(filter);filter.connect(gain);gain.connect(audioBus(true));src.start(t);tone(132,.85)}
 function abilityIcon(kind){
 const paths={
 reboot:'<path d="M3.5 10a8.6 8.6 0 1 1 1.3 7"/><path d="M3.5 4.5V10H9"/><path d="M12.5 9v6m-3-3h6"/>',
@@ -836,7 +941,7 @@ for(let j=0;j<=48;j++){let b=2*PI*j/48;g.lineTo(...project(p.x+1.7*u*cos(b),p.y+
 g.stroke();g.globalAlpha=1}
 g.textAlign='center';g.font='italic 900 '+min(29,W*.052)+'px Arial'
 g.lineWidth=6;g.strokeStyle='#0c2436';g.fillStyle='#adffec'
-if(fx.gulag){let [gx,gy]=project(x,y,z+1.85);for(let m of ['strokeText','fillText'])g[m]('Gulag reboot',max(W*.26,min(W*.74,gx)),max(46,gy),W*.50)}
+if(fx.gulag){let [gx,gy]=project(x,y,z+1.85);for(let m of ['strokeText','fillText'])g[m]('Showdown reboot',max(W*.26,min(W*.74,gx)),max(46,gy),W*.50)}
 let text=p.displayName+(t<2.22?' • REBOOT':' • BACK IN')
 g.strokeText(text,W/2,H*.88,W*.9);g.fillText(text,W/2,H*.88,W*.9);g.restore()}
 function protectedAim(u,v){if(pit.active)return false;
@@ -892,17 +997,17 @@ pending.push(p);tone(145,.22)}
 return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
 let audio,lastSound=0
 function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
-let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+duration)}
+let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audioBus());o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
-function menu(){clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
-ui.innerHTML=`<section class="panel home"><small class="league">ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><h1>PEN <em>WARS</em></h1><p>Flick your pen. Hold the tile. Last pen wins.</p><div class=row><button style="background:#173843;color:white" onclick="openRoomScreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg> Host Game</button><button style="background:#80edd1" onclick="openRoomScreen(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12h13m-5-5 5 5-5 5M13 3h8v18h-8"/></svg> Join Game</button></div><hr style="margin:18px 0;border:1px solid #dbd6c4"><small>PLAY ON THIS DEVICE</small><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>Play local &nbsp; &rarr;</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">Preview ultimate</button></section>`
+function menu(){restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
+ui.innerHTML=`<section class="panel home"><div class="head"><small class="league">ROOM 08 &nbsp; / &nbsp; RECESS LEAGUE</small><button onclick="settings()">Settings</button></div><h1>PEN <em>WARS</em></h1><p>Flick your pen. Hold the tile. Last pen wins.</p><div class=row><button style="background:#173843;color:white" onclick="openRoomScreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg> Host Game</button><button style="background:#80edd1" onclick="openRoomScreen(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12h13m-5-5 5 5-5 5M13 3h8v18h-8"/></svg> Join Game</button></div><div class="links"><button onclick="openRoomScreen()">Create Party</button><button onclick="accountMenu()">${signed?esc(signed.name):'Log in / Sign up'}</button><button onclick="continueGame()">Continue Game</button></div><hr style="margin:18px 0;border:1px solid #dbd6c4"><small>PLAY ON THIS DEVICE</small><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>Friends + you<select id=hum></select></label><div id=names class=row></div><button class=go id=start>Play local &nbsp; &rarr;</button><button style="background:none;border:none;width:100%" onclick="rules()">How to play</button><button style="width:100%;background:#461674;color:white" onclick="demo()">Preview ultimate</button></section>`
 $('num').onchange=()=>{let all=humans===count;count=+$('num').value;humans=all?count:min(count,humans);menu()}
 $('hum').innerHTML=Array.from({length:count},(_,i)=>'<option '+(i+1===humans?'selected':'')+'>'+(i+1)+'</option>').join('')
 $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Gulag · 4–8 pens</h2><p>Your first elimination sends you to the cage. Two pens duel while queued challengers watch. Tap Spectate while waiting. Your view returns automatically when your opponent arrives. A three-second draw picks Gulag Wars or Tilted Showdown with equal odds. Online duels run separately from the classroom. Each pen’s first Gulag shot is capped at 50%, then full power returns. After ten flicks, the pen nearer the center wins if both are still inside. Ties continue.</p><p>In Tilted Showdown, steer your parachute, find cover and stay in the shrinking zone. WASD moves, mouse aims, [ and ] adjust mouse sensitivity, hold click to fire, Space jumps, Q builds a wall, E builds stairs, R reloads. On phones use the left stick, swipe to aim and hold Fire. On a shared PC player two uses arrows to move, J/L to turn, I/K to aim, Enter to fire, U to jump, O/P to build.</p><p>The winner faces the next waiting pen. Clear the queue to glide back with easier clutches and extra charge from each save. A lone waiting pen is out if the match ends. Credits are saved for later ring-outs or shields.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Q builds walls, E stairs, C floors and V cones. G edits your nearby piece. Hold to repeat with turbo enabled. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>The first pen drops in immediately. The circle starts shrinking only after an opponent joins.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -912,7 +1017,7 @@ function aim(){phase='aim';hud()}
 function hud(){let p=current();
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">${online?"Party":"Ⅱ"}</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
-function pause(){if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
+function pause(){if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 let shotContacts=new Map(),contactTime=0
 function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
@@ -975,7 +1080,7 @@ drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,offset:hypot(x-p.
 surface.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return
 let [x,y]=floor(e.clientX,e.clientY),dx=x-drag.x,dy=y-drag.y,d=hypot(dx,dy),p=pit.active?fighter():current()
 let px=hypot(e.clientX-drag.sx,e.clientY-drag.sy),limit=min(300,min(W,H)*.36)
-let speed=px<7?0:10*min(1,px/limit),k=speed/(d||1)
+let speed=px<7?0:10*min(1,px*prefs.flick/100/limit),k=speed/(d||1)
 drag.u=dx*k;drag.v=dy*k;drag.w=drag.offset*(drag.v*cos(p.a)-drag.u*sin(p.a))*1.8}
 surface.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;surface.onpointermove(e)
 if(hypot(drag.u,drag.v)>0){let {u,v,w}=drag;drag=null;act('shoot',u,v,w)}else drag=null}
@@ -1039,12 +1144,12 @@ function pitDraw(){
  if(pit.pair.length&&following===null)caption('Flick out your rival · Closest to center wins after 10',H*.84,'#ffeac6',13)
  let u=following!==null||online&&!pit.line.includes(online.seat)?2:(t-arrival)/950
  if(!drawingSide&&u<1&&!reduced){g.globalAlpha=min(1,2-2*u);g.fillStyle='#101925';g.fillRect(0,0,W,H)
- caption('GULAG',H*.52,'#ffad39',min(W*.17,86)*(1+.12*u));caption('SECOND CHANCE',H*.52+40)}
+ caption('SHOWDOWN',H*.52,'#ffad39',min(W*.106,80)*(1+.12*u));caption('SECOND CHANCE',H*.52+40)}
  g.restore()
 }
 
 
-function render(){spectatorUpdate();if(renderSide())return;displayPower();let here=!!inside();if(here&&!wasInside)arrival=performance.now();wasInside=here;camera();if(here)return pitDraw();let {classroom,seats,wreck}=edge===6?bigRoom:smallRoom;classroom();if(ruined)wreck();else seats()
+function render(){spectatorUpdate();if(renderSide())return;displayPower();let here=!!inside();if(here&&!wasInside)arrival=performance.now();wasInside=here;camera();if(!gpu)simpleFloor();if(here)return pitDraw();let {classroom,seats,wreck}=edge===6?bigRoom:smallRoom;classroom();if(ruined)wreck();else seats()
 if(fx?.landing){glideScene();return}
 if(fx?.caster&&!fx.hit){
 for(let q of live())if(q!==fx.caster)models[q.i](q.x,q.y,q.a)
@@ -1356,7 +1461,7 @@ function loadPeer(){return window.Peer?Promise.resolve():Promise.reject()}
 function shut(){closeParty();if(hostConn?.relay)hostConn.send({op:'bye'});for(let c of peers)if(c?.relay)c.send({op:'bye'});let oldBridge=bridge;bridge=null;if(oldBridge)setTimeout(oldBridge.stop,180);clearSecret();resetSide();clearTimeout(alarm);hostRevision=-1;hostUntil=0;guestClock=null;
 attempt++;clearTimeout(deadline);let p=peer;peer=null;hostConn=null;matchRoom=null;online=null;queue=[];peers=[];processing=false
 if(p)p.destroy()}
-function leaveRoom(){shut();history.replaceState(null,'',location.pathname+(location.search||''));names=[];count=4;humans=1;menu()}
+function leaveRoom(){if(hostConn?.open)hostConn.send({op:'leave'});if(online&&signed){delete saveData.party;persist()}shut();history.replaceState(null,'',location.pathname+(location.search||''));names=[];count=4;humans=1;menu()}
 // Optional encrypted transport over MQTT 3.1.1. Subscribe only to our own
 // random room endpoints. Clean sessions, no retained messages or user IDs.
 let bridge=null
@@ -1371,7 +1476,7 @@ async function openBridge(code,join,ready,incoming,lost){
  const abort=()=>{if(!closed&&bridge===instance){stop();lost()}}
  try{
  const seed=await subtle.importKey('raw',bytes(code),'PBKDF2',false,['deriveBits'])
- const material=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',salt:bytes('penwars-bridge-03'),hash:'SHA-256',iterations:240000},seed,512))
+ const material=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',salt:bytes('penwars-bridge-05'),hash:'SHA-256',iterations:240000},seed,512))
  const topic='penwars/3/'+hex(material.slice(0,16))+'/'
  const shared=await subtle.importKey('raw',material.slice(32),'AES-GCM',false,['encrypt','decrypt'])
  const pair=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey'])
@@ -1492,12 +1597,18 @@ function openRoom(join,code,name){
  const id=++attempt
  lastConnection=[join,code,name]
  const randomCode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('')
- if(!join)code=randomCode(8)
+ if(!join)code=restoreHost?.room.code||randomCode(8);else roomKey=saveData.party?.code===code?saveData.party.token:randomToken()
  let p=null,backup=false,opened=false,signalRetry=0
  const msg=t=>{if($('msg'))$('msg').textContent=t}
  function hostReady(){
  if(id!==attempt||online)return
- matchRoom={code,bots:0,names:[name],rev:0,game:null,last:null};online={rev:0};peers=[null];publishRoom()
+ removed.clear()
+ const data=restoreHost;restoreHost=null
+ matchRoom=data?.room||{code,bots:0,names:[name],rev:0,game:null,last:null,mode:'city'}
+ matchRoom.last=null;online={rev:0};seatTokens=data?.tokens||[null]
+ peers=matchRoom.names.map((n,i)=>i?{open:false,removed:!seatTokens[i]}:null)
+ publishRoom()
+ if(data){secretRole=data.role;restoreArena(data.arena);rememberParty()}
  }
  function relayLost(){
  if(id!==attempt)return
@@ -1519,7 +1630,7 @@ function openRoom(join,code,name){
  function guestLink(c){
  if(id!==attempt){c.close();return}
  hostConn=c
- c.on('open',()=>c.send({op:'join',name}))
+ c.on('open',()=>c.send({op:'join',name,token:roomKey}))
 c.on('close',()=>{if(c===hostConn){if(online)fail('The host closed the room or the connection dropped.');else fallback()}})
 c.on('error',()=>{if(c===hostConn){if(online)fail('Lost the host connection.');else fallback()}})
 c.on('data',data=>{if(c!==hostConn)return
@@ -1529,7 +1640,7 @@ if(data?.op==='side'){receiveSide(data);return}
  if(Number.isFinite(data.ms)&&Number.isInteger(data.rev)&&data.rev>=(online?.rev??0))guestClock={rev:data.rev,until:performance.now()+Math.max(0,Math.min(TURN_MS,data.ms))}
  return
 }
-if(data?.error)return fail('That room is full or already playing.')
+if(data?.error)return fail(data.kicked?'The host removed you from the party.':'That party is locked, full or already playing.')
 if(!data||data.code!==code||!Array.isArray(data.names)||data.names.length>8||data.names.some(n=>typeof n!=='string'||n.length>12))return
 if(!online)online={rev:0}
 acceptPacket(data)})
@@ -1540,14 +1651,15 @@ c.on('data',data=>{
 if(id!==attempt||!matchRoom)return
 let i=peers.indexOf(c)
 if(i<0){
+if(acceptSeat(c,data))return
 if((matchRoom.game&&matchRoom.game.phase!=="end")||peers.length+matchRoom.bots>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
-matchRoom.game=null;matchRoom.last=null;peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
-}else if(data?.op==='pick')selectVictim(i,data);else if(data?.op==='duel')duelInput(i,data);else if(data?.op==='action')processAction(i,data)})
+matchRoom.game=null;matchRoom.last=null;seatTokens.push(data.token);peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
+}else if(data?.op==='leave')dropMember(i,false);else if(data?.op==='pick')selectVictim(i,data);else if(data?.op==='duel')duelInput(i,data);else if(data?.op==='action')processAction(i,data)})
 c.on('close',()=>{
 if(id!==attempt||!matchRoom)return
 let i=peers.indexOf(c);if(i<1)return
-if(matchRoom.game){matchRoom.game=null;matchRoom.last=null;fx=null;events=[];home=true;queue=[];online.sync=false}
-peers.splice(i,1);matchRoom.names.splice(i,1);publishRoom()})
+if(matchRoom.game&&matchRoom.game.phase!=='end'){peers[i]={open:false};rememberParty();return}
+dropMember(i,false)})
  }
  function direct(){
  if(id!==attempt||backup||online)return
@@ -1559,7 +1671,7 @@ peers.splice(i,1);matchRoom.names.splice(i,1);publishRoom()})
  let urls=[].concat(e.urls)
  e.urls=urls.concat(urls.filter(u=>u.startsWith('turn:')&&!u.includes('?')).map(u=>u+'?transport=tcp'))
  }
- const prefix='pw08-live-v3-'
+ const prefix='pw08-live-v5-'
  const socket=p=peer=new Peer(join?'pw-guest-'+randomCode(18):prefix+code,{secure:true,config})
  socket.on('error',e=>{
  if(peer!==socket||id!==attempt)return
@@ -1623,6 +1735,9 @@ matchRoom.last={action:m.action,args:m.args};matchRoom.game=next;publishRoom()}
 function sendRoom(op,action,args=[]){
 if(!online||processing||online.sync||secretScene)return
 if(op==='start'||op==='rematch'){
+if(matchRoom&&(!matchRoom.game||matchRoom.game.phase==='end')){
+ for(let i=peers.length-1;i>0;i--)if(peers[i].removed){peers.splice(i,1);matchRoom.names.splice(i,1);seatTokens.splice(i,1);matchRoom.bots++}
+}
 if(!matchRoom||peers.length+matchRoom.bots<2||matchRoom.game&&matchRoom.game.phase!=='end')return
 clearSecret();matchRoom.round=(matchRoom.round||0)+1;matchRoom.game=engine(rosterNames());matchRoom.last=null;publishRoom();return}
 let msg={op,action,args,rev:online.rev}
@@ -1646,6 +1761,7 @@ async function invite(codeOnly=false){
 }
 function openRoomScreen(join=false,code=''){lastConnection=null;
 panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%" id=pin placeholder="Code or invite link" autocapitalize=characters spellcheck=false autocomplete=off></label>':'<p>Invite friends or add bots in the lobby. Up to eight pens can play.</p>'}<p style="font-size:12px">Uses PeerJS and an encrypted EMQX backup. The relay can see connection metadata. Use a nickname. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
+if(signed)$('nick').value=signed.name
 if(join){
  const field=$('pin')
  field.value=readRoomCode(code)
@@ -1663,17 +1779,17 @@ if(join&&!pin){$('msg').textContent='Paste a room invite link or enter the eight
 $('connect').disabled=true;$('msg').textContent=join?'Connecting to host…':'Opening room…'
 openRoom(join,pin,name)
 }}
-function closeParty(){
+function closeParty(){if($('options')?.open===true)$('options').close();
  const d=$('partyDialog')
  if(d?.open)d.close()
 }
 function partyRoster(r){
  const real=r.names.length-(r.bots||0)
- return '<div class="partyList">'+r.names.map((name,i)=>'<div style="border-left:5px solid '+colors[i]+'"><b>'+esc(name)+(i===r.seat?' (you)':'')+'</b><small>'+(i===0?'HOST':i>=real?'BOT':'PLAYER')+'</small></div>').join('')+'</div>'
+ return '<div class="partyList">'+r.names.map((name,i)=>'<div style="border-left:5px solid '+colors[i]+'"><b>'+esc(name)+(i===r.seat?' (you)':'')+'</b><small>'+(i===0?'HOST':i>=real?'BOT':'PLAYER')+'</small>'+(matchRoom&&i>0&&i<real&&!peers[i]?.removed?'<button style="padding:4px;color:#9f2833" onclick="dropMember('+i+',true)">Kick</button>':'')+'</div>').join('')+'</div>'
 }
 function quitParty(){
  if(!online)return
- if(!confirm(online.seat===0?'Disband this party and disconnect everyone?':online.game&&online.game.phase!=='end'?'Leave the party? The remaining players will return to the lobby.':'Leave this party?'))return
+ if(!confirm(online.seat===0?'Disband this party and disconnect everyone?':online.game&&online.game.phase!=='end'?'Leave the party? A bot will take your seat.':'Leave this party?'))return
  closeParty();leaveRoom()
 }
 function endToParty(){
@@ -1683,9 +1799,9 @@ function endToParty(){
 }
 function openParty(){
  if(!online?.game||online.game.phase==='end')return
- drag=null;keyMap={};pad=[]
+ drag=null;releaseKeys()
  const d=$('partyDialog')
- d.innerHTML='<small>PARTY &middot; MATCH '+(online.round||1)+'</small><h2>'+online.code+'</h2>'+partyRoster(online)+'<p>The match clock keeps running.</p><button class=go onclick="closeParty()">Resume</button>'+(online.seat===0?'<button class=partyExit onclick="endToParty()">End match &amp; keep party</button>':'<button class=partyExit onclick="quitParty()">Leave party</button>')
+ d.innerHTML='<small>PARTY &middot; MATCH '+(online.round||1)+'</small><h2>'+online.code+'</h2>'+partyRoster(online)+'<p>The match clock keeps running.</p><button class=go onclick="closeParty()">Resume</button><button class=settingsLink onclick="settings()">Settings</button>'+(online.seat===0?'<button class=partyExit onclick="endToParty()">End match &amp; keep party</button>':'<button class=partyExit onclick="quitParty()">Leave party</button>')
  if(!d.open)d.showModal()
 }
 function lobby(result=''){
@@ -1694,7 +1810,7 @@ function lobby(result=''){
  const selector=host?'<label class=partyBots>Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
  const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(r.names.length<2?'disabled':'')+'>'+(r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
  const banner=result?'<div class=partyResult><small>MATCH '+(r.round||1)+' &middot; FINAL BELL</small><h2>'+result+'</h2></div>':''
- panel(banner+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partyRoster(r)+selector+start+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
+ panel(banner+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partyRoster(r)+(host?'<button class=settingsLink onclick="manageParty()">Manage party</button>':'')+selector+start+settingsLink+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
 }
 function drawResult(){
  resetSide();clearSecret();following=null;fx=drag=null;phase='end'
@@ -1724,12 +1840,12 @@ function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==
 function receive(r){if(r.rev>online.rev&&secretScene&&r.game)hideSecret();
 if(!online||r.same||r.rev<=online.rev)return
 let prev=online;online=r
-if(!r.game)return lobby();if(r.game.phase==='end')resetSide()
+rememberParty();if(!r.game)return lobby();if(r.game.phase==='end')resetSide()
 if(r.last?.action==='launch'||!r.game.waiting?.includes(r.seat))shieldQueued=false
 if(prev.game&&r.last&&r.rev===prev.rev+1){
 let {action,args}=r.last
 drag=null;ui.innerHTML=''
-actions[action](...args)
+if(action==='launch')closeParty();actions[action](...args)
 if(animating()){online.sync=true;return}}
 restore(r.game)}
 const actions={shoot,reserve,launch,offerNext,defend,rebootChoice}
@@ -1740,7 +1856,7 @@ if(online.seat===online.game?.actor&&!online.sync)sendRoom('action',name,args)}
 let botDelay=0
 function runRoomBot(dt){
  const game=matchRoom?.game
- if(!game||game.phase==='end'||online?.sync||online?.rev!==matchRoom.rev||game.actor<peers.length){botDelay=0;return}
+ if(!game||game.phase==='end'||online?.sync||online?.rev!==matchRoom.rev||game.actor<peers.length&&!peers[game.actor]?.removed){botDelay=0;return}
  botDelay+=dt
  if(botDelay<.92)return
  botDelay=0
@@ -1867,12 +1983,14 @@ function mergeReturn(m){
 function startSide(g){
  const pair=g.pit.line.slice(0,2).map((i,k)=>({i,x:0,y:k?1.48:-1.48,a:k?PI:0,u:0,v:0,w:0,bonus:g.players[i].bonusPoints}))
  side={id:++serial,pair,mode:'roll',t:0,idx:0,round:0,left:30,walls:[],rays:[],zone:25}
- duel={choice:Math.random()<.5?'cage':'city',input:{},tx:0,lag:0,started:performance.now(),until:0}
- pad=[];sendSide()
+ duel={choice:'city',input:{},tx:0,lag:0,started:performance.now(),until:0}
+ pad=[]
+ if(true){side.mode='city';dropCity(side);syncCity(side,g)}
+ sendSide()
 }
 function completeSide(g){if(secretScene)return;
  if(online&&(online.sync||online.rev!==matchRoom.rev)||!['hold','aim','bot','pass'].includes(g.phase)||!online&&fx)return
- const line=g.pit.line.filter(i=>i!==side.loser),bonus=side.pair.map(p=>[p.i,p.bonus])
+ const line=g.pit.line.filter(i=>!(side.out||[side.loser]).includes(i)),bonus=side.pair.map(p=>[p.i,p.bonus])
  let winner=null,nextState=null
  if(line.length===1){
  const id=line.shift()
@@ -1904,20 +2022,20 @@ function endSide(loser){
 }
 function duelInput(i,m){
  const s=side
- if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>8||!m.v.every(Number.isFinite))return
- let [x,y,a,b,fire,jump,build,reload]=m.v
+ if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>10||!m.v.every(Number.isFinite))return
+ let [x,y,a,b,fire,jump,build,reload,aim,sprint]=m.v
  if(s.mode==='cage'&&s.pair[s.idx].i===i&&!s.moving&&m.round===s.round&&s.left>0&&(!duel.until||performance.now()<duel.until)&&m.v.length===3&&hypot(x,y)<=10.001&&abs(a)<=15){
  const p=s.pair[s.idx],k=p.fired?1:.5
  Object.assign(p,{u:x*k,v:y*k,w:a*k,fired:true});s.moving=true;duel.hit=-1;sendSide()
- }else if(s.mode==='city'&&m.v.length===8){
- duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,at:s.t}
+ }else if(s.mode==='city'&&m.v.length===10){
+ duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,aim,sprint,at:s.t}
  }
 }
 function postInput(i,v){
  const m={op:'duel',id:side.id,round:side.round,v}
  if(duel)duelInput(i,m);else if(hostConn?.open)hostConn.send(m)
 }
-function cpuSeat(i){return i>=(online?peers.length:humans)}
+function cpuSeat(i){return i>=(online?peers.length:humans)||!!(matchRoom&&peers[i]?.removed)}
 function cageTick(s,dt){
  const p=s.pair[s.idx],q=s.pair[1-s.idx]
  if(!s.moving){
@@ -1956,8 +2074,9 @@ function sideTick(dt){
  if(duel?.pauseAt){let elapsed=performance.now()-duel.pauseAt;duel.started+=elapsed;if(duel.until)duel.until+=elapsed;duel.pauseAt=0}
  if(online&&!online.sync&&returns.length)while(returns.length&&returns[0].rev<=online.rev)mergeReturn(returns.shift())
  const g=matchRoom?.game??{players,pit,phase}
- if(!secretScene&&(matchRoom&&!online.sync||!online)&&!side&&g.pit.line.length>=2&&!g.pit.active&&['hold','aim','pass','bot'].includes(g.phase))startSide(g)
+ if(!secretScene&&(matchRoom&&!online.sync||!online)&&!side&&g.pit.line.length>=(online||humans===1?1:2)&&!g.pit.active&&['hold','aim','pass','bot'].includes(g.phase))startSide(g)
  if(!side)return
+ if(g.phase==='end'){resetSide();ui.style.visibility='';return}
  if(side.mode==='city')controlTick(dt)
  if(!duel)return
  let s=side
@@ -1965,28 +2084,139 @@ function sideTick(dt){
  if(s.mode==='roll')s.t=max(s.t,(performance.now()-duel.started)/1000)
  if(s.mode==='roll'&&s.t>=3){
  s.mode=duel.choice;s.t=0
- if(s.mode==='city')dropCity(s);else duel.until=performance.now()+30000
+ if(s.mode==='city'){dropCity(s);syncCity(s,g)}else duel.until=performance.now()+30000
  sendSide()
  }else if(s.mode==='result'){if(s.t>1.8)completeSide(g);return}
  else if(s.mode==='cage')cageTick(s,dt)
- else if(s.mode==='city')cityTick(s,dt)
+ else if(s.mode==='city'){syncCity(s,g);cityTick(s,dt)}
  if(duel.tx>.05){duel.tx=0;sendSide()}
 }
 const blocks=[]
-for(let x of [-11,0,11])for(let y of [-11,0,11]){
+for(let x of [-22,-11,0,11,22])for(let y of [-22,-11,0,11,22]){
  if(!x&&!y)continue
- blocks.push({x,y,w:6,d:6,h:[5,8,11,5,8,5,11,8][blocks.length]})
+ blocks.push({x,y,w:6,d:6,h:[5,8,11,5,8,5,11,8][blocks.length%8]})
 }
 for(let k of [-1,1]){
  blocks.push({x:k*3,y:0,w:1,d:4,h:1.2},{x:0,y:k*4,w:3,d:1,h:1.2})
 }
-function dropCity(s){
- const flip=Math.random()<.5?1:-1
- s.pair.forEach((p,k)=>{
- let sign=k?-flip:flip
- Object.assign(p,{x:sign*(5+Math.random()*2),y:sign*15,z:17,a:sign>0?PI:0,b:-.15,vz:0,hp:100,ammo:24,stock:8,cd:0,load:0,buildCD:0,air:true})
- })
+function addFighter(s,id){
+ const g=matchRoom?.game||{players}
+ const p={i:id,bonus:g.players[id].bonusPoints,kills:0}
+ s.pair.push(p);spawnPen(s,p)
 }
+function spawnPen(s,p){
+ const safe=min(23,s.zone*.72)
+ let best=-1,spot
+ for(let k=0;k<16;k++){
+ const a=k*PI/8,x=safe*cos(a),y=safe*sin(a)
+ if(blocks.some(o=>overlap(o,x,y,.6)))continue
+ const d=min(70,...s.pair.filter(other=>other!==p&&other.hp>0).map(q=>hypot(x-q.x,y-q.y)))
+ if(d>best){best=d;spot=[x,y]}
+ }
+ const [x,y]=spot||[0,0]
+ Object.assign(p,{x,y,z:17,a:Math.atan2(-x,-y),b:-.22,vz:0,vx:0,vy:0,hp:100,kills:0,ammo:24,stock:35,cd:0,load:0,buildCD:0,air:true})
+}
+function dropCity(s){
+ s.zone=38;s.out=[];s.damage=[];s.counter=0
+ for(const p of s.pair)spawnPen(s,p)
+}
+function syncCity(s,g){
+ for(const i of g.pit.line)if(!s.pair.some(p=>p.i===i))addFighter(s,i)
+}
+function shape(m){
+ let cells=[]
+ const part=(a,b,z,w,d,h)=>cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:m.edit,hp:m.hp})
+ if(m.kind===1){
+ if(!m.edit)part(0,0,0,3.4,.18,2.7)
+ else{for(let j of [-1,1])part(j*1.2,0,0,1,.18,2.7);part(0,0,2.22,1.4,.18,.48)}
+ }else if(m.kind===2){
+ for(let j=0;j<8;j++)part(0,(j-3.5)*.425*m.sign*(m.edit?-1:1),0,3.4,.425,(j+1)*.3375)
+ }else if(m.kind===3){
+ if(m.edit)part(-.85,0,0,1.7,3.4,.14);else part(0,0,0,3.4,3.4,.14)
+ }else{
+ for(let j=0;j<(m.edit?1:5);j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
+ }
+ return cells
+}
+function cityBuild(s,p,type){
+ if(p.buildCD>0||p.air||!Number.isInteger(type)||type<1||type>5)return
+ let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
+ if(type===5){
+ const o=s.walls.filter(o=>o.owner===p.i).map(o=>[rayBox(p.x,p.y,p.z+1.37,dx*cos(p.b),dy*cos(p.b),sin(p.b),o),o]).sort((a,b)=>a[0]-b[0]).find(t=>t[0]<7)?.[1]
+ const target=o||s.walls.filter(w=>w.owner===p.i&&(w.x-p.x)*dx+(w.y-p.y)*dy>-.3&&abs(w.z-p.z)<3&&hypot(w.x-p.x,w.y-p.y)<4).sort((a,b)=>hypot(p.x-a.x,p.y-a.y)-hypot(p.x-b.x,p.y-b.y))[0]
+ if(!target)return
+ let m=s.blueprints[target.id],newParts=shape({...m,edit:!m.edit})
+ if(newParts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))return
+ m.edit=!m.edit;s.walls=s.walls.filter(w=>w.id!==m.id).concat(newParts)
+ p.buildCD=.25;p.edited=s.t;return
+ }
+ if(!p.stock||s.walls.length>220)return
+ let x=Math.round(p.x/3.4)*3.4,y=Math.round(p.y/3.4)*3.4
+ let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
+ if(axis)x+=sign*delta;else y+=sign*delta
+ let z=max(0,Math.round(p.z/2.7)*2.7)
+ if(type===3)z-=.135
+ const m={id:++s.counter,x,y,z,sign,axis,kind:type,edit:false,hp:100,owner:p.i}
+ const cells=shape(m)
+ if(abs(x)>28||abs(y)>28||cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)||s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))return
+ s.blueprints??={}
+ if(Object.values(s.blueprints).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return
+ s.blueprints[m.id]=m;p.stock--;p.buildCD=.16;s.walls.push(...cells)
+}
+const builtModels=new Map()
+function renderPiece(o){
+ const key=[o.kind,o.w,o.d,o.h,o.edit].join('/')
+ if(!builtModels.has(key)){
+ let {w,d,h}=o
+ material=12
+ box(o.edit?'#7fbecb':'#ba8a56',0,0,h/2,w,d,h)
+ material=0
+ const steel='#34485b'
+ if(o.kind===1){
+ for(let j of [-1,1]){
+ box(steel,j*(w-.08)/2,0,h/2,.085,d+.03,h)
+ box(steel,0,j*(d-.08)/2,h/2,w+.03,.085,h)
+ }
+ }
+ box('#f6ca84',0,0,h-.025,w+.014,d+.014,.055)
+ builtModels.set(key,mesh())
+ }
+ gl.uniform2f(loc('fly'),o.z,0);builtModels.get(key)(o.x,o.y)
+}
+let limb,shoe
+function legs(q,yaw,base,s){
+ if(!limb){
+ box('#17243b',0,0,.112,.065,.064,.30);limb=mesh()
+ box('#202c40',0,.045,.06,.15,.27,.11);box('#f7f7ef',0,.045,.012,.16,.29,.037);shoe=mesh()
+ }
+ for(let j of [-1,1]){
+ const swing=q.air?.65:q.walking&&!reduced?sin(q.stride||0)*.75:0
+ const x=j*.115,foot=j*swing*.47,knee=foot*.5+.095,lift=q.air?.16:max(0,j*cos(q.stride||0))*(q.walking?.12:0)
+ const at=(fn,y,z,b)=>{gl.uniform2f(loc('fly'),base+z,b);fn(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),PI/2-yaw)}
+ at(limb,knee/2,.28,Math.atan2(.24,knee)-PI)
+ at(limb,(knee+foot)/2,.055+lift/2,Math.atan2(.24-lift,knee-foot))
+ gl.uniform2f(loc('fly'),base+lift,0);shoe(q.x+x*cos(yaw)+foot*sin(yaw),q.y-x*sin(yaw)+foot*cos(yaw),-yaw)
+ }
+}
+function radar(s,p,g,h,projectPoint){
+ const size=min(136,W*.26,h*.24),ox=W-size-12,oy=68,scale=size/62
+ g.save();g.translate(ox,oy)
+ g.fillStyle='#08192cee';g.fillRect(0,0,size,size)
+ g.save();g.beginPath();g.rect(0,0,size,size);g.clip();g.translate(size/2,size/2);g.scale(scale,-scale)
+ g.fillStyle='#344961';for(let k of [-22,-11,0,11,22]){g.fillRect(k-1,-30,2,60);g.fillRect(-30,k-1,60,2)}
+ for(let o of blocks.concat(s.walls)){g.fillStyle=o.kind?'#ffd16b':o.h>2?'#95adbd':'#6f879b';g.fillRect(o.x-o.w/2,o.y-o.d/2,o.w,o.d)}
+ g.beginPath();g.arc(0,0,s.zone,0,2*PI);g.strokeStyle='#db9aff';g.lineWidth=1.3/scale;g.stroke()
+ g.translate(p.x,p.y);g.rotate(-(pad[p.i]?.a??p.a));g.scale(1/scale,1/scale);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-3);g.lineTo(-5,-5);g.closePath();g.fillStyle='#60ffca';g.fill();g.strokeStyle='#112432';g.stroke();g.restore()
+ g.fillStyle='#122239ed';g.fillRect(0,size,size,24);g.font='bold 12px Arial';g.textAlign='center';g.fillStyle='#ffcf64';g.fillText('☠ '+p.kills,size*.21,size+16);g.fillStyle='white';g.fillText(s.pair.filter(o=>o.hp>0).length+' left',size*.69,size+16);g.restore()
+ for(let hit of s.damage||[])if(hit.by===p.i){
+ const at=projectPoint(hit.pos);if(!at)continue
+ g.save();g.globalAlpha=max(0,1-(s.t-hit.t)**2);g.textAlign='center';g.font='900 24px Arial';g.strokeStyle='#112138';g.lineWidth=4;g.fillStyle=hit.ko?'#ffcc55':'#fff'
+ let label='−'+hit.value+(hit.ko?'  KO  +'+hit.heal+' HP':'')
+ for(let op of ['strokeText','fillText'])g[op](label,at[0],at[1]-42*(s.t-hit.t));g.restore()
+ }
+ if(s.t-p.edited<.6){g.fillStyle='#83ffd2';g.textAlign='center';g.fillText('EDITED',W/2,h/2+45)}
+}
+
 const clamp=(x,a,b)=>max(a,min(b,x))
 function overlap(o,x,y,r=0){return abs(o.x-x)<o.w/2+r&&abs(o.y-y)<o.d/2+r}
 function rayBox(x,y,z,dx,dy,dz,o){
@@ -1998,23 +2228,18 @@ function rayBox(x,y,z,dx,dy,dz,o){
  }
  return start
 }
-function cityBuild(s,p,type){
- if(!p.stock||p.buildCD>0||p.air)return
- let axis=abs(sin(p.a))>.707,sign=Math.sign(axis?sin(p.a):cos(p.a)),pieces=[]
- for(let j=0;j<(type===2?6:1);j++){
- let d=type===2?.95+j*.58:1.7,th=type===2?.59:.22
- let o={x:p.x+(axis?sign*d:0),y:p.y+(axis?0:sign*d),w:axis?th:3.4,d:axis?3.4:th,z:p.z,h:type===2?.38*(j+1):2.65,owner:p.i,hp:75,ramp:type===2}
- if([...blocks,...s.walls].some(b=>overlap(b,o.x,o.y,.09)&&(b.z||0)+b.h>o.z+.1)||s.pair.some(q=>overlap(o,q.x,q.y,.36)))return
- pieces.push(o)
- }
- p.stock--;p.buildCD=.42;s.walls.push(...pieces)
-}
 function cityTick(s,dt){
- s.zone=max(0,25-max(0,s.t-15)*.47)
+ const waiting=s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?44:max(0,38-max(0,elapsed-20)*.51)
+ s.damage=s.damage.filter(hit=>s.t-hit.t<1)
+ const survivors=()=>s.pair.filter(o=>o.hp>0)
+ if(!waiting&&survivors().length<2)return
  s.rays=s.rays.filter(r=>s.t-r.t<.125)
  for(let p of s.pair){
- let q=s.pair.find(o=>o!==p),obs=blocks.concat(s.walls),u=duel.input[p.i]
- if(cpuSeat(p.i)){
+ if(p.hp<=0)continue
+ let q=survivors().filter(o=>o!==p).sort((a,b)=>hypot(p.x-a.x,p.y-a.y)-hypot(p.x-b.x,p.y-b.y))[0]
+ if(!q&&!waiting)break
+ let obs=blocks.concat(s.walls),u=duel.input[p.i]
+ if(q&&cpuSeat(p.i)){
  let dx=q.x-p.x,dy=q.y-p.y,d=max(.001,hypot(dx,dy)),a=Math.atan2(dx,dy)
  let seen=obs.every(o=>rayBox(p.x,p.y,p.z+1.35,dx/d,dy/d,(q.z-p.z)/d,o)>d)
  if(!seen||hypot(p.x,p.y)>s.zone-2)a=Math.atan2(-p.x,-p.y)+sin(s.t*1.8)*.67
@@ -2027,47 +2252,60 @@ function cityTick(s,dt){
  u={a:yaw,b:p.b+clamp(pitch-p.b,-dt,dt),x:sin(s.t*1.5)*.34,y:seen&&d<7?0:.8,fire:p.sight>=.85&&(p.sight-.85)%1.65<.63&&cos(yaw-a)>.97,jump:!seen&&sin(s.t*5)>.8,at:s.t}
  }
  if(!u||s.t-u.at>.45)u={a:p.a,b:p.b,x:0,y:0}
- p.a=u.a;p.b=u.b
- const dx=sin(p.a),dy=cos(p.a),speed=dt*(p.air?3.4:6)/max(1,hypot(u.x,u.y))
+ p.a=u.a;p.b=u.b;p.aim=!!u.aim
+ const dx=sin(p.a),dy=cos(p.a),speed=(p.air?4:u.aim?3.6:u.sprint?9:6.4)/max(1,hypot(u.x,u.y))
+ const mix=1-Math.exp(-dt*(p.air||abs(p.vz)>.3?7:18))
+ p.vx+=(speed*(dx*u.y+dy*u.x)-p.vx)*mix
+ p.vy+=(speed*(dy*u.y-dx*u.x)-p.vy)*mix
+ p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*2
  for(let k of ['x','y']){
- let old=p[k];p[k]=clamp(old+speed*(k==='x'?dx*u.y+dy*u.x:dy*u.y-dx*u.x),-18,18)
+ let old=p[k];p[k]=clamp(old+dt*p['v'+k],-29,29)
  if(obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)+o.h>p.z+.43))p[k]=old
  }
  p.walking=hypot(u.x,u.y)>.1;let ground=0
  for(let o of obs)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
- if(u.jump&&!p.air&&p.z<=ground+.01)p.vz=7.6
+ if(!p.air&&p.z<=ground+.01)p.grounded=s.t
+ if(u.jump&&!p.air&&s.t-p.grounded<.11){p.vz=8.45;p.grounded=-1;u.jump=0}
  p.vz=p.air?-5.6:p.vz-19*dt;p.z+=p.vz*dt
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
- if(p.air||s.t<3.1)continue
- if(hypot(p.x,p.y)>s.zone||s.t>71)p.hp-=dt*12
+ if(p.air||waiting||elapsed<3.1)continue
+ if(hypot(p.x,p.y)>s.zone||elapsed>96)p.hp-=dt*12;if(p.hp<=0)continue
  p.cd-=dt;p.buildCD-=dt
- if(u.build){cityBuild(s,p,u.build);u.build=0}
+ if(u.build&&p.buildCD<=0){cityBuild(s,p,u.build);u.build=0}
  if(p.load>0){p.load-=dt;if(p.load<=0)p.ammo=24;continue}
  if(!p.ammo||u.reload&&p.ammo<24){p.load=1.35;u.reload=0;continue}
  if(!u.fire||p.cd>0)continue
  p.lastFire=s.t;p.cd=cpuSeat(p.i)?.38:.123;p.ammo--
- let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+1.37],dist=48,target=null
- for(let o of [...obs,{...q,h:2,w:1,d:1,enemy:true}]){
+ let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+1.37],dist=86,target=null
+ for(let o of [...obs,...survivors().filter(t=>t!==p).map(t=>({...t,h:2.35,w:.95,d:.95,enemy:t}))]){
  let d=rayBox(...origin,...v,o)
  if(d<dist){dist=d;target=o}
  }
- if(target?.enemy){q.hp-=cpuSeat(p.i)?12:17;q.hurt=s.t;p.hit=s.t}
- else if(target?.hp&&(target.hp-=25)<=0)s.walls.splice(s.walls.indexOf(target),1)
+ if(target?.enemy){
+ const victim=target.enemy,amount=min(Math.ceil(victim.hp),cpuSeat(p.i)?12:17)
+ victim.hp=max(0,victim.hp-amount);victim.hurt=s.t;p.hit=s.t
+ const ko=victim.hp<=0,heal=ko?min(50,100-p.hp):0
+ if(ko){p.kills++;p.hp+=heal;p.stock=min(60,p.stock+8)}
+ s.damage.push({by:p.i,t:s.t,value:amount,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+2.45]})
+ }else if(target?.id&&s.blueprints?.[target.id]&&(s.blueprints[target.id].hp-=25)<=0){
+ s.walls=s.walls.filter(w=>w.id!==target.id);delete s.blueprints[target.id]
+ }
  s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+1.14+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
  }
- if(s.pair.some(p=>p.hp<=0)){
- let [p,q]=s.pair
- endSide(p.hp===q.hp?(Math.random()<.5?p.i:q.i):p.hp<q.hp?p.i:q.i)
+ for(const p of s.pair)if(p.hp<=0&&!s.out.includes(p.i))s.out.push(p.i)
+ if(!survivors().length){
+ const last=s.pair.find(p=>p.i===s.out.pop());last.hp=1
  }
+ if(!waiting&&survivors().length===1){s.winner=survivors()[0].i;endSide(s.out[s.out.length-1])}
 }
 let skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
- material=9;box('#4a5369',0,0,-.12,42,42,.2);material=0
- for(let k=-18;k<=18;k+=3)for(let j of [-16,-5.5,5.5,16]){
+ material=9;box('#4a5369',0,0,-.12,64,64,.2);material=0
+ for(let k=-28;k<=28;k+=3)for(let j of [-27,-16,-5.5,5.5,16,27]){
  box('#f7ca7d',k,j,0,1.3,.09,.02);box('#f7ca7d',j,k,0,.09,1.3,.02)
  }
  for(let i=0;i<56;i++){
- let a=i*2.4,d=32+i%7,h=4+(i*7%21)
+ let a=i*2.4,d=46+i%7,h=4+(i*7%21)
  box(i%2?'#75699b':'#637ea9',sin(a)*d,cos(a)*d,h/2,4,4,h)
  }
  for(let [idx,o] of blocks.entries()){
@@ -2081,7 +2319,7 @@ function buildCity(){
  for(let k of [0,1]){
  let X=x+(k?j*3.01:l),Y=y+(k?l:j*3.01)
  box('#263956',X,Y,z,k?.1:1.36,k?1.36:.1,1.65)
- box((idx+l+z)%3?'#8ecce2':'#ffe185',X,Y,z+.15,k?.14:1.15,k?1.15:.14,1.12)
+ material=13;box((idx+l+z)%3?'#8ecce2':'#ffe185',X,Y,z+.15,k?.14:1.15,k?1.15:.14,1.12);material=0
  }
  }
  }
@@ -2094,9 +2332,9 @@ function buildCity(){
  }
  }
  for(let j of [-1,1])for(let k of [0,1]){
- box('#f4766c',k?j*18.6:0,k?0:j*18.6,.48,k?.4:37,k?37:.4,.95)
+ box('#f4766c',k?j*29.6:0,k?0:j*29.6,.48,k?.4:59,k?59:.4,.95)
  for(let l of [-13,-8,8,13]){
- let x=k?j*17.9:l,y=k?l:j*17.9
+ let x=k?j*28.9:l,y=k?l:j*28.9
  box('#774d40',x,y,1,.34,.34,2);box('#38a795',x,y,2.5,1.66,1.66,1.94);box('#6ec78b',x,y,3.5,1.22,1.22,1)
  }
  }
@@ -2150,28 +2388,25 @@ function cityView(s,p,index,n){
  back=max(.18,back);if(z>0)back=min(back,(center[2]-.19)/z)
  let off=min(.6,back*.22),eye=[p.x-back*dx*c+off*dy,p.y-back*dy*c-off*dx,center[2]-back*z]
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
- let f=min(W*.86,h*.82)
+ let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  gl.uniform1f(loc('city'),1);gl.uniform3f(loc('eye'),...eye)
  gl.uniform2f(loc('viewAxis'),dy,dx);gl.uniform4f(loc('cam'),0,-z,c,0)
  gl.uniform3f(loc('lens'),2*f/W,2*f/h,0)
  skyline()
- for(let o of s.walls){
- let k=o.ramp?Math.round(o.h/.38):1
- for(let j=0;j<k;j++){gl.uniform2f(loc('fly'),o.z+j*.38,0);combatMeshes[+o.ramp](o.x,o.y,o.w>o.d?0:PI/2)}
- }
+ for(let o of s.walls)renderPiece(o)
  gl.uniform2f(loc('fly'),0,0)
  for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
  for(let q of s.pair){
- if(p===q&&back<1.2)continue
+ if(q.hp<=0||p===q&&back<1.2)continue
  const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
  const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
- const base=q.z+hop,kit=rifleKits[q.i]
+ legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
  // Stand on the original writing tip and turn the silver clip toward the camera.
  gl.uniform2f(loc('fly'),base+.748,-PI/2)
  models[q.i](q.x,q.y,-PI/2-yaw)
  gl.uniform2f(loc('fly'),base,0)
  kit.grip(q.x,q.y,-yaw)
- const tilt=smooth((age-.28)/.24)
+ const tilt=q.aim?0:smooth((age-.28)/.24)
  const pitch=(1-tilt)*((q===p?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
  // Bend the little support arm to keep both mitts on the rifle as it swings.
  const reach=.053+.365*cos(pitch)-.038*sin(pitch)
@@ -2191,13 +2426,13 @@ function cityView(s,p,index,n){
  let d=(dx*x+dy*y)*c+z*v
  return d>.06?[W/2+f*(dy*x-dx*y)/d,h/2-f*(v*c-(dx*x+dy*y)*z)/d]:null
  }
- for(let ray of s.rays)if(ray.i===p.i){
+ if(!gpu)simpleCity(s,p,g,screen,h);for(let ray of s.rays)if(ray.i===p.i){
  let u=screen(ray.start),v=screen(ray.end)
  if(u&&v)line(u,v,'#fff3a1',2)
  }
  let outside=hypot(p.x,p.y)>s.zone
  if(outside||s.t-p.hurt<.18){g.fillStyle=outside?'#992dfa4d':'#ff103048';g.fillRect(0,0,W,h)}
- let distance=min(45,...obs.map(o=>rayBox(...center,dx*c,dy*c,z,o)))
+ radar(s,p,g,h,screen);let distance=min(86,...obs.map(o=>rayBox(...center,dx*c,dy*c,z,o)))
  let x=W/2-off*f/(back+distance),y=h/2
  for(let j of [-1,1])for(let k of [0,1]){
  let a=[x+j*k*5,y+j*(1-k)*5],b=[x+j*k*13,y+j*(1-k)*13]
@@ -2207,87 +2442,164 @@ function cityView(s,p,index,n){
  g.fillStyle='white';g.font='bold 13px Arial';g.textAlign='left';g.fillText(players[p.i].displayName+'   '+Math.ceil(max(0,p.hp))+' HP',21,35,139)
  g.fillStyle='#11223bef';g.fillRect(W-155,12,143,50);g.fillStyle='#fff';g.textAlign='right';g.fillText(p.load>0?'RELOADING':'AR   '+p.ammo+' / 24',W-24,34);g.fillText('BUILD  '+p.stock+'   •   '+Math.ceil(s.zone)+' m',W-24,52)
  g.textAlign='center';g.lineWidth=4;g.strokeStyle='#172039'
- let msg=p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
+ let msg=s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
  if(msg)for(let m of ['strokeText','fillText'])g[m](msg,W/2,84,W*.92)
  g.restore()
 }
 function myFighters(){
- return side.pair.filter(p=>online?p.i===online.seat:p.i<humans)
+ return side.pair.filter(p=>p.hp!==0&&!(p.hp<0)&&(online?p.i===online.seat:p.i<humans))
 }
 function stick(p){
  return pad[p.i]??={a:p.a,b:p.b,x:0,y:0,fire:0,jump:0,build:0,reload:0}
 }
+const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyE',floor:'KeyC',cone:'KeyV',edit:'KeyG',jump:'Space',reload:'KeyR',sprint:'ShiftLeft'}
+const pieces=['','wall','stairs','floor','cone','edit']
+const factory={mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
+let prefs=copySettings(),capture='',bus,blastBus,mouseAim
+function copySettings(){return {...factory,keys:{...baseKeys}}}
+try{
+ const saved=JSON.parse(localStorage.getItem('pwPrefs5')||'null')
+ if(saved)prefs={...prefs,...saved,keys:{...baseKeys,...saved.keys}}
+ else prefs.mouse=Number(localStorage.getItem('pwMouseAim'))||50
+}catch{}
+mouseAim=prefs.mouse
+function audioBus(boom=false){
+ if(!bus){bus=audio.createGain();blastBus=audio.createGain();blastBus.connect(bus);bus.connect(audio.destination);updateAudio()}
+ return boom?blastBus:bus
+}
+function updateAudio(){if(bus){bus.gain.value=prefs.mute?0:prefs.master/100;blastBus.gain.value=prefs.blast/100}}
+function commitPrefs(){
+ mouseAim=prefs.mouse;updateAudio()
+ try{localStorage.setItem('pwPrefs5',JSON.stringify(prefs))}catch{$('settingStatus').textContent='Storage unavailable. Changes last this session.'}
+ duelKey=''
+}
+const settingsLink='<button class="settingsLink" onclick="settings()">Settings</button>'
+function shortKey(k){return k.replace(/^Key|^Digit/,'').replace('Mouse0','LMB').replace('Mouse2','RMB').replace('Mouse1','MMB').replace('ShiftLeft','Shift')}
+function releaseKeys(){
+ keyMap={}
+ for(const u of pad)if(u)Object.assign(u,{x:0,y:0,fire:0,jump:0,build:0,held:0,tap:0,ads:0})
+}
+function settings(page='Aim'){
+ const d=$('options')
+ releaseKeys();capture='';drag=sideDrag=null
+ const slider=(k,label,a=0,b=100)=>'<label>'+label+'<output id="val'+k+'">'+prefs[k]+'%</output><input data-setting="'+k+'" type="range" min="'+a+'" max="'+b+'" step="5" value="'+prefs[k]+'"></label>'
+ const toggle=(k,label)=>'<label>'+label+'<input type="checkbox" data-setting="'+k+'" '+(prefs[k]?'checked':'')+'></label>'
+ const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
+ const pages={
+ Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Hold a build key to place more pieces. Edit your nearest piece in view to open it, change its shape or restore it.</p>',
+ Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
+ Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
+ Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
+ }
+ d.innerHTML='<header><h2>Settings</h2><button onclick="this.closest(\'dialog\').close()" aria-label="Close settings">×</button></header><nav>'+Object.keys(pages).map(x=>'<button data-page="'+x+'" aria-pressed="'+(x===page)+'">'+x+'</button>').join('')+'</nav><article>'+pages[page]+'</article><p id="settingStatus">'+(online?.game?'Match continues. ':'')+'Changes save on this device.</p><footer><button id="defaults">Reset defaults</button><button class="primary" onclick="this.closest(\'dialog\').close()">Done</button></footer>'
+ d.oninput=e=>{
+ const el=e.target,k=el.dataset.setting;if(!k)return
+ prefs[k]=el.type==='range'?+el.value:el.type==='checkbox'?el.checked:el.value
+ if(el.type==='range')$('val'+k).textContent=el.value+'%'
+ commitPrefs()
+ }
+ d.onclick=e=>{
+ const el=e.target.closest('button');if(!el)return
+ if(el.dataset.page)settings(el.dataset.page)
+ if(el.id==='defaults'){prefs=copySettings();commitPrefs();settings(page)}
+ if(el.dataset.bind){capture=el.dataset.bind;$('settingStatus').textContent='Press a key or mouse button for '+capture}
+ }
+ d.onclose=()=>{capture='';releaseKeys()}
+ d.oncontextmenu=e=>e.preventDefault()
+ d.onpointerdown=e=>{if(capture&&e.pointerType==='mouse'){e.preventDefault();e.stopPropagation();bindKey('Mouse'+e.button)}}
+ d.onkeydown=e=>{e.stopPropagation();if(capture){e.preventDefault();bindKey(e.code)}}
+ if(!d.open)d.showModal()
+}
+function bindKey(code){
+ if(code==='Escape'){settings('Keys');return}
+ if(!/^(Key[A-Z]|Digit[0-9]|Mouse[0-4]|Space|ShiftLeft|ShiftRight|Enter|Tab|Backquote|CapsLock)$/.test(code)||['KeyW','KeyA','KeyS','KeyD'].includes(code)){$('settingStatus').textContent='Choose a letter outside WASD, a number or a mouse button.';return}
+ const other=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
+ if(other)prefs.keys[other]=prefs.keys[capture]
+ prefs.keys[capture]=code;commitPrefs();settings('Keys')
+}
+function trySound(){
+ if(prefs.mute||!prefs.master){$('settingStatus').textContent='Unmute and raise master volume first.';return}
+ try{audio??=new AudioContext();audio.resume();lastSound=-1;tone(640,.26)}catch{$('settingStatus').textContent='Audio unavailable.'}
+}
+function pressCode(code){
+ keyMap[code]=true
+ const p=myFighters()[0];if(!p)return
+ const u=stick(p),action=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
+ if(pieces.includes(action))u.build=pieces.indexOf(action)
+ if(['jump','reload','fire'].includes(action))u[action]=1
+}
+
 function controlTick(dt){
  lastTx+=dt
- for(let [k,p] of myFighters().entries()){
- const u=stick(p),key=c=>+!!keyMap[c]
+ for(const [k,p] of myFighters().entries()){
+ const u=stick(p),key=c=>+!!keyMap[c],down=name=>key(prefs.keys[name])
  let x=u.x+key(k?'ArrowRight':'KeyD')-key(k?'ArrowLeft':'KeyA'),y=u.y+key(k?'ArrowUp':'KeyW')-key(k?'ArrowDown':'KeyS')
  u.a+=dt*2.7*(key(k?'KeyL':'ArrowRight')-key(k?'KeyJ':'ArrowLeft'))*(k||myFighters().length===1?1:0)
- u.b=clamp(u.b+dt*1.55*(key(k?'KeyI':'KeyT')-key(k?'KeyK':'KeyG')),-.95,.95)
+ if(k)u.b=clamp(u.b+dt*1.55*(key('KeyI')-key('KeyK')),-.95,.95)
  if(lastTx>=(hostConn?.relay?.07:.033)){
- postInput(p.i,[x,y,u.a,u.b,u.fire||key(k?'Enter':'KeyF'),u.jump||key(k?'KeyU':'Space'),u.build,u.reload])
- u.jump=u.build=u.reload=0
+ let held=u.held||pieces.findIndex((name,i)=>i&&key(k?['','KeyO','KeyP','KeyN','KeyM','KeyH'][i]:prefs.keys[name]))
+ let build=u.build||(held>0&&(held===5?prefs.rapid:prefs.turbo)?held:0)
+ postInput(p.i,[x,y,u.a,u.b,u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint')])
+ u.jump=u.build=u.reload=u.fire=0
  }
  }
  if(lastTx>=(hostConn?.relay?.07:.033))lastTx=0
 }
 window.onkeyup=e=>keyMap[e.code]=false
-window.onblur=()=>{keyMap={};pad=[]}
+window.onblur=releaseKeys
+window.onmouseup=e=>keyMap['Mouse'+e.button]=false
 window.onkeydown=e=>{
+ if($('options').open||$('partyDialog').open||$('profile').open)return
  if(e.key==='Escape'){drag=null;sideDrag=null}
- if(!viewingSide()||side.mode!=='city'||!myFighters().length)return
- if(['BracketLeft','BracketRight'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
- mouseAim=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100)
- try{localStorage.setItem('pwMouseAim',mouseAim)}catch{}
- const label=$('mouseGain')
- if(label)label.textContent=mouseAim+'%'
- return
+ if(!viewingSide()||side.mode!=='city'||!myFighters().length||e.ctrlKey||e.metaKey||e.altKey)return
+ if(['BracketLeft','BracketRight'].includes(e.code)){
+ prefs.mouse=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100);commitPrefs();return
  }
- if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
- keyMap[e.code]=true
+ if(e.code==='Space'||e.code.startsWith('Arrow')||Object.values(prefs.keys).includes(e.code))e.preventDefault()
  if(e.repeat)return
- myFighters().forEach((p,k)=>{
- let u=stick(p)
- if(e.code===(k?'KeyO':'KeyQ'))u.build=1
- if(e.code===(k?'KeyP':'KeyE'))u.build=2
- if(e.code==='KeyR'&&!k)u.reload=1
- })
+ pressCode(e.code)
+ if(myFighters()[1]){
+ const n=['KeyO','KeyP','KeyN','KeyM','KeyH'].indexOf(e.code)
+ if(n>=0)stick(myFighters()[1]).build=n+1
+ }
 }
-let mouseAim=50
-try{const saved=Number(localStorage.getItem('pwMouseAim'));if(saved>=20&&saved<=100)mouseAim=saved}catch{}
 function attachPad(el,p){
  const u=stick(p),touch={}
  el.oncontextmenu=e=>e.preventDefault()
+ el.onmousedown=e=>{if(!e.target.dataset.cmd)pressCode('Mouse'+e.button)}
  el.onpointerdown=e=>{
  let mode=e.target.dataset.cmd||'look'
- if(e.pointerType==='mouse'&&mode==='look'&&e.button===0)u.fire=1
- if(mode==='fire')u.fire=1
+ if(mode==='fire')u.tap=u.fire=1
+ if(mode==='ads')u.ads=1
  if(mode==='jump'||mode==='reload')u[mode]=1
- if(mode==='wall'||mode==='stairs')u.build=mode==='wall'?1:2
+ if(pieces.includes(mode))u.build=u.held=pieces.indexOf(mode)
  el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
  }
  el.onpointermove=e=>{
- let t=touch[e.pointerId]
+ const t=touch[e.pointerId]
  if(t?.mode==='move'){
  u.x=clamp((e.clientX-t.x)/34,-1,1);u.y=clamp((t.y-e.clientY)/34,-1,1)
  el.querySelector('i').style.transform='translate('+u.x*26+'px,'+(-u.y*26)+'px)'
- }else if(t?.mode==='look'||t?.mode==='fire'||!t&&e.pointerType==='mouse'&&abs(e.movementX)<150){
- const gain=e.pointerType==="mouse"?mouseAim/100:1
+ }else if(['look','ads','fire'].includes(t?.mode)||!t&&e.pointerType==='mouse'&&abs(e.movementX)<150){
+ const mouse=e.pointerType==='mouse',gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
  u.a+=(t?e.clientX-t.x:e.movementX)*.006*gain
- u.b=clamp(u.b-(t?e.clientY-t.y:e.movementY)*.004*gain,-.95,.95)
+ u.b=clamp(u.b-(t?e.clientY-t.y:e.movementY)*.004*gain*(mouse&&prefs.invert?-1:1),-.95,.95)
  if(t){t.x=e.clientX;t.y=e.clientY}
  }
  }
  el.onpointerup=el.onpointercancel=e=>{
- let t=touch[e.pointerId]
- if(t?.mode==='move'){u.x=u.y=0;el.querySelector('i').style.transform=''}
- if(t?.mode==='fire'||e.pointerType==='mouse')u.fire=0
+ const mode=touch[e.pointerId]?.mode
+ if(mode==='move'){u.x=u.y=0;el.querySelector('i').style.transform=''}
+ if(mode==='fire')u.tap=0
+ if(mode==='ads')u.ads=0
+ if(pieces.includes(mode))u.held=0
  delete touch[e.pointerId]
  }
 }
+
 function controls(s,views){
  const root=$('duelUI'),active=s?.mode==='cage'&&!s.moving&&myFighters().includes(s.pair[s.idx])
- let key=s?[s.id,s.mode,active,s.round,views.map(p=>p.i),following].join('/'):'' 
+ let key=s?[s.id,s.mode,active,s.round,views.map(p=>p.i),myFighters().map(p=>p.i),following].join('/'):'' 
  if(key===duelKey)return
  duelKey=key;root.innerHTML='';sideDrag=null
  if(!s)return
@@ -2307,7 +2619,7 @@ function controls(s,views){
  area.onpointermove=e=>{
  let a=sideDrag;if(!a||e.pointerId!==a.id)return
  let [x,y]=floor(e.clientX,e.clientY),p=side.pair[side.idx],d=hypot(e.clientX-a.sx,e.clientY-a.sy)
- let k=(d<7?0:10*min(1,d/min(300,min(W,H)*.36)))/(hypot(x-a.x,y-a.y)||1)
+ let k=(d<7?0:10*min(1,d*prefs.flick/100/min(300,min(W,H)*.36)))/(hypot(x-a.x,y-a.y)||1)
  a.u=k*(x-a.x);a.v=k*(y-a.y);a.w=a.off*(a.v*cos(p.a)-a.u*sin(p.a))*1.8
  }
  area.onpointerup=e=>{if(sideDrag?.id!==e.pointerId)return;area.onpointermove(e);let {u,v,w}=sideDrag;sideDrag=null;if(hypot(u,v)>0)postInput(s.pair[s.idx].i,[u,v,w])}
@@ -2319,8 +2631,8 @@ function controls(s,views){
  area.style.cssText='position:fixed;left:0;width:100%;height:'+100/views.length+'%;top:'+100*k/views.length+'%;touch-action:none;z-index:10;cursor:crosshair'
  let style='position:absolute;border-radius:50%;color:white;background:#142849aa;border:2px solid #fff9;font:900 12px Arial;padding:0;touch-action:none;'
  area.innerHTML='<button aria-label="Move" data-cmd="move" style="'+style+'left:5%;bottom:12%;width:90px;height:90px"><i style="display:inline-block;width:34px;height:34px;background:#fffc;border-radius:50%;pointer-events:none"></i></button>'+
- [['fire','FIRE',20,67,72],['jump','Jump',103,67,52],['wall','Wall Q',145,9,54],['stairs','Stairs E',79,9,54],['reload','R',17,9,46]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
- (W>750?'<span style="position:absolute;bottom:12px;left:20%;color:white;background:#122445ce;padding:6px;font:600 12px Arial">'+(k?'Arrows · J/L turn · I/K aim · Enter fire · U jump · O/P build':'WASD · Mouse [ ] <b id="mouseGain">'+mouseAim+'%</b> · Click fire · Space jump · Q/E build · R reload')+'</span>':'')
+ [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
+ '<div style="position:absolute;bottom:6px;display:flex;gap:3px;left:50%;transform:translateX(-50%)">'+pieces.slice(1).map((cmd,j)=>'<button style="background:#112238ea;color:white;padding:5px 3px;font-size:11px;min-width:min(17vw,70px);border:1px solid #89dddb;text-transform:capitalize" data-cmd="'+cmd+'">'+cmd+'<br>'+esc(k?['O','P','N','M','H'][j]:shortKey(prefs.keys[cmd]))+'</button>').join('')+'</div>'
  root.append(area);attachPad(area,p)
  })
 }
@@ -2331,8 +2643,8 @@ function drawLottery(s){
  g.save();g.textAlign='center'
  function textAt(t,x,y,size,color,width=W*.96){g.fillStyle=color;g.font='italic 1000 '+size+'px Arial';g.fillText(t,x,y,width)}
  if(s.mode==='result'){
- let p=s.pair.find(o=>o.i!==s.loser)
- textAt('DUEL WON',cx,cy-18,min(W*.105,70),'#ffcc4b')
+ let p=s.pair.find(o=>s.winner!=null?o.i===s.winner:o.i!==s.loser)
+ textAt(s.out?'SHOWDOWN WON':'DUEL WON',cx,cy-18,min(W*.105,70),'#ffcc4b')
  textAt(players[p.i].displayName,cx,cy+40,36,'white')
  return g.restore()
  }
@@ -2380,7 +2692,7 @@ function renderSide(){
  controls(null,[]);ui.style.visibility=''
  if(dropBack&&!home&&!paused){
  let old=fx;fx=dropBack;fx.t=(performance.now()-(fx.started??=performance.now()))/1000
- camera();let r=bigRoom;r.classroom();r.seats();glideScene()
+ camera();if(!gpu)simpleFloor();let r=bigRoom;r.classroom();r.seats();glideScene()
  if(fx.t>2.75)dropBack=null;fx=old;return true
  }
  return false
@@ -2398,7 +2710,7 @@ function renderSide(){
  let label=s.moving?'Flick in play':Math.ceil(s.left)+'s   •   '+(sideDrag?Math.round(hypot(drag.u,drag.v)*cap/10)+'%   /   ':'')+'MAX '+cap+'%'
  ctx.save();ctx.fillStyle='#132438';ctx.fillRect(W/2-103,H*.89-17,206,34)
  ctx.fillStyle='#ffdf64';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText(label,W/2,H*.89+5);ctx.restore()
- }else if(s.mode==='city')views.forEach((p,k)=>cityView(s,p,k,views.length))
+ }else if(s.mode==='city')views.forEach((p,k)=>cityView(s,p.hp>0?p:s.pair.find(q=>q.hp>0)||p,k,views.length))
  else drawLottery(s)
  drawingSide=false;({pit,turn,fx,drag}=original)
  return true
@@ -2438,13 +2750,13 @@ function clearSecret(){
  resetHunter()
  hideSecret();secretRole=secretQueue=null
 }
-function receiveSecret(packet){
+function receiveSecret(packet){closeParty();
  if(!online?.game||packet.rev<online.rev)return
  if(online.sync||packet.rev>online.rev){secretQueue=packet;return}
  secretScene={...packet,started:performance.now()}
  drag=null;processing=false;secretMarkup=''
 }
-function announceSecret(kind,ms){
+function announceSecret(kind,ms){closeParty();
  const r=secretRole
  const now=performance.now()
  r.kind=kind;r.until=now+ms;r.token=++secretNo
@@ -2674,9 +2986,139 @@ if(phase==='bot'&&timer<=0)bot()
 if(phase==='move'){acc+=dt;while(acc>=1/180){acc-=1/180;if(!step(1/180)||timer< -7){acc=0;settle();break}}}
 if(phase==='offer'&&turn>=humans&&timer<=0)launch()
 if(phase==='rest'&&timer<=0){if(offers.length)offerNext();else next()}}
-netTick();tickSecret()
+netTick();tickSecret();checkpoint()
  if(!secretScene){updateCountdown();runRoomBot(dt)}
  shieldAlert();render();drawSecret();requestAnimationFrame(frame)}
+let signed=null,vault=null,saveData={},saveSerial=0,saveBusy=false,saveStamp='',restoreHost=null,seatTokens=[],roomKey='',removed=new Set()
+const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
+const pack=a=>btoa(Array.from(new Uint8Array(a),n=>String.fromCharCode(n)).join(''))
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+async function seal(key,data){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)))
+ return {iv:pack(iv),data:pack(bytes)}
+}
+function accountMenu(){
+ const d=$('profile')
+ d.innerHTML='<small>PEN WARS / THIS DEVICE</small><h2>'+(signed?esc(signed.name):'Player account')+'</h2><p>Saved on this browser only. Use a unique game password. Clearing site data removes your saves.</p>'+
+ (signed?'<button onclick="logout()">Log out</button>':'<form id="signForm"><label>Name<input id="playerID" maxlength="12" autocomplete="username" required></label><label>Password<input id="playerPass" type="password" minlength="8" maxlength="120" autocomplete="current-password" required></label><button class="primary" type="submit">Log in</button><button type="button" id="newProfile">Create account</button></form>')+
+ '<p role="status" id="accountMsg"></p><button onclick="this.closest(&quot;dialog&quot;).close()">Back</button>'
+ if(!signed){
+ $('signForm').onsubmit=e=>{e.preventDefault();login(false)}
+ $('newProfile').onclick=()=>login(true)
+ }
+ if(!d.open)d.showModal()
+}
+async function login(create){
+ const name=$('playerID').value.trim(),password=$('playerPass').value,msg=$('accountMsg')
+ if(!name||password.length<8){msg.textContent='Enter a name and at least 8 password characters.';return}
+ msg.textContent='Opening profile…'
+ const id='PW5.profile.'+name.toLowerCase()
+ try{
+ const raw=localStorage.getItem(id)
+ if(create&&raw){msg.textContent='That name is already used here.';return}
+ if(!create&&!raw){msg.textContent='No saved profile on this browser. Create one first.';return}
+ const record=raw?JSON.parse(raw):{salt:pack(crypto.getRandomValues(new Uint8Array(16)))}
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unpack(record.salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const data=raw?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unpack(record.iv)},key,unpack(record.data)))):{}
+ if(create)localStorage.setItem(id,JSON.stringify({...record,...await seal(key,data)}))
+ signed={id,name,salt:record.salt};vault=key;saveData=data;saveStamp='';saveSerial++
+ $('playerPass').value='';$('profile').close();names[0]=name;menu()
+ }catch{msg.textContent='Could not open profile. Check the password and allow browser storage on HTTPS.'}
+}
+function logout(){signed=vault=null;saveData={};saveSerial++;names=[];$('profile').close();menu()}
+async function persist(){
+ if(!signed)return
+ const rev=++saveSerial,account=signed
+ try{const encrypted=await seal(vault,saveData)
+ if(rev===saveSerial)localStorage.setItem(account.id,JSON.stringify({salt:account.salt,...encrypted}))
+ }catch{announce('Could not save. Check browser storage.')}
+}
+function rememberParty(){
+ if(!signed||!online?.code)return
+ saveData.party=matchRoom?{host:true,room:copy(matchRoom),tokens:[...seatTokens],role:secretRole?copy(secretRole):null,arena:side?copy(side):null}:{code:online.code,name:online.names[online.seat],token:roomKey}
+ saveData.recent='party';persist()
+}
+function checkpoint(){
+ if(!signed||home||secretScene||online?.sync)return
+ if(online){
+ if(matchRoom&&side&&performance.now()-(checkpoint.last||0)>1800){checkpoint.last=performance.now();rememberParty()}
+ return
+ }
+ if(phase==='end'&&saveData.local){delete saveData.local;persist();return}
+ if(!['bot','aim','pass','hold','offer'].includes(phase)||fx)return
+ const tag=[shots,turn,phase,pit.hits,side?.mode,side?Math.floor(side.t/2):'',secretRole?.done,current()?.armed].join('/')
+ if(tag===saveStamp)return
+ saveStamp=tag
+ saveData.local=copy({count,humans,names,players,pit,turn,phase,shots,offers,resumeTurn,ruined,secretRole,side,choice:duel?.choice})
+ saveData.recent='local';persist()
+}
+function restoreArena(arena,choice){
+ if(!arena)return
+ side=copy(arena);serial=max(serial,side.id)
+ duel={input:{},choice:choice||'city',tx:0,lag:0,started:performance.now()-side.t*1000,until:performance.now()+30000}
+}
+function continueGame(kind){
+ if(!signed)return accountMenu()
+ const d=$('profile')
+ if(!kind){
+ d.innerHTML='<h2>Continue game</h2>'+(saveData.local?'<button class="primary" onclick="continueGame(&quot;local&quot;)">Local match · '+saveData.local.shots+' shots</button>':'')+(saveData.party?'<button class="primary" onclick="continueGame(&quot;party&quot;)">'+(saveData.party.host?'Restore party':'Rejoin party')+'</button>':'')+(!saveData.party&&!saveData.local?'<p>Start a game to create a save.</p>':'')+'<button onclick="this.closest(&quot;dialog&quot;).close()">Back</button>'
+ d.showModal();return
+ }
+ d.close()
+ const data=copy(saveData[kind])
+ if(kind==='party'){
+ restoreHost=data.host?data:null
+ openRoomScreen(!data.host,data.code||'')
+ $('nick').value=data.name||data.room.names[0]
+ $('connect').click();return
+ }
+ clearSecret();resetSide();home=paused=previewing=false;fx=drag=following=null;pending=[];events=[];reports=[];saved=null;acc=0;saveStamp=''
+ count=data.count;humans=data.humans;names=data.names;setup()
+ players=data.players;pit=data.pit;turn=data.turn;phase=data.phase;shots=data.shots;offers=data.offers;resumeTurn=data.resumeTurn;ruined=data.ruined;secretRole=data.secretRole
+ restoreArena(data.side,data.choice)
+ localKey='';timer=.95;if(phase==='pass')ready();else hud()
+}
+function manageParty(){
+ const d=$('partyDialog')
+ d.innerHTML='<small>PARTY OPTIONS</small><h2>'+online.code+'</h2>'+partyRoster(online)+'<p>Remove players with Kick, or lock the party to stop new joins.</p><button class="go" onclick="lockParty()">'+(matchRoom.locked?'Unlock party':'Lock party')+'</button><button class="settingsLink" onclick="closeParty()">Done</button>'
+ if(!d.open)d.showModal()
+}
+function lockParty(){if(!matchRoom)return;matchRoom.locked=!matchRoom.locked;publishRoom();manageParty()}
+function dropMember(i,kick){
+ if(!matchRoom||i<=0||i>=peers.length)return
+ const c=peers[i]
+ if(kick){
+ if(!confirm('Remove '+matchRoom.names[i]+' from the party?'))return
+ removed.add(seatTokens[i]);if(c.open)c.send({error:true,kicked:true})
+ }
+ if(matchRoom.game&&matchRoom.game.phase!=='end'){
+ peers[i]={open:false,removed:true};matchRoom.names[i]='CPU '+(i+1);seatTokens[i]=null
+ matchRoom.last=null;publishRoom()
+ }else{
+ matchRoom.game=null;matchRoom.last=null
+ peers.splice(i,1);seatTokens.splice(i,1);matchRoom.names.splice(i,1);publishRoom()
+ }
+ if(c.open)setTimeout(()=>c.close(),220)
+ if(kick&&matchRoom.game)openParty()
+ else if(kick)manageParty()
+}
+function acceptSeat(c,data){
+ if(data?.op!=='join'||typeof data.token!=='string'||!/^[a-f0-9]{48}$/.test(data.token)||removed.has(data.token)){c.send({error:true});return true}
+ const seat=seatTokens.indexOf(data.token)
+ if(seat>0){
+ const old=peers[seat]
+ peers[seat]=c;if(old.open)old.close()
+ c.send({...copy(matchRoom),seat,names:rosterNames(),last:null})
+ if(side)c.send({op:'side',state:side,rev:matchRoom.rev,roundId:matchRoom.round})
+ if(hostUntil)c.send({op:'clock',rev:matchRoom.rev,ms:max(0,hostUntil-performance.now())})
+ return true
+ }
+ if(matchRoom.locked){c.send({error:true});return true}
+ return false
+}
+
 function entry(){
 menu()
 if(typeof location==='undefined')return
