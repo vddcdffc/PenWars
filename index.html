@@ -111,14 +111,17 @@ dialog::backdrop{background:#041322b5}
 #profile button{margin:6px 3px}
 #profile input{margin:5px 0}
 @media(max-width:460px){.home .league{letter-spacing:1px}.home .links button{font-size:12px}}
-.tileEditor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#081b30e8;padding:10px;border:1px solid #77d3fa;border-radius:12px;color:white;text-align:center;display:grid;justify-items:center;gap:6px;touch-action:none;z-index:20;pointer-events:auto}
-.tileEditor strong,.tileEditor small{font:800 12px Arial;white-space:nowrap;letter-spacing:.04em}
-.tileEditor .cells{display:grid;width:var(--tileWidth);height:var(--tileWidth);grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:3px;touch-action:none}
-.tileEditor button{margin:0;border:1px solid #9de7ff;border-radius:4px;box-shadow:none;background:#197fdc;color:white;font:800 13px Arial;padding:0;min-height:0;min-width:0;touch-action:none}
-.tileEditor .cells .cut{background:linear-gradient(45deg,transparent 48%,#9cb4c8 49% 51%,transparent 52%),linear-gradient(-45deg,transparent 48%,#9cb4c8 49% 51%,transparent 52%),#253e51}
-.tileEditor .editRow{display:flex;gap:5px}
-.tileEditor .editRow button{background:#24475d;padding:7px 10px}
-.tileEditor .editRow button:last-child{background:#75f0c7;color:#102638}
+.kitBar{position:absolute;right:2%;bottom:32%;display:flex;gap:5px;pointer-events:auto}
+.kitBar button,.editRow button{position:relative;display:grid;place-items:center;border:1px solid #a5c7e14d;background:#161833bf;color:white;box-shadow:0 2px 5px #08142f48;border-radius:5px;width:clamp(38px,4.1vw,62px);height:clamp(38px,4.1vw,62px);padding:0;min-width:0;min-height:0;touch-action:none}
+.kitBar button>*{pointer-events:none}
+.kitBar button.chosen,.kitBar button:active{background:#2586add9;border:2px solid #94efff;box-shadow:0 0 12px #4ac3ef7a}
+.kitBar svg{width:73%;height:73%;stroke:white;fill:#ffffff14;stroke-width:1.2;stroke-linejoin:round}
+.kitBar kbd{position:absolute;bottom:calc(100% + 4px);background:#fff;color:#151830;border-radius:6px;font:900 13px Arial;padding:3px 6px;box-shadow:0 2px 4px #12213e99}
+.editSurface{position:absolute;inset:0;touch-action:none;cursor:crosshair;pointer-events:auto;z-index:30}
+.editRow{display:flex;justify-content:center;gap:6px;position:absolute;bottom:5%;width:100%;pointer-events:none}
+.editRow button{width:auto;height:36px;padding:0 12px;font:bold 14px Arial;pointer-events:auto}
+.editRow button:last-child{background:#e9fbff;color:#0a385e}
+@media(max-width:850px),(max-height:580px){.kitBar{right:50%;transform:translateX(50%);bottom:5px}.kitBar kbd{bottom:calc(100% - 4px);font-size:11px;padding:1px 4px}}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -203,7 +206,14 @@ function simpleCity(s,p,g,screen,h){
  const depth=hypot(x-p.x,y-p.y)+[0,1,-1,1,-1][i]
  faces.push({depth,draw(){
  g.beginPath();path.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y))
- g.closePath();g.fillStyle=kind?(o.edit?'#62a7b8':'#cb9856'):['#efe5d0','#c88963','#b47e6c','#82646a','#a97d69'][i];g.fill();g.strokeStyle='#202f4c';g.stroke()
+ g.closePath();g.fillStyle=kind?'#bf805e':['#efe5d0','#c88963','#b47e6c','#82646a','#a97d69'][i];g.fill();g.strokeStyle='#202f4c';g.stroke()
+ if(kind){
+ const lerp=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t)
+ g.save();g.clip();g.strokeStyle='#6e392a9c';g.lineWidth=1.6
+ for(let k=1;k<10;k++){g.beginPath();g.moveTo(...lerp(path[0],path[1],k/10));g.lineTo(...lerp(path[3],path[2],k/10));g.stroke()}
+ if(kind===1){g.lineWidth=5;g.beginPath();g.moveTo(...lerp(path[0],path[3],.22));g.lineTo(...lerp(path[1],path[2],.75));g.stroke()}
+ g.restore()
+ }
  }})
  }
  }
@@ -275,7 +285,7 @@ void main(){
  vec3 reflected=mix(vec3(.14,.23,.37),vec3(.66,.85,.99),horizon);
  c=mix(c,reflected,quality>1.5?.74:.0)+.11*pow(abs(bands),18.);
  }else if(m>11.5){
- vec2 b=vec2(p.x+p.y,p.z)*vec2(2.45,1.4);
+ vec2 b=vec2(p.x+p.y,p.z)*vec2(2.95,1.4);
  c*=.7+.25*texture2D(stone,b*.37).r+.12*sin(49.*b.x+sin(b.y*2.));
  c*=.65+.35*smoothstep(.0,.055,fract(b.x));
  }else if(m>10.5){
@@ -1023,7 +1033,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;menu()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Q builds walls, E stairs, C floors and V cones. G edits your nearby piece. Hold to repeat with turbo enabled. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>Only eliminated pens enter Showdown. The last pen in class keeps its spot. When one pen remains in class, the fight starts. Only the winner glides back for the final duel.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Hold a build key for turbo building. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>Only eliminated pens enter Showdown. The last pen in class keeps its spot. When one pen remains in class, the fight starts. Only the winner glides back for the final duel.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;ready()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -2230,7 +2240,7 @@ function cityBuild(s,p,type){
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/2.7)*2.7)
  if(type===3)z-=.135
- const m={id:++s.counter,x,y,z,sign,axis,kind:type,edit:false,hp:100,owner:p.i}
+ const m={id:++s.counter,x,y,z,sign,axis,kind:type,edit:false,hp:140,maxHP:140,owner:p.i}
  const cells=shape(m)
  if(abs(x)>28||abs(y)>28||cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)||s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))return
  s.blueprints??={}
@@ -2239,23 +2249,26 @@ function cityBuild(s,p,type){
  if(collapse(s)){p.lastEdit=s.t;p.buildNote='No support · build broke';return}
  p.stock--;p.buildCD=.16
 }
-const builtModels=new Map()
+let planModel;const builtModels=new Map()
 function renderPiece(o){
  const key=[o.kind,o.w,o.d,o.h,o.edit].join('/')
  if(!builtModels.has(key)){
  let {w,d,h}=o
  material=12
- box(o.edit?'#7fbecb':'#ba8a56',0,0,h/2,w,d,h)
+ const wall=o.kind===1,swap=w<d,L=swap?d:w,D=swap?w:d
+ const board=(ink,x,y,z,l,t,h)=>swap?box(ink,y,x,z,t,l,h):box(ink,x,y,z,l,t,h)
+ const amount=Math.ceil(L/.335),unit=L/amount
+ for(let i=0;i<amount;i++)board(['#c18764','#bc7552','#d09065','#b96f4d'][i%4],-L/2+(i+.5)*unit,0,h/2,unit-.009,D,h)
  material=0
- const steel='#34485b'
- if(o.kind===1){
- for(let j of [-1,1]){
- box(steel,j*(w-.08)/2,0,h/2,.085,d+.03,h)
- box(steel,0,j*(d-.08)/2,h/2,w+.03,.085,h)
+ if(wall){
+ for(const j of [-1,1]){
+ board('#965439',j*(L-.085)/2,0,h/2,.096,D+.046,h)
+ board('#dc9566',0,0,h/2+j*(h-.105)/2,L,D+.055,.11)
+ const corners=[[-L*.46,h*.22],[L*.46,h*.72],[L*.46,h*.72+.1],[-L*.46,h*.22+.1]].map(([x,z])=>swap?[j*(D/2+.021),x,z]:[x,j*(D/2+.021),z])
+ face('#935438',1,...corners)
  }
- }
- box('#f6ca84',0,0,h-.025,w+.014,d+.014,.055)
- builtModels.set(key,mesh())
+ }else for(const j of [-1,1])board('#955033',j*(L-.06)/2,0,h-.028,.062,D,.064)
+  builtModels.set(key,mesh())
  }
  gl.uniform2f(loc('fly'),o.z,0);builtModels.get(key)(o.x,o.y)
 }
@@ -2466,6 +2479,18 @@ function cityView(s,p,index,n){
  let off=min(.6,back*.22),eye=[p.x-back*dx*c+off*dy,p.y-back*dy*c-off*dx,center[2]-back*z]
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
+ const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
+ if(editing){
+ const m=editing,wall=m.kind===1
+ const dir=m.axis?Math.sign(m.x-p.x):Math.sign(m.y-p.y)
+ a=(m.axis?PI/2:0)+((dir||m.sign)<0?PI:0)
+ b=wall?-.055:m.kind===2&&dir===m.sign?-.56:-1.15
+ dx=sin(a);dy=cos(a);c=cos(b);z=sin(b)
+ back=wall?4.6:6.4;off=0
+ const focus=m.kind===3?.14:m.kind===4?.65:1.35
+ eye=[m.x-dx*back*c,m.y-dy*back*c,m.z+focus-back*z]
+ f=back*min(W*.25,h*(wall?.255:.17))
+ }
  gl.uniform1f(loc('city'),1);gl.uniform3f(loc('eye'),...eye)
  gl.uniform2f(loc('viewAxis'),dy,dx);gl.uniform4f(loc('cam'),0,-z,c,0)
  gl.uniform3f(loc('lens'),2*f/W,2*f/h,0)
@@ -2483,7 +2508,7 @@ function cityView(s,p,index,n){
  models[q.i](q.x,q.y,-PI/2-yaw)
  gl.uniform2f(loc('fly'),base,0)
  kit.grip(q.x,q.y,-yaw)
- const tilt=q.aim?0:smooth((age-.28)/.24)
+ const tilt=editing&&q===p?0:q.aim?0:smooth((age-.28)/.24)
  const pitch=(1-tilt)*((q===p?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
  // Bend the little support arm to keep both mitts on the rifle as it swings.
  const reach=.053+.365*cos(pitch)-.038*sin(pitch)
@@ -2493,7 +2518,13 @@ function cityView(s,p,index,n){
  kit.sleeve(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),-yaw)
  }
  gl.uniform2f(loc('fly'),base+.908,pitch)
- kit.rifle(q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
+ if(editing&&q===p){
+ if(!planModel){box('#1159a3',0,0,0,.87,.032,.56)
+ for(let i=-3;i<=3;i++)box('#84e8ff',i*.13,0,0,.012,.04,.52)
+ for(let j=-2;j<=2;j++)box('#84e8ff',0,0,j*.12,.83,.04,.012)
+ planModel=mesh()}
+ gl.uniform2f(loc('fly'),base+1.16,-.32);planModel(q.x+.4*sin(yaw),q.y+.4*cos(yaw),-yaw)
+ }else kit.rifle(q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
  if(q.air){gl.uniform2f(loc('fly'),q.z+1.75,0);wings[q.i](q.x,q.y,-q.a)}
  }
  gl.uniform2f(loc('fly'),0,0);gl.uniform1f(loc('city'),0);gl.uniform3f(loc('eye'),0,0,0)
@@ -2511,6 +2542,7 @@ function cityView(s,p,index,n){
  if(outside||s.t-p.hurt<.18){g.fillStyle=outside?'#992dfa4d':'#ff103048';g.fillRect(0,0,W,h)}
  radar(s,p,g,h,screen);let distance=min(86,...obs.map(o=>rayBox(...center,dx*c,dy*c,z,o)))
  let x=W/2-off*f/(back+distance),y=h/2
+ buildHUD(s,p,input,g,screen,h,x,y)
  for(let j of [-1,1])for(let k of [0,1]){
  let a=[x+j*k*5,y+j*(1-k)*5],b=[x+j*k*13,y+j*(1-k)*13]
  line(a,b,'#141e39',4);line(a,b,s.t-p.hit<.2?'#ff785b':'white',2)
@@ -2523,7 +2555,7 @@ function cityView(s,p,index,n){
  g.font='bold 14px Arial';g.fillStyle='#a9ffe8';let label=players[pit.finalist].displayName+' stays in class · '+s.pair.length+' in Showdown'
  g.strokeText(label,W/2,h*.35,W*.8);g.fillText(label,W/2,h*.35,W*.8)
  }
- let msg=pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
+ let msg=editing?'':pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
  if(msg)for(let m of ['strokeText','fillText'])g[m](msg,W/2,84,W*.92)
  g.restore()
 }
@@ -2533,13 +2565,14 @@ function myFighters(){
 function stick(p){
  return pad[p.i]??={a:p.a,b:p.b,x:0,y:0,fire:0,jump:0,build:0,reload:0}
 }
-const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyE',floor:'KeyC',cone:'KeyV',edit:'KeyG',jump:'Space',reload:'KeyR',sprint:'ShiftLeft'}
+const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft'}
 const pieces=['','wall','stairs','floor','cone','edit']
 const factory={mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
 let prefs=copySettings(),capture='',bus,blastBus,mouseAim
 function copySettings(){return {...factory,keys:{...baseKeys}}}
 try{
  const saved=JSON.parse(localStorage.getItem('pwPrefs5')||'null')
+ if(saved?.keys&&saved.keys.edit==='KeyG'&&saved.keys.stairs==='KeyE'&&!Object.values(saved.keys).some(k=>['KeyF','KeyX'].includes(k))&&Object.keys(baseKeys).every(k=>['stairs','edit'].includes(k)||saved.keys[k]===baseKeys[k])){saved.keys.edit='KeyF';saved.keys.stairs='KeyX'}
  if(saved)prefs={...prefs,...saved,keys:{...baseKeys,...saved.keys}}
  else prefs.mouse=Number(localStorage.getItem('pwMouseAim'))||50
 }catch{}
@@ -2567,7 +2600,7 @@ function settings(page='Aim'){
  const toggle=(k,label)=>'<label>'+label+'<input type="checkbox" data-setting="'+k+'" '+(prefs[k]?'checked':'')+'></label>'
  const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
  const pages={
- Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Aim at your build and press Edit. Drag across tiles to cut them. Turbo applies connected edits on release. Otherwise press Apply or Edit again. Detached pieces break.</p>',
+ Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. Turbo applies connected edits on release. Otherwise press Confirm or Edit again. Detached pieces break.</p>',
  Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
  Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
@@ -2602,38 +2635,96 @@ function trySound(){
  if(prefs.mute||!prefs.master){$('settingStatus').textContent='Unmute and raise master volume first.';return}
  try{audio??=new AudioContext();audio.resume();lastSound=-1;tone(640,.26)}catch{$('settingStatus').textContent='Audio unavailable.'}
 }
+function buildBar(k){
+ const paths={wall:'M4 9L26 3V23L4 29Z M7 11L23 7V21L7 25Z M7 22L23 10',floor:'M2 15L15 7L30 14L17 23Z M2 15V18L17 26L30 17V14 M17 23V26',stairs:'M2 20L14 26V21L19 18V14L24 11V7L12 2V6L7 9V13L2 16Z M2 16L14 21 M7 13L19 18 M7 9L19 14 M12 6L24 11 M14 26L29 17L24 7',cone:'M2 19L16 3L30 18L16 26Z M16 3V26 M2 19L16 14L30 18'}
+ return '<div class="kitBar">'+['wall','floor','stairs','cone','edit'].map(cmd=>{
+ const key=k?['','O','P','N','M','H'][pieces.indexOf(cmd)]:shortKey(prefs.keys[cmd])
+ return '<button type="button" aria-label="'+cmd+'" data-cmd="'+cmd+'"><kbd>'+esc(key)+'</kbd><svg viewBox="0 0 32 32"><path d="'+(paths[cmd]||'M4 4H28V28H4Z M12 4V28 M20 4V28 M4 12H28 M4 20H28')+'"/></svg></button>'
+ }).join('')+'</div>'
+}
 function editPanel(p,area){
  const u=stick(p)
- if(u.editor?.isConnected){u.confirm?.();return}
+ if(u.editor?.isConnected){u.confirm();return}
  const m=targetBuild(side,{...p,a:u.a,b:u.b})
- if(!m){announce('Face one of your builds');u.hint=performance.now()+1300;return}
- const n=editSize(m),box=document.createElement('div')
- box.className='tileEditor'
- box.style.setProperty('--n',n)
- box.style.setProperty('--tileWidth',min(240,max(76,(area.clientHeight-107)*.76),innerWidth*.62)+'px')
- let mask=m.mask||0,dragId=null,cut=true
- box.innerHTML='<strong>'+pieces[m.kind].toUpperCase()+' · EDIT</strong><div class="cells"></div><small></small><div class="editRow"><button>Cancel</button><button>Reset</button><button>Apply</button></div>'
- const grid=box.querySelector('.cells'),note=box.querySelector('small')
- for(let i=0;i<n*n;i++){let b=document.createElement('button');b.setAttribute('aria-label','Tile '+(i+1));grid.append(b)}
- const paint=()=>{
-  Array.from(grid.children).forEach((el,i)=>{el.classList.toggle('cut',!!(mask&(1<<i)));el.setAttribute('aria-pressed',String(!!(mask&(1<<i))))})
-  const ok=connectedTiles(n,mask)
-  note.textContent=ok?'Drag to cut · Keep tiles connected':'Disconnected · Build will break'
-  note.style.color=ok?'white':'#ffaf82'
+ if(!m){u.hint=performance.now()+1300;return}
+ const n=editSize(m),box=document.createElement('div'),key=area.dataset.key
+ box.className='editSurface'
+ box.innerHTML='<div class="editRow"><button>Cancel</button><button>Reset</button><button>'+esc(key)+' Confirm</button></div>'
+ const ed=u.editing={id:m.id,mask:m.mask||0,poly:[],hover:-1}
+ let pointer=null,cut=true,last=null
+ const close=()=>{box.remove();u.editor=u.editing=u.confirm=u.cancel=null;u.held=u.build=u.fire=u.tap=u.ads=0;keyMap.Mouse0=keyMap.Mouse2=false}
+ const apply=()=>{if(side?.mode==='city')postInput(p.i,[-5,m.id,ed.mask,0]);close()}
+ const [cancel,reset,ok]=box.querySelectorAll('button')
+ cancel.onclick=close;reset.onclick=()=>ed.mask=0;ok.onclick=apply
+ const point=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ const at=([x,y])=>ed.poly.findIndex(path=>{
+  if(!path)return false
+  let plus=false,minus=false
+  for(let j=0;j<4;j++){let [a,b]=path[j],[c,d]=path[(j+1)%4],v=(c-a)*(y-b)-(d-b)*(x-a);if(v>0)plus=true;if(v<0)minus=true}
+  return plus!==minus
+ })
+ const paint=i=>{if(i>=0)ed.mask=cut?ed.mask|(1<<i):ed.mask&~(1<<i)}
+ box.oncontextmenu=e=>e.preventDefault()
+ box.onpointerdown=e=>{
+  if(e.target!==box||pointer!==null)return
+  if(e.button===2){ed.mask=0;return}
+  if(e.pointerType==='mouse'&&'Mouse'+e.button===prefs.keys.edit){apply();return}
+  last=point(e);const i=at(last);if(i<0)return
+  pointer=e.pointerId;box.setPointerCapture(pointer);cut=!(ed.mask&(1<<i));paint(i)
  }
- const close=()=>{box.remove();u.editor=null;u.confirm=null;u.cancel=null;u.held=u.build=u.fire=u.tap=0}
- const apply=()=>{if(side?.mode==='city')postInput(p.i,[-5,m.id,mask,0]);close()}
- const [cancel,reset,ok]=box.querySelectorAll('.editRow button')
- cancel.onclick=close;reset.onclick=()=>{mask=0;paint()};ok.onclick=apply
- const at=e=>{const r=grid.getBoundingClientRect(),x=Math.floor(n*(e.clientX-r.left)/r.width),y=Math.floor(n*(e.clientY-r.top)/r.height);return x>=0&&y>=0&&x<n&&y<n?y*n+x:-1}
- const mark=i=>{if(i>=0){mask=cut?mask|(1<<i):mask&~(1<<i);paint()}}
- grid.onpointerdown=e=>{let i=at(e);if(i<0)return;dragId=e.pointerId;grid.setPointerCapture(dragId);cut=!(mask&(1<<i));mark(i)}
- grid.onpointermove=e=>{if(dragId===e.pointerId)mark(at(e))}
- grid.onpointercancel=()=>dragId=null
- grid.onpointerup=e=>{if(dragId!==e.pointerId)return;dragId=null;if(prefs.rapid&&connectedTiles(n,mask))apply()}
+ box.onpointermove=e=>{
+  const v=point(e);ed.hover=at(v)
+  if(pointer!==e.pointerId)return
+  const dx=v[0]-last[0],dy=v[1]-last[1],steps=Math.ceil(hypot(dx,dy)/5)
+  for(let j=1;j<=steps;j++)paint(at([last[0]+dx*j/steps,last[1]+dy*j/steps]))
+  last=v
+ }
+ box.onpointercancel=()=>pointer=null
+ box.onpointerup=e=>{if(pointer!==e.pointerId)return;box.onpointermove(e);pointer=null;if(prefs.rapid&&connectedTiles(n,ed.mask))apply()}
  for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation())
  u.editor=box;u.confirm=apply;u.cancel=close;u.held=u.build=u.fire=u.tap=u.ads=u.x=u.y=0
- area.append(box);paint()
+ area.append(box)
+}
+function editPoint(m,col,row){
+ const lateral=(col-.5)*3.4*(m.axis?-1:1)*m.sign
+ const forward=m.kind===1?0:(.5-row)*3.4*m.sign
+ const height=m.kind===1||m.kind===2?(1-row)*2.7:m.kind===3?.14:1.55*(1-2*max(abs(col-.5),abs(row-.5)))
+ return [m.x+(m.axis?forward:lateral),m.y+(m.axis?lateral:forward),m.z+height]
+}
+function buildHUD(s,p,u,g,screen,h,x,y){
+ if(!u?.area||!u.area.isConnected||p.air)return
+ const ed=u.editor?.isConnected?u.editing:null
+ const m=ed?s.blueprints?.[ed.id]:targetBuild(s,{...p,a:u.a,b:u.b})
+ if(ed&&!m){u.cancel();return}
+ const kind=ed?5:u.pieceUntil>performance.now()?u.piece:m?.kind
+ if(u.highlight!==kind){u.highlight=kind;for(const b of u.area.querySelectorAll('.kitBar button'))b.classList.toggle('chosen',b.dataset.cmd===pieces[kind])}
+ if(!m)return
+ const key=u.area.dataset.key
+ g.save();g.textAlign='center';g.textBaseline='middle';g.font='bold 13px Arial'
+ if(ed){
+  const n=editSize(m),ok=connectedTiles(n,ed.mask)
+  ed.poly=[]
+  for(let i=0;i<n*n;i++){
+   const col=i%n,row=Math.floor(i/n),cut=ed.mask&(1<<i)
+   const path=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>screen(editPoint(m,(col+a)/n,(row+b)/n)))
+   if(path.includes(null)){ed.poly.push(null);continue}
+   ed.poly.push(path)
+   g.beginPath();path.forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath()
+   g.fillStyle=cut?'#29344691':i===ed.hover?'#41cdf8bc':'#007cd5b5';g.fill()
+   g.lineJoin='round';g.strokeStyle='#092c54d9';g.lineWidth=5;g.stroke();g.strokeStyle=ok?'#67d8ff':'#ff7751';g.lineWidth=1.5;g.stroke()
+   if(cut){for(let k=0;k<2;k++){g.beginPath();g.moveTo(...path[k]);g.lineTo(...path[k+2]);g.stroke()}}
+  }
+  const msg=ok?key+'  Confirm    ·    Right click  Reset':'Disconnected · Confirm to break'
+  g.fillStyle='#0a203ad9';g.fillRect(W/2-108,Math.max(3,h*.5-49),216,22)
+  g.fillStyle=ok?'white':'#ffc391';g.fillText(msg,W/2,Math.max(3,h*.5-49)+11,209)
+ }else{
+  let width=min(176,W*.4),left=x-width/2,top=y-59
+  g.fillStyle='#10202fdd';g.fillRect(left-2,top-2,width+4,18)
+  g.fillStyle='#22c45d';g.fillRect(left,top,width*m.hp/(m.maxHP||100),14)
+  g.fillStyle='#10202fdd';g.fillRect(x-39,top+18,78,22)
+  g.fillStyle='white';g.shadowColor='black';g.shadowBlur=3;g.fillText(m.hp+' / '+(m.maxHP||100),x,top+8);g.fillText(key+'  Edit',x,top+29)
+ }
+ g.restore()
 }
 
 function pressCode(code){
@@ -2642,7 +2733,7 @@ function pressCode(code){
  const u=stick(p),action=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
  if(action==='edit'){if(u.area)editPanel(p,u.area);return}
  if(u.editor?.isConnected)return
- if(pieces.includes(action))u.build=pieces.indexOf(action)
+ if(pieces.includes(action)){u.piece=u.build=pieces.indexOf(action);u.pieceUntil=performance.now()+850}
  if(['jump','reload','fire'].includes(action))u[action]=1
 }
 
@@ -2656,6 +2747,7 @@ function controlTick(dt){
  if(lastTx>=(hostConn?.relay?.07:.033)){
  let held=u.held||pieces.findIndex((name,i)=>i&&key(k?['','KeyO','KeyP','KeyN','KeyM','KeyH'][i]:prefs.keys[name]))
  if(u.editor?.isConnected){postInput(p.i,[0,0,u.a,u.b,0,0,0,0,0,0]);continue}
+ if(held>0&&held<5){u.piece=held;u.pieceUntil=performance.now()+300}
  let build=u.build||(held>0&&held<5&&prefs.turbo?held:0)
  postInput(p.i,[x,y,u.a,u.b,u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint')])
  u.jump=u.build=u.reload=u.fire=0
@@ -2693,7 +2785,7 @@ function attachPad(el,p){
  if(mode==='fire')u.tap=u.fire=1
  if(mode==='ads')u.ads=1
  if(mode==='jump'||mode==='reload')u[mode]=1
- if(pieces.includes(mode))u.build=u.held=pieces.indexOf(mode)
+ if(pieces.includes(mode)){u.piece=u.build=u.held=pieces.indexOf(mode);u.pieceUntil=performance.now()+850}
  el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
  }
  el.onpointermove=e=>{
@@ -2754,8 +2846,9 @@ function controls(s,views){
  let style='position:absolute;border-radius:50%;color:white;background:#142849aa;border:2px solid #fff9;font:900 12px Arial;padding:0;touch-action:none;'
  area.innerHTML='<button aria-label="Move" data-cmd="move" style="'+style+'left:5%;bottom:12%;width:90px;height:90px"><i style="display:inline-block;width:34px;height:34px;background:#fffc;border-radius:50%;pointer-events:none"></i></button>'+
  [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
- '<div style="position:absolute;bottom:6px;display:flex;gap:3px;left:50%;transform:translateX(-50%)">'+pieces.slice(1).map((cmd,j)=>'<button style="background:#112238ea;color:white;padding:5px 3px;font-size:11px;min-width:min(17vw,70px);border:1px solid #89dddb;text-transform:capitalize" data-cmd="'+cmd+'">'+cmd+'<br>'+esc(k?['O','P','N','M','H'][j]:shortKey(prefs.keys[cmd]))+'</button>').join('')+'</div>'
- root.append(area);attachPad(area,p)
+ buildBar(k)
+ area.dataset.key=k?'H':shortKey(prefs.keys.edit)
+  root.append(area);attachPad(area,p)
  })
 }
 function drawLottery(s){
