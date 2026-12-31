@@ -2535,9 +2535,10 @@ function ghostBuild(s,p,u,g,screen,h){
 
 function cityBuild(s,p,type){
  if(p.buildCD>0||p.air||!Number.isInteger(type)||type<1||type>4)return
- const {m,cells,allowed,reason,setback}=buildPlan(s,p,type)
+ const {m,cells,allowed,reason,setback,lift}=buildPlan(s,p,type)
  if(!allowed){p.lastEdit=s.t;p.buildNote=reason;return}
  if(setback){p.x=setback.x;p.y=setback.y}
+ if(lift!=null){p.z=lift;p.vz=max(0,p.vz);p.grounded=s.t}
  s.counter=m.id;s.blueprints??={};s.blueprints[m.id]=m;s.walls.push(...cells)
  p.stock--;p.buildCD=.105
 }
@@ -2550,6 +2551,26 @@ function buildPlan(s,p,type){
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/2.7)*2.7)
  if(type===3)z-=.08
+ const downRamp=type===2&&p.b<-.42
+ if(downRamp){
+  // Use the nearest deck under the aim ray, including someone else's floor.
+  const eye=p.z+eyeHeight(p),c=cos(p.b),v=sin(p.b)
+  let hit=null,range=7
+  for(const o of s.walls){
+   if(o.kind!==3)continue
+   const t=rayBox(p.x,p.y,eye,dx*c,dy*c,v,o)
+   if(t<range){hit=o;range=t}
+  }
+  if(hit){
+   const deck=s.blueprints?.[hit.id]||hit
+   x=Math.round(deck.x/3.4)*3.4;y=Math.round(deck.y/3.4)*3.4
+   z=max(0,Math.round((hit.z+hit.h)/2.7)*2.7)
+  }else if(p.b<-.73){
+   const reach=eyeHeight(p)*c/-v
+   x=Math.round((p.x+dx*reach)/3.4)*3.4
+   y=Math.round((p.y+dy*reach)/3.4)*3.4
+  }
+ }
  const m={id:s.counter+1,x,y,z,sign,axis,kind:type,edit:false,hp:140,maxHP:140,owner:p.i}
  const cells=shape(m)
  const reject=reason=>({m,cells,allowed:false,reason})
@@ -2564,9 +2585,17 @@ function buildPlan(s,p,type){
   const held=supported({walls:s.walls.concat(cells)})
   if(!cells.every(o=>held.has(o)))return reject('Needs support')
  }
- let setback=null
+ let setback=null,lift=null
  for(const q of s.pair){
   if(q.hp<=0||!cells.some(w=>overlap(w,q.x,q.y,.34)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))continue
+  if(downRamp&&q.i===p.i&&p.z>=z-.1){
+   // Match the walking collision footprint, and never lift through a ceiling.
+   const top=max(...cells.filter(w=>overlap(w,p.x,p.y,.34)).map(w=>w.z+w.h))
+   const clearance=top+bodyHeight(p)
+   if(blocks.concat(s.walls).some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<clearance&&(o.z||0)+o.h>p.z+.43)
+    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&hypot(t.x-p.x,t.y-p.y)<.68&&t.z<clearance&&t.z+bodyHeight(t)>p.z))return reject('No headroom')
+   lift=top;continue
+  }
   if(type!==1||q.i!==p.i)return reject('Pen in the way')
   // A wall on the lip may brush the builder. Only step inward onto clear footing.
   const a=axis?x-sign*.395:p.x,b=axis?p.y:y-sign*.395
@@ -2576,7 +2605,7 @@ function buildPlan(s,p,type){
     ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&abs(t.z-p.z)<1.8&&hypot(t.x-a,t.y-b)<.68))return reject('Step back')
   setback={x:a,y:b}
  }
- return {m,cells,allowed:true,setback}
+ return {m,cells,allowed:true,setback,lift}
 }
 let planModel;const builtModels=new Map()
 function renderPiece(o){
@@ -2809,16 +2838,16 @@ function cityView(s,p,index,n){
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
- if(editing&&(editing.kind===2||document.pointerLockElement!==input.area)){
+ if(editing&&editing.kind!==2&&document.pointerLockElement!==input.area){
  const m=editing,wall=m.kind===1
  const dir=m.axis?Math.sign(m.x-p.x):Math.sign(m.y-p.y)
  a=(m.axis?PI/2:0)+((dir||m.sign)<0?PI:0)
- b=wall?-.055:m.kind===2?-.87:-1.15
+ b=wall?-.055:-1.15
  dx=sin(a);dy=cos(a);c=cos(b);z=sin(b)
  back=wall?4.6:6.4;off=0
- const focus=m.kind===2?.045:m.kind===3?.085:m.kind===4?.65:1.35
+ const focus=m.kind===3?.085:m.kind===4?.65:1.35
  eye=[m.x-dx*back*c,m.y-dy*back*c,m.z+focus-back*z]
- f=back*min(W*(m.kind===2?.225:.25),h*(wall?.255:m.kind===2?.245:.17))
+ f=back*min(W*.25,h*(wall?.255:.17))
  }
  gl.uniform1f(loc('city'),1);gl.uniform3f(loc('eye'),...eye)
  gl.uniform2f(loc('viewAxis'),dy,dx);gl.uniform4f(loc('cam'),0,-z,c,0)
@@ -2828,7 +2857,7 @@ function cityView(s,p,index,n){
  gl.uniform2f(loc('fly'),0,0)
  for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
  for(let q of s.pair){
- if(q.hp<=0||p===q&&(back<1.2||b< -1.23&&!p.air&&!editing))continue
+ if(q.hp<=0||p===q&&(back<1.2||b< -1.23&&!p.air&&(!editing||editing.kind===2)))continue
  const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
  const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
  gl.uniform2f(loc('duckPose'),q.z,q.crouch?.36:0)
@@ -2873,7 +2902,10 @@ function cityView(s,p,index,n){
  if(outside||s.t-p.hurt<.18){g.fillStyle=outside?'#992dfa4d':'#ff103048';g.fillRect(0,0,W,h)}
  radar(s,p,g,h,screen);let distance=min(86,...obs.map(o=>rayBox(...center,dx*c,dy*c,z,o)))
  let x=W/2-off*f/(back+distance),y=h/2
- if(editing?.kind===2&&input.editing.aim)[x,y]=input.editing.aim
+ if(editing?.kind===2){
+  const depth=(editing.z+.045-center[2])/z
+  if(depth>0&&Number.isFinite(depth))x=W/2-off*f/(back+depth)
+ }
  buildHUD(s,p,input,g,screen,h,x,y)
  for(let j of [-1,1])for(let k of [0,1]){
  let a=[x+j*k*5,y+j*(1-k)*5],b=[x+j*k*13,y+j*(1-k)*13]
@@ -2993,7 +3025,7 @@ function editPanel(p,area){
  box.className='editSurface'
  box.innerHTML='<div class="editRow"><button>Cancel</button><button>Reset</button><button>'+esc(key)+' Confirm</button></div>'
  const stair=m.kind===2
- const ed=u.editing={id:m.id,mask:m.mask||0,poly:[],hover:-1,stair,route:stair?stairRoute(m.mask||0):[],valid:true}
+ const ed=u.editing={keepAim:stair&&p.aim,id:m.id,mask:m.mask||0,poly:[],hover:-1,stair,route:stair?stairRoute(m.mask||0):[],valid:true}
  const resetEdit=()=>{ed.mask=0;ed.route=[];ed.valid=true}
  let pointer=null,cut=true,last=null
  const close=()=>{area.stopStroke=null;box.remove();u.editor=u.editing=u.confirm=u.cancel=null;u.held=u.build=u.fire=u.tap=u.ads=0;keyMap.Mouse0=keyMap.Mouse2=false}
@@ -3122,7 +3154,7 @@ function controlTick(dt){
  u.b=limitPitch(u.b+(k?dt*1.55*(key('KeyI')-key('KeyK')):0))
  if(lastTx>=(hostConn?.relay?.07:.033)){
  const slot=u.slot||p.slot||2
- if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,0,k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
+ if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,+(!!u.editing?.keepAim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
  const build=u.selected?(u.build||(u.placing&&prefs.turbo?u.selected:0)):0
  postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),u.selected?-slot:slot])
  u.jump=u.build=u.reload=u.fire=0
@@ -3180,11 +3212,6 @@ function limitPitch(b){
  return clamp(b,-degrees*PI/180,.95)
 }
 function rotatePad(u,dx,dy,mouse){
- if(mouse&&u.editing?.stair&&document.pointerLockElement===u.area){
-  const ed=u.editing,h=u.area.clientHeight
-  const [x,y]=ed.aim||[W/2,h/2]
-  ed.track(clamp(x+dx,0,W),clamp(y+dy,0,h));return
- }
  const gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
  u.a=(u.a+dx*.006*gain)%(2*PI)
  u.b=limitPitch(u.b-dy*.004*gain*(mouse&&prefs.invert?-1:1))
