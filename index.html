@@ -219,7 +219,7 @@ function simpleCity(s,p,g,screen,h){
  }
  for(let q of s.pair){
  if(q.hp<=0)continue
- const a=screen([q.x,q.y,q.z]),b=screen([q.x,q.y,q.z+2.15])
+ const a=screen([q.x,q.y,q.z]),b=screen([q.x,q.y,q.z+(q.crouch?1.38:2.15)])
  if(!a||!b)continue
  faces.push({depth:hypot(q.x-p.x,q.y-p.y),draw(){
  const size=max(3,hypot(a[0]-b[0],a[1]-b[1]))
@@ -236,7 +236,7 @@ function simpleCity(s,p,g,screen,h){
 
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);world=vec4(p,mat);p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);p.z-=(p.z-duckPose.x)*duckPose.y;world=vec4(p,mat);p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 v;
 varying vec4 world;
@@ -2057,15 +2057,15 @@ function endSide(loser){
 }
 function duelInput(i,m){
  const s=side
- if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>10||!m.v.every(Number.isFinite))return
- let [x,y,a,b,fire,jump,build,reload,aim,sprint]=m.v
+ if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>11||!m.v.every(Number.isFinite))return
+ let [x,y,a,b,fire,jump,build,reload,aim,sprint,crouch=0]=m.v
  if(s.mode==='cage'&&s.pair[s.idx].i===i&&!s.moving&&m.round===s.round&&s.left>0&&(!duel.until||performance.now()<duel.until)&&m.v.length===3&&hypot(x,y)<=10.001&&abs(a)<=15){
  const p=s.pair[s.idx],k=p.fired?1:.5
  Object.assign(p,{u:x*k,v:y*k,w:a*k,fired:true});s.moving=true;duel.hit=-1;sendSide()
  }else if(s.mode==='city'&&m.v.length===4&&x===-5&&Number.isSafeInteger(y)){
  editBuild(s,s.pair.find(p=>p.i===i),y,a)
- }else if(s.mode==='city'&&m.v.length===10){
- duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,aim,sprint,at:s.t}
+ }else if(s.mode==='city'&&(m.v.length===10||m.v.length===11)){
+ duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,aim,sprint,crouch:!!crouch,at:s.t}
  }
 }
 function postInput(i,v){
@@ -2279,7 +2279,7 @@ function connectedTiles(n,mask){
 }
 function targetBuild(s,p){
  const dx=sin(p.a),dy=cos(p.a)
- const range=o=>rayBox(p.x,p.y,p.z+1.37,dx*cos(p.b),dy*cos(p.b),sin(p.b),o)
+ const range=o=>rayBox(p.x,p.y,p.z+eyeHeight(p),dx*cos(p.b),dy*cos(p.b),sin(p.b),o)
  const pick=s.walls.filter(w=>w.owner===p.i).map(w=>[range(w),w]).sort((a,b)=>a[0]-b[0]).find(t=>t[0]<7)?.[1]
  const w=pick||s.walls.filter(w=>w.owner===p.i&&(w.x-p.x)*dx+(w.y-p.y)*dy>-.3&&abs(w.z-p.z)<3.2&&hypot(w.x-p.x,w.y-p.y)<4.2).sort((a,b)=>hypot(p.x-a.x,p.y-a.y)-hypot(p.x-b.x,p.y-b.y))[0]
  return w&&s.blueprints?.[w.id]
@@ -2289,7 +2289,7 @@ function editBuild(s,p,id,mask){
  if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=(m.kind===2?28:2**(editSize(m)**2))||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||s.t-(p.lastEdit??-1)<.09)return
  p.lastEdit=s.t
  const parts=(m.kind===2||connectedTiles(editSize(m),mask))?shape({...m,mask}):[]
- if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
+ if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
  s.walls=s.walls.filter(w=>w.id!==id).concat(parts)
  if(!parts.length)delete s.blueprints[id]
  else Object.assign(m,{mask,edit:!!mask})
@@ -2308,7 +2308,7 @@ function startPlacement(u){
  if(u.selected){u.build=u.selected;u.placing=1}
 }
 function ghostBuild(s,p,u,g,screen,h){
- const {cells,allowed}=buildPlan(s,{...p,a:u.a,b:u.b},u.selected)
+ const {cells,allowed,reason}=buildPlan(s,{...p,a:u.a,b:u.b},u.selected)
  g.save()
  g.strokeStyle=allowed?'#98fbff':'#ff9879';g.lineWidth=1.6
  g.fillStyle=allowed?'#03bafa40':'#ff473336'
@@ -2324,7 +2324,7 @@ function ghostBuild(s,p,u,g,screen,h){
  }
  }
  g.textAlign='center';g.textBaseline='middle';g.font='bold 13px Arial'
- const label=!p.stock?'Out of materials':!allowed?'Blocked':u.area.dataset.second==='1'?'Enter to place':document.pointerLockElement===u.area?'Left click to place':'Click or tap PLACE'
+ const label=!p.stock?'Out of materials':!allowed?reason:u.area.dataset.second==='1'?'Enter to place':document.pointerLockElement===u.area?'Left click to place':'Click or tap PLACE'
  const caption=pieces[u.selected].toUpperCase()+'  ·  '+label+'  ·  Esc to cancel'
  const w=min(336,W-12),y=h*.65
  g.fillStyle='#08162bdd';g.fillRect((W-w)/2,y-14,w,28);g.fillStyle=allowed?'#96fcff':'#ffab90';g.fillText(caption,W/2,y,w-10)
@@ -2333,29 +2333,48 @@ function ghostBuild(s,p,u,g,screen,h){
 
 function cityBuild(s,p,type){
  if(p.buildCD>0||p.air||!Number.isInteger(type)||type<1||type>4)return
- const {m,cells,allowed}=buildPlan(s,p,type)
- if(!allowed){p.lastEdit=s.t;p.buildNote='Placement blocked';return}
+ const {m,cells,allowed,reason,setback}=buildPlan(s,p,type)
+ if(!allowed){p.lastEdit=s.t;p.buildNote=reason;return}
+ if(setback){p.x=setback.x;p.y=setback.y}
  s.counter=m.id;s.blueprints??={};s.blueprints[m.id]=m;s.walls.push(...cells)
  p.stock--;p.buildCD=.105
 }
 function buildPlan(s,p,type){
  let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
 
- let x=Math.round(p.x/3.4)*3.4,y=Math.round(p.y/3.4)*3.4
+ // Keep a pen standing on the outer lip anchored to the last legal tile.
+ let x=clamp(Math.round(p.x/3.4),-8,8)*3.4,y=clamp(Math.round(p.y/3.4),-8,8)*3.4
  let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/2.7)*2.7)
  if(type===3)z-=.08
  const m={id:s.counter+1,x,y,z,sign,axis,kind:type,edit:false,hp:140,maxHP:140,owner:p.i}
  const cells=shape(m)
- let allowed=!!p.stock&&s.walls.length+cells.length<=220&&abs(x)<=28&&abs(y)<=28
- if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)||s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43)))allowed=false
- if(Object.values(s.blueprints||{}).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))allowed=false
- if(allowed&&z>.012){
- const held=supported({walls:s.walls.concat(cells)})
- allowed=cells.every(o=>held.has(o))
+ const reject=reason=>({m,cells,allowed:false,reason})
+ if(!p.stock)return reject('Out of materials')
+ if(s.walls.length+cells.length>220)return reject('Build limit reached')
+ // Eight grid steps to the outer tile center plus half a tile to its wall.
+ const limit=8*3.4+(type===1?1.7:0)+.001
+ if(abs(x)>limit||abs(y)>limit)return reject('Map edge')
+ if(Object.values(s.blueprints||{}).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return reject('Already built')
+ if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)))return reject('Building in the way')
+ if(z>.012){
+  const held=supported({walls:s.walls.concat(cells)})
+  if(!cells.every(o=>held.has(o)))return reject('Needs support')
  }
- return {m,cells,allowed}
+ let setback=null
+ for(const q of s.pair){
+  if(q.hp<=0||!cells.some(w=>overlap(w,q.x,q.y,.34)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))continue
+  if(type!==1||q.i!==p.i)return reject('Pen in the way')
+  // A wall on the lip may brush the builder. Only step inward onto clear footing.
+  const a=axis?x-sign*.395:p.x,b=axis?p.y:y-sign*.395
+  const obstacles=blocks.concat(s.walls)
+  if(hypot(a-p.x,b-p.y)>.51||obstacles.some(o=>overlap(o,a,b,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43)
+    ||(p.z>.43&&!obstacles.some(o=>overlap(o,a,b,.34)&&abs((o.z||0)+o.h-p.z)<.43))
+    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&abs(t.z-p.z)<1.8&&hypot(t.x-a,t.y-b)<.68))return reject('Step back')
+  setback={x:a,y:b}
+ }
+ return {m,cells,allowed:true,setback}
 }
 let planModel;const builtModels=new Map()
 function renderPiece(o){
@@ -2403,7 +2422,7 @@ function legs(q,yaw,base,s){
  }
  for(let j of [-1,1]){
  const swing=q.air?.65:q.walking&&!reduced?sin(q.stride||0)*.75:0
- const x=j*.115,foot=j*swing*.47,knee=foot*.5+.095,lift=q.air?.16:max(0,j*cos(q.stride||0))*(q.walking?.12:0)
+ const x=j*.115,foot=j*swing*.47,knee=foot*.5+(q.crouch?.21:.095),lift=q.air?.16:max(0,j*cos(q.stride||0))*(q.walking?.12:0)
  const at=(fn,y,z,b)=>{gl.uniform2f(loc('fly'),base+z,b);fn(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),PI/2-yaw)}
  at(limb,knee/2,.28,Math.atan2(.24,knee)-PI)
  at(limb,(knee+foot)/2,.055+lift/2,Math.atan2(.24-lift,knee-foot))
@@ -2440,6 +2459,8 @@ function rayBox(x,y,z,dx,dy,dz,o){
  }
  return start
 }
+function bodyHeight(p){return p.crouch?1.16:1.8}
+function eyeHeight(p){return p.crouch?.88:1.37}
 function cityTick(s,dt){
  const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?44:max(0,38-max(0,elapsed-20)*.51)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
@@ -2453,31 +2474,33 @@ function cityTick(s,dt){
  let obs=blocks.concat(s.walls),u=duel.input[p.i]
  if(q&&cpuSeat(p.i)){
  let dx=q.x-p.x,dy=q.y-p.y,d=max(.001,hypot(dx,dy)),a=Math.atan2(dx,dy)
- let seen=obs.every(o=>rayBox(p.x,p.y,p.z+1.35,dx/d,dy/d,(q.z-p.z)/d,o)>d)
+ let seen=obs.every(o=>rayBox(p.x,p.y,p.z+eyeHeight(p),dx/d,dy/d,(q.z+eyeHeight(q)-p.z-eyeHeight(p))/d,o)>d)
  if(!seen||hypot(p.x,p.y)>s.zone-2)a=Math.atan2(-p.x,-p.y)+sin(s.t*1.8)*.67
  // Bots need continuous sight to start a burst and cannot snap to a target.
  const tracking=seen&&!p.air&&!q.air&&s.t>=3.1
  p.sight=tracking?(p.sight||0)+dt:0
  const error=a+sin(s.t*3+p.i)*.105-p.a
  const yaw=p.a+clamp(Math.atan2(sin(error),cos(error)),-2*dt,2*dt)
- const pitch=seen?Math.atan2(q.z-p.z-.25,d)+.035*sin(4*s.t):0
+ const pitch=seen?Math.atan2(q.z+eyeHeight(q)-p.z-eyeHeight(p)-.25,d)+.035*sin(4*s.t):0
  u={a:yaw,b:p.b+clamp(pitch-p.b,-dt,dt),x:sin(s.t*1.5)*.34,y:seen&&d<7?0:.8,fire:p.sight>=.85&&(p.sight-.85)%1.65<.63&&cos(yaw-a)>.97,jump:!seen&&sin(s.t*5)>.8,at:s.t}
  }
  if(!u||s.t-u.at>.45)u={a:p.a,b:p.b,x:0,y:0}
  p.a=u.a;p.b=u.b;p.aim=!!u.aim
- const dx=sin(p.a),dy=cos(p.a),speed=(p.air?4:u.aim?3.6:u.sprint?9:6.4)/max(1,hypot(u.x,u.y))
+ const lowCeiling=obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)>p.z+1.15)
+ p.crouch=!p.air&&(!!u.crouch||!!p.crouch&&lowCeiling)
+ const dx=sin(p.a),dy=cos(p.a),speed=(p.air?4:p.crouch?2.65:u.aim?3.6:u.sprint?9:6.4)/max(1,hypot(u.x,u.y))
  const mix=1-Math.exp(-dt*(p.air||abs(p.vz)>.3?7:18))
  p.vx+=(speed*(dx*u.y+dy*u.x)-p.vx)*mix
  p.vy+=(speed*(dy*u.y-dx*u.x)-p.vy)*mix
  p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*2
  for(let k of ['x','y']){
  let old=p[k];p[k]=clamp(old+dt*p['v'+k],-29,29)
- if(obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)+o.h>p.z+.43))p[k]=old
+ if(obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
  }
  p.walking=hypot(u.x,u.y)>.1;let ground=0
  for(let o of obs)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
  if(!p.air&&p.z<=ground+.01)p.grounded=s.t
- if(u.jump&&!p.air&&s.t-p.grounded<.11){p.vz=8.45;p.grounded=-1;u.jump=0}
+ if(u.jump&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=8.45;p.grounded=-1;u.jump=0}
  p.vz=p.air?-5.6:p.vz-19*dt;p.z+=p.vz*dt
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
  if(p.air)continue
@@ -2489,8 +2512,8 @@ function cityTick(s,dt){
  if(!p.ammo||u.reload&&p.ammo<24){p.load=1.35;u.reload=0;continue}
  if(!u.fire||p.cd>0)continue
  p.lastFire=s.t;p.cd=cpuSeat(p.i)?.38:.123;p.ammo--
- let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+1.37],dist=86,target=null
- for(let o of [...obs,...survivors().filter(t=>t!==p).map(t=>({...t,h:2.35,w:.95,d:.95,enemy:t}))]){
+ let v=[dx*cos(p.b),dy*cos(p.b),sin(p.b)],origin=[p.x,p.y,p.z+eyeHeight(p)],dist=86,target=null
+ for(let o of [...obs,...survivors().filter(t=>t!==p).map(t=>({...t,h:t.crouch?1.5:2.35,w:.95,d:.95,enemy:t}))]){
  let d=rayBox(...origin,...v,o)
  if(d<dist){dist=d;target=o}
  }
@@ -2499,11 +2522,11 @@ function cityTick(s,dt){
  victim.hp=max(0,victim.hp-amount);victim.hurt=s.t;p.hit=s.t
  const ko=victim.hp<=0,heal=ko?min(50,100-p.hp):0
  if(ko){p.kills++;p.hp+=heal;p.stock=min(60,p.stock+8)}
- s.damage.push({by:p.i,t:s.t,value:amount,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+2.45]})
+ s.damage.push({by:p.i,t:s.t,value:amount,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+(victim.crouch?1.6:2.45)]})
  }else if(target?.id&&s.blueprints?.[target.id]&&(s.blueprints[target.id].hp-=25)<=0){
  s.walls=s.walls.filter(w=>w.id!==target.id);delete s.blueprints[target.id];collapse(s)
  }
- s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+1.14+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
+ s.rays.push({i:p.i,t:s.t,start:[p.x-.345*dy+.86*dx*cos(p.b),p.y+.345*dx+.86*dy*cos(p.b),p.z+(p.crouch?.73:1.14)+.86*sin(p.b)],end:origin.map((a,i)=>a+dist*v[i])})
  }
  for(const p of s.pair)if(p.hp<=0&&!s.out.includes(p.i))s.out.push(p.i)
  if(!survivors().length){
@@ -2596,7 +2619,7 @@ function cityView(s,p,index,n){
  let y0=H*index/n,h=H/n,g=ctx,r=$('g').width/W
  gl.viewport(0,Math.round((H-y0-h)*r),$('g').width,Math.round(h*r))
  let input=pad[p.i],a=input?.a??p.a,b=input?.b??p.b,dx=sin(a),dy=cos(a),c=cos(b),z=sin(b)
- let center=[p.x,p.y,p.z+1.37],back=p.air?6:3.55,obs=blocks.concat(s.walls)
+ let center=[p.x,p.y,p.z+eyeHeight(p)],back=p.air?6:3.55,obs=blocks.concat(s.walls)
  for(let o of obs)back=min(back,rayBox(...center,-dx*c,-dy*c,-z,o)-.14)
  back=max(.18,back);if(z>0)back=min(back,(center[2]-.19)/z)
  let off=min(.6,back*.22),eye=[p.x-back*dx*c+off*dy,p.y-back*dy*c-off*dx,center[2]-back*z]
@@ -2625,6 +2648,7 @@ function cityView(s,p,index,n){
  if(q.hp<=0||p===q&&back<1.2)continue
  const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
  const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
+ gl.uniform2f(loc('duckPose'),q.z,q.crouch?.36:0)
  legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
  // Stand on the original writing tip and turn the silver clip toward the camera.
  gl.uniform2f(loc('fly'),base+.748,-PI/2)
@@ -2648,6 +2672,7 @@ function cityView(s,p,index,n){
  planModel=mesh()}
  gl.uniform2f(loc('fly'),base+1.16,-.32);planModel(q.x+.4*sin(yaw),q.y+.4*cos(yaw),-yaw)
  }else kit.rifle(q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
+ gl.uniform2f(loc('duckPose'),0,0)
  if(q.air){gl.uniform2f(loc('fly'),q.z+1.75,0);wings[q.i](q.x,q.y,-q.a)}
  }
  gl.uniform2f(loc('fly'),0,0);gl.uniform1f(loc('city'),0);gl.uniform3f(loc('eye'),0,0,0)
@@ -2672,7 +2697,7 @@ function cityView(s,p,index,n){
  line(a,b,'#141e39',4);line(a,b,s.t-p.hit<.2?'#ff785b':'white',2)
  }
  g.fillStyle='#11223bef';g.fillRect(12,12,158,50);g.fillStyle='#39e3aa';g.fillRect(21,46,138*max(0,p.hp)/100,7)
- g.fillStyle='white';g.font='bold 13px Arial';g.textAlign='left';g.fillText(players[p.i].displayName+'   '+Math.ceil(max(0,p.hp))+' HP',21,35,139)
+ g.fillStyle='white';g.font='bold 13px Arial';g.textAlign='left';g.fillText(players[p.i].displayName+'   '+Math.ceil(max(0,p.hp))+' HP'+(p.crouch?'  DUCK':''),21,35,139)
  g.fillStyle='#11223bef';g.fillRect(W-155,12,143,50);g.fillStyle='#fff';g.textAlign='right';g.fillText(p.load>0?'RELOADING':'AR   '+p.ammo+' / 24',W-24,34);g.fillText('BUILD  '+p.stock+'   •   '+Math.ceil(s.zone)+' m',W-24,52)
  g.textAlign='center';g.lineWidth=4;g.strokeStyle='#172039'
  if(!s.staging&&pit.finalist!=null&&s.t-(s.warmup||0)<4){
@@ -2689,17 +2714,20 @@ function myFighters(){
 function stick(p){
  return pad[p.i]??={a:p.a,b:p.b,x:0,y:0,fire:0,jump:0,build:0,reload:0}
 }
-const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft'}
+const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft',crouch:'KeyZ'}
 const pieces=['','wall','stairs','floor','cone','edit']
 const factory={mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
 let prefs=copySettings(),capture='',bus,blastBus,mouseAim
 function copySettings(){return {...factory,keys:{...baseKeys}}}
 try{
  const saved=JSON.parse(localStorage.getItem('pwPrefs5')||'null')
- if(saved?.keys&&saved.keys.edit==='KeyG'&&saved.keys.stairs==='KeyE'&&!Object.values(saved.keys).some(k=>['KeyF','KeyX'].includes(k))&&Object.keys(baseKeys).every(k=>['stairs','edit'].includes(k)||saved.keys[k]===baseKeys[k])){saved.keys.edit='KeyF';saved.keys.stairs='KeyX'}
+ if(saved?.keys&&saved.keys.edit==='KeyG'&&saved.keys.stairs==='KeyE'&&!Object.values(saved.keys).some(k=>['KeyF','KeyX'].includes(k))&&Object.keys(baseKeys).every(k=>['stairs','edit','crouch'].includes(k)||saved.keys[k]===baseKeys[k])){saved.keys.edit='KeyF';saved.keys.stairs='KeyX'}
  if(saved)prefs={...prefs,...saved,keys:{...baseKeys,...saved.keys}}
  else prefs.mouse=Number(localStorage.getItem('pwMouseAim'))||50
-}catch{}
+ }catch{}
+if(Object.entries(prefs.keys).some(([k,v])=>k!=='crouch'&&v===prefs.keys.crouch)){
+ prefs.keys.crouch=['KeyZ','KeyB','KeyT','KeyG','KeyH','KeyJ','KeyK','KeyL','KeyN','KeyM','KeyP','KeyO'].find(c=>!Object.values(prefs.keys).includes(c))
+}
 mouseAim=prefs.mouse
 function audioBus(boom=false){
  if(!bus){bus=audio.createGain();blastBus=audio.createGain();blastBus.connect(bus);bus.connect(audio.destination);updateAudio()}
@@ -2715,7 +2743,7 @@ const settingsLink='<button class="settingsLink" onclick="settings()">Settings</
 function shortKey(k){return k.replace(/^Key|^Digit/,'').replace('Mouse0','LMB').replace('Mouse2','RMB').replace('Mouse1','MMB').replace('ShiftLeft','Shift')}
 function releaseKeys(){
  keyMap={}
- for(const u of pad)if(u)Object.assign(u,{placing:0,x:0,y:0,fire:0,jump:0,build:0,held:0,tap:0,ads:0})
+ for(const u of pad)if(u)Object.assign(u,{placing:0,duck:0,x:0,y:0,fire:0,jump:0,build:0,held:0,tap:0,ads:0})
 }
 function settings(page='Aim'){freeMouse();
  const d=$('options')
@@ -2725,7 +2753,7 @@ function settings(page='Aim'){freeMouse();
  const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
  const pages={
  Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your rifle. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
- Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
+ Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen. Hold crouch to duck. Right-click resets an edit.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
  Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
  }
@@ -2901,9 +2929,9 @@ function controlTick(dt){
  u.a+=dt*2.7*(key(k?'KeyL':'ArrowRight')-key(k?'KeyJ':'ArrowLeft'))*(k||myFighters().length===1?1:0)
  if(k)u.b=clamp(u.b+dt*1.55*(key('KeyI')-key('KeyK')),-.95,.95)
  if(lastTx>=(hostConn?.relay?.07:.033)){
- if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,0,k?0:down('sprint')]);u.jump=0;continue}
+ if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,0,k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch')))]);u.jump=0;continue}
  const build=u.selected?(u.build||(u.placing&&prefs.turbo?u.selected:0)):0
- postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint')])
+ postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch')))])
  u.jump=u.build=u.reload=u.fire=0
  }
  }
@@ -2984,6 +3012,7 @@ function attachPad(el,p){
  if(mode==='place'){startPlacement(u);e.preventDefault()}
  if(mode==='fire')u.tap=u.fire=1
  if(mode==='ads')u.ads=1
+ if(mode==='duck')u.duck=1
  if(mode==='jump'||mode==='reload')u[mode]=1
  
  if(document.pointerLockElement!==el)el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
@@ -3007,6 +3036,7 @@ function attachPad(el,p){
  if(mode==='move'){u.x=u.y=0;el.querySelector('i').style.transform=''}
  if(mode==='fire')u.tap=0
  if(mode==='ads')u.ads=0
+ if(mode==='duck')u.duck=0
  if(mode==='place')u.placing=0
  delete touch[e.pointerId]
  }
@@ -3046,7 +3076,7 @@ function controls(s,views){
  area.style.cssText='position:fixed;left:0;width:100%;height:'+100/views.length+'%;top:'+100*k/views.length+'%;touch-action:none;z-index:10;cursor:crosshair'
  let style='position:absolute;border-radius:50%;color:white;background:#142849aa;border:2px solid #fff9;font:900 12px Arial;padding:0;touch-action:none;'
  area.innerHTML='<button aria-label="Move" data-cmd="move" style="'+style+'left:5%;bottom:12%;width:90px;height:90px"><i style="display:inline-block;width:34px;height:34px;background:#fffc;border-radius:50%;pointer-events:none"></i></button>'+
- [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
+ [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['duck','Duck',142,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
  buildBar(k)
  area.dataset.second=k?'1':'0';area.dataset.key=k?'H':shortKey(prefs.keys.edit)
  if(matchMedia('(any-pointer:fine)').matches){
