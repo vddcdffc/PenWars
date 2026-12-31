@@ -245,13 +245,13 @@ function simpleCity(s,p,g,screen,h){
 
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);p.z-=(p.z-duckPose.x)*duckPose.y;world=vec4(p,mat);if(mirrorPass>.5)p.z=-p.z-.04*city;p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_PointSize=clamp((19.+44.*(mat-14.))/max(1.,d),1.5,13.);gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform float radiusFX;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);p.z-=(p.z-duckPose.x)*duckPose.y;if(radiusFX>0.)p.xy*=radiusFX;world=vec4(p,mat);if(mirrorPass>.5)p.z=-p.z-.04*city;p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_PointSize=clamp((19.+44.*(mat-14.))/max(1.,d),1.5,13.);gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 v;
 varying vec4 world;
 varying vec3 local;
-uniform float quality;uniform vec3 eye;uniform sampler2D stone, sunlight, chalk, trees;
-uniform sampler2D mirrorMap;
+uniform float previewState;uniform float quality;uniform vec3 eye;uniform sampler2D stone, sunlight, chalk, trees;
+uniform float form;uniform sampler2D mirrorMap;
 uniform vec4 viewportFX;
 uniform vec3 lightEye;
 uniform vec4 stageFX;
@@ -266,7 +266,7 @@ float scattering(vec3 point){
  for(int i=0;i<10;i++){
   if(stageFX.z>0.5){
    vec2 lane=q.xy+q.z*vec2(.49,-.29);
-   float gap=abs(mod(lane.x+5.5,11.)-5.5);
+   float gap=abs(mod(lane.x+7.5,15.)-7.5);
    sum+=smoothstep(2.95,4.35,gap)*clamp(1.-q.z*.055,0.,1.);
   }else{
    float x=q.x+stageFX.w;
@@ -288,6 +288,10 @@ void main(){
   gl_FragColor=vec4(v,(world.w-14.)*(1.-smoothstep(.04,.5,r)));return;
  }
  if(mirrorPass>.5&&p.z<.001)discard;
+ if(abs(previewState)>.5){
+  gl_FragColor=vec4((previewState>0.?vec3(.08,.81,1.):vec3(1.,.26,.12))*(.55+c.g),.29);
+  return;
+ }
  float m=world.w;
  vec2 uv=p.xy;
  if(m>.5&&m<1.5&&quality<.5){c*=.91;}else if(m>.5&&m<1.5){
@@ -329,9 +333,10 @@ void main(){
  vec3 reflected=mix(vec3(.14,.23,.37),vec3(.66,.85,.99),horizon);
  c=mix(c,reflected,quality>1.5?.74:.0)+.11*pow(abs(bands),18.);
  }else if(m>11.5){
- vec2 b=vec2(p.x+p.y,p.z)*vec2(2.95,1.4);
- c*=.7+.25*texture2D(stone,b*.37).r+.12*sin(49.*b.x+sin(b.y*2.));
- c*=.65+.35*smoothstep(.0,.055,fract(b.x));
+ vec2 b=vec2(p.x+p.y+.03*sin(6.*p.z),p.z+.13*p.y);
+ float grain=texture2D(stone,b*vec2(.65,.13)).r;
+ c*=.83+.22*grain+.045*sin(85.*b.x+grain*5.);
+ c=mix(c,vec3(.25,.8,1.),.56*form);
  }else if(m>10.5){
    float d=length(vec2(max(abs(local.x)-.71,0.),local.y)/vec2(.24,.17));
    gl_FragColor=vec4(.045,.032,.038,.62*(1.-smoothstep(.1,1.,d)));return;
@@ -352,21 +357,23 @@ void main(){
 }
 `)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
-if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));let material=0;let loc=n=>gl.getUniformLocation(prog,n),obj=loc('obj'),verts=[]
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));let material=0;const uniforms=new Map(),attributes=Object.fromEntries(['pos','col','mat'].map(k=>[k,gl.getAttribLocation(prog,k)]))
+function uniform(n){if(!uniforms.has(n))uniforms.set(n,gl.getUniformLocation(prog,n));return uniforms.get(n)}
+let loc=uniform,obj=loc('obj'),verts=[]
 function face(c,l,...ps){if(!gpu)return;let rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255*l);for(let i=2;i<ps.length;i++)for(let p of [ps[0],ps[i-1],ps[i]])verts.push(...p,...rgb,material)}
-function mesh(){if(!gpu){verts=[];return ()=>{}}let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let n=verts.length/7;verts=[];return(x=0,y=0,a=0)=>{gl.uniform4f(obj,x,y,cos(a),sin(a));gl.bindBuffer(gl.ARRAY_BUFFER,b);['pos','col','mat'].forEach((k,i)=>{let t=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)});gl.drawArrays(gl.TRIANGLES,0,n)}}
+function mesh(){if(!gpu){verts=[];return ()=>{}}let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let n=verts.length/7;verts=[];return(x=0,y=0,a=0)=>{gl.uniform4f(obj,x,y,cos(a),sin(a));gl.bindBuffer(gl.ARRAY_BUFFER,b);['pos','col','mat'].forEach((k,i)=>{let t=attributes[k];gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)});gl.drawArrays(gl.TRIANGLES,0,n)}}
 function box(c,x,y,z,w,d,h){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?d:-d)/2,z+(i&4?h:-h)/2]);['0132','4576','0154','2376','0264','1375'].forEach((s,i)=>face(c,[.55,1.04,.83,.76,.95,.67][i],...[...s].map(j=>p[j])))}
 // Reflect geometry through the horizontal receiver, with a separate depth buffer per pass.
 let reflectionTarget=null
 function scenePass(city,position,viewport,paint){
  const [vx,vy,w,h]=viewport
- const high=prefs.quality==='High'
+ const high=prefs.quality==='High'&&!(city&&prefs.performanceMode)
  gl.uniform3f(loc('lightEye'),...position)
  gl.uniform4f(loc('viewportFX'),vx,vy,w,h)
  const settings=(r,l)=>gl.uniform4f(loc('stageFX'),r,l,city?1:0,edge===6?16:13)
  let enabled=false
  if(gpu&&high&&prefs.reflections){
-  const ratio=min(.5,960/max(w,h)),rw=max(1,Math.round(w*ratio)),rh=max(1,Math.round(h*ratio))
+  const ratio=min(city?.36:.5,(city?640:960)/max(w,h)),rw=max(1,Math.round(w*ratio)),rh=max(1,Math.round(h*ratio))
   gl.activeTexture(gl.TEXTURE4)
   if(!reflectionTarget)reflectionTarget={tex:gl.createTexture(),fb:gl.createFramebuffer(),depth:gl.createRenderbuffer()}
   const t=reflectionTarget
@@ -456,7 +463,7 @@ function particles(pool,cityState,viewIndex=0){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW)
  gl.uniform4f(obj,0,0,1,0)
  for(const [i,k] of ['pos','col','mat'].entries()){
-  const t=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)
+  const t=attributes[k];gl.enableVertexAttribArray(t);gl.vertexAttribPointer(t,i===2?1:3,gl.FLOAT,false,28,12*i)
  }
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false)
  gl.drawArrays(gl.POINTS,0,pool.list.length)
@@ -714,7 +721,7 @@ function edgePointer(x,y,p){
  ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(p.i+1,0,4);ctx.restore();return true
 }
 
-function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,prefs.quality==="Low"?1:prefs.quality==="Medium"?1.5:2)*Number(prefs.res)/100;gl.uniform1f(loc("quality"),prefs.quality==="Low"?0:prefs.quality==="Medium"?1:2)
+function camera(){W=innerWidth>32?innerWidth:(document.documentElement?.clientWidth>32?document.documentElement.clientWidth:390);H=innerHeight>32?innerHeight:(document.documentElement?.clientHeight>32?document.documentElement.clientHeight:740);let r=min(devicePixelRatio,drawingSide&&prefs.performanceMode?1:2,prefs.quality==="Low"?1:prefs.quality==="Medium"?1.5:2)*Number(prefs.res)/100;gl.uniform1f(loc("quality"),prefs.quality==="Low"?0:prefs.quality==="Medium"?1:2)
 for(let el of [$('g'),$('h')])if(el.width!==Math.round(W*r)||el.height!==Math.round(H*r)){el.width=Math.round(W*r);el.height=Math.round(H*r)}
 ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);gl.viewport(0,0,$('g').width,$('g').height);gl.clearColor(.71,.87,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 D=home?6.5:(edge===6?26:18);S=home?.32:overhead?1:.91;C=Math.sqrt(1-S*S);X=home&&W>=850?W*.66:W*.5;Y=home?H*(W<850?.49:.61):H*.47
@@ -2191,9 +2198,11 @@ function resetSide(){
 }
 function sideSeat(){return online?.seat??(humans>1&&side?(side.mode==='cage'?side.pair[side.idx].i:side.pair.find(p=>p.i<humans)?.i):0)}
 function viewingSide(){return side&&!paused&&!home&&(online||humans===1?side.pair.some(p=>p.i===(following??sideSeat()))||pit.line.indexOf(following??sideSeat())>=2:true)}
+let receivedAt=0
 function sendSide(extra={}){
  if(!matchRoom)return
- const packet={op:'side',state:side,roundId:matchRoom.round,rev:matchRoom.rev,...extra}
+ const state=side?.mode==='city'&&side.blueprints?{...side,walls:null}:side
+ const packet={op:'side',state,roundId:matchRoom.round,rev:matchRoom.rev,...extra}
  for(let c of peers.slice(1))if(c.open)c.send(packet)
 }
 function receiveSide(m){
@@ -2202,6 +2211,13 @@ function receiveSide(m){
  if(m.patch){returns.push(m);return}
  if(!m.state)return
  if(side?.id!==m.state.id){pad=[];sideDrag=null}
+ receivedAt=performance.now()
+ if(m.state.mode==='city'&&m.state.walls===null){
+  const next=m.state,blueprints=Object.values(next.blueprints||{})
+  const key=blueprints.map(m=>m.id+'-'+(m.mask||0)).join(',')
+  next.walls=side?.id===next.id&&side.layout===key?side.walls:blueprints.flatMap(shape)
+  next.layout=key
+ }
  side=m.state
 }
 function mergeReturn(m){
@@ -2331,10 +2347,11 @@ function sideTick(dt){
  }else if(s.mode==='result'){if(s.t>1.8)completeSide(g);return}
  else if(s.mode==='cage')cageTick(s,dt)
  else if(s.mode==='city'){syncCity(s,g);cityTick(s,dt)}
- if(duel.tx>.05){duel.tx=0;sendSide()}
+ if(duel.tx>=.05){duel.tx%=.05;sendSide()}
 }
+const cityGrid=[-30,-15,0,15,30],gridLimit=11,cityLimit=gridLimit*3.4+1.7
 const blocks=[]
-for(let x of [-22,-11,0,11,22])for(let y of [-22,-11,0,11,22]){
+for(let x of cityGrid)for(let y of cityGrid){
  if(!x&&!y)continue
  blocks.push({x,y,w:6,d:6,h:[5,8,11,5,8,5,11,8][blocks.length%8]})
 }
@@ -2540,7 +2557,7 @@ function drawKit(g,p,u,h,s){
 
 function spawnPen(s,p){
  startKit(p)
- const safe=min(23,s.zone*.72)
+ const safe=min(32,s.zone*.72)
  let best=-1,spot
  for(let k=0;k<16;k++){
  const a=k*PI/8,x=safe*cos(a),y=safe*sin(a)
@@ -2552,7 +2569,7 @@ function spawnPen(s,p){
  Object.assign(p,{x,y,z:17,a:Math.atan2(-x,-y),b:-.22,vz:0,vx:0,vy:0,hp:100,kills:0,stock:35,cd:0,load:0,buildCD:0,air:true})
 }
 function dropCity(s){
- s.zone=38;s.out=[];s.damage=[];s.counter=0
+ s.zone=52;s.out=[];s.damage=[];s.counter=0
  for(const p of s.pair)spawnPen(s,p)
 }
 function syncCity(s,g){
@@ -2684,7 +2701,7 @@ function targetBuild(s,p){
 }
 function editBuild(s,p,id,mask){
  const m=s.blueprints?.[id]
- if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=(m.kind===2?28:2**(editSize(m)**2))||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||mask!==0&&s.t-(p.lastEdit??-1)<.09)return
+ if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=(m.kind===2?28:2**(editSize(m)**2))||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||mask!==0&&s.t-(p.lastEdit??-1)<.025)return
  p.lastEdit=s.t
  const parts=(m.kind===2||connectedTiles(editSize(m),mask))?shape({...m,mask}):[]
  if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
@@ -2706,11 +2723,11 @@ function startPlacement(u){
  if(u.selected){u.build=u.selected;u.placing=1}
 }
 function ghostBuild(s,p,u,g,screen,h){
- const {cells,allowed,reason}=buildPlan(s,{...p,a:u.a,b:u.b},u.selected)
+ const {cells,allowed,reason}=gpu&&u.preview||buildPlan(s,{...p,a:u.a,b:u.b},u.selected)
  g.save()
  g.strokeStyle=allowed?'#98fbff':'#ff9879';g.lineWidth=1.6
  g.fillStyle=allowed?'#03bafa40':'#ff473336'
- for(const o of cells){
+ if(!gpu)for(const o of cells){
  const v=Array.from({length:8},(_,i)=>{
  const a=i&1?1:-1,b=i&2?1:-1
  const incline=o.kind===2&&a*o.rx+b*o.ry>0?o.rise:0
@@ -2735,14 +2752,14 @@ function cityBuild(s,p,type){
  if(!allowed){p.lastEdit=s.t;p.buildNote=reason;return}
  if(setback){p.x=setback.x;p.y=setback.y}
  if(lift!=null){p.z=lift;p.vz=max(0,p.vz);p.grounded=s.t}
- s.counter=m.id;s.blueprints??={};s.blueprints[m.id]=m;s.walls.push(...cells)
- p.stock--;p.buildCD=.105
+ m.born=s.t;s.counter=m.id;s.blueprints??={};s.blueprints[m.id]=m;s.walls.push(...cells)
+ p.stock--;p.buildCD=.055
 }
 function buildPlan(s,p,type){
  let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
 
  // Keep a pen standing on the outer lip anchored to the last legal tile.
- let x=clamp(Math.round(p.x/3.4),-8,8)*3.4,y=clamp(Math.round(p.y/3.4),-8,8)*3.4
+ let x=clamp(Math.round(p.x/3.4),-gridLimit,gridLimit)*3.4,y=clamp(Math.round(p.y/3.4),-gridLimit,gridLimit)*3.4
  let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/2.7)*2.7)
@@ -2772,13 +2789,15 @@ function buildPlan(s,p,type){
  const reject=reason=>({m,cells,allowed:false,reason})
  if(!p.stock)return reject('Out of materials')
  if(s.walls.length+cells.length>220)return reject('Build limit reached')
- // Eight grid steps to the outer tile center plus half a tile to its wall.
- const limit=8*3.4+(type===1?1.7:0)+.001
+ // Grid steps to the outer tile center plus half a tile to its wall.
+ const limit=gridLimit*3.4+(type===1?1.7:0)+.001
  if(abs(x)>limit||abs(y)>limit)return reject('Map edge')
  if(Object.values(s.blueprints||{}).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return reject('Already built')
  if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)))return reject('Building in the way')
  if(z>.012){
-  const held=supported({walls:s.walls.concat(cells)})
+  // Existing pieces have already passed collapse(). Only flood-fill the new cells.
+  const held=new Set(cells.filter(o=>s.walls.some(w=>joins(o,w))||blocks.some(b=>abs(o.z-b.h)<.04&&overlap(b,o.x,o.y))))
+  for(const w of held)for(const c of cells)if(!held.has(c)&&joins(w,c))held.add(c)
   if(!cells.every(o=>held.has(o)))return reject('Needs support')
  }
  let setback=null,lift=null
@@ -2803,44 +2822,104 @@ function buildPlan(s,p,type){
  }
  return {m,cells,allowed:true,setback,lift}
 }
-let planModel;const builtModels=new Map()
-function renderPiece(o){
- const key=[o.kind,o.w.toFixed(4),o.d.toFixed(4),o.h.toFixed(4),o.edit,o.rx,o.ry,o.rise].join('/')
- if(!builtModels.has(key)){
+let planModel;
+const buildMeshes=new Map()
+const timber=['#b56c40','#d39159','#c7824e','#e0a76b','#ba754a']
+function timberBeam(a,b,width,depth,color){
+ const sub=(p,q)=>p.map((v,j)=>v-q[j])
+ const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x]
+ const unit=p=>{const d=hypot(...p)||1;return p.map(v=>v/d)}
+ const v=unit(sub(b,a)),u=unit(cross(v,abs(v[2])>.98?[0,1,0]:[0,0,1])),w=cross(v,u)
+ const pt=Array.from({length:8},(_,i)=>(i&1?b:a).map((k,j)=>k+u[j]*width*(i&2?.5:-.5)+w[j]*depth*(i&4?.5:-.5)))
+ ;['0132','4576','0154','2376','0264','1375'].forEach((s,i)=>face(color,[.62,1,.8,.76,.88,.87][i],...[...s].map(j=>pt[j])))
+}
+function timberCone(mask){
+ for(let i=0;i<4;i++){
+  if(mask&(1<<i))continue
+  const x=i%2?1.7:-1.7,y=i<2?1.7:-1.7
+  for(const [a,b] of [[[x,0,0],[x,y,0]],[[x,y,0],[0,y,0]]]){
+   const top=[0,0,1.55],point=(p,f)=>p.map((v,k)=>v+(top[k]-v)*f)
+   for(let j=0;j<7;j++){
+    const l=j/7,r=(j+1)/7-.004
+    face(timber[(j+i)%5],.98,point(a,l),point(b,l),point(b,r),point(a,r))
+   }
+   timberBeam(a,b,.095,.1,'#79462f')
+   timberBeam(a,top,.105,.105,'#995834')
+  }
+  timberBeam([x,y,0],[0,0,1.55],.12,.12,'#e8ae72')
+ }
+}
+function drawTimber(m,age){
+ const key=[m.kind,+m.axis,m.sign,m.mask||0].join('/')
+ let draw=buildMeshes.get(key)
+ if(!draw){
+  material=12
+  if(m.kind===4)timberCone(m.mask||0)
+  else for(const o of shape({...m,x:0,y:0,z:0})){
+   const start=verts.length
+   appendTimber(o)
+   for(let i=start;i<verts.length;i+=7){verts[i]+=o.x;verts[i+1]+=o.y;verts[i+2]+=o.z}
+  }
+  material=0
+  draw=mesh();buildMeshes.set(key,draw)
+ }
+ const forming=age<.23&&!reduced
+ if(forming)gl.uniform1f(loc('form'),1-clamp(age/.23,0,1))
+ gl.uniform2f(loc('fly'),m.z,0)
+ draw(m.x,m.y,m.kind===4?(m.axis?-PI/2:0)+(m.sign<0?PI:0):0)
+ if(forming)gl.uniform1f(loc('form'),0)
+}
+function appendTimber(o){
  let {w,d,h}=o
  material=12
  if(o.kind===2){
- const width=o.rx?d:w,len=o.rx?w:d
- function plank(color,across,span,depth,drop){
-  const pts=Array.from({length:8},(_,i)=>{
-   const a=(i&1?1:-1)*(len/2),b=across+(i&2?1:-1)*span/2
-   return [a*o.rx-b*o.ry,a*o.ry+b*o.rx,h-drop-(i&1?0:o.rise)-(i&4?0:depth)]
-  })
-  ;['0132','4576','0154','2376','0264','1375'].forEach((seq,i)=>face(color,[.58,1,.83,.8,.91,.71][i],...[...seq].map(j=>pts[j])))
+  const width=o.rx?d:w,len=o.rx?w:d
+  function plank(color,across,span,depth,drop){
+   const pts=Array.from({length:8},(_,i)=>{
+    const a=(i&1?1:-1)*(len/2),b=across+(i&2?1:-1)*span/2
+    return [a*o.rx-b*o.ry,a*o.ry+b*o.rx,h-drop-(i&1?0:o.rise)-(i&4?0:depth)]
+   })
+   ;['0132','4576','0154','2376','0264','1375'].forEach((seq,i)=>face(color,[.58,1,.83,.8,.91,.71][i],...[...seq].map(j=>pts[j])))
+  }
+  plank(timber[Math.round(o.z*3)%5]||timber[0],0,width-.018,.082,0)
+  for(const j of [-1,1]){
+   plank('#844729',j*(width-.095)/2,.095,.12,.055)
+   box('#384051',-o.ry*j*(width/2-.14),o.rx*j*(width/2-.14),h-o.rise/2+.006,.04,.04,.013)
+  }
+  plank('#99603a',0,.09,.078,.075)
+  return
  }
- const count=Math.round(width/.34)
- for(let i=0;i<count;i++)plank(['#d49369','#c37d55','#d28a60'][i%3],((i+.5)/count-.5)*width,width/count-.007,.065,0)
- for(let j of [-1,1])plank('#955033',j*(width-.09)/2,.09,.04,.062)
- material=0
- }else{
  const wall=o.kind===1,swap=w<d,L=swap?d:w,D=swap?w:d
- const board=(ink,x,y,z,l,t,h)=>swap?box(ink,y,x,z,t,l,h):box(ink,x,y,z,l,t,h)
- const amount=Math.ceil(L/.335),unit=L/amount
- for(let i=0;i<amount;i++)board(['#c18764','#bc7552','#d09065','#b96f4d'][i%4],-L/2+(i+.5)*unit,0,h/2,unit-.009,D,h)
- material=0
+ const point=(x,y,z)=>swap?[y,x,z]:[x,y,z]
+ const board=(ink,x,y,z,l,t,h)=>box(ink,...point(x,y,z),swap?t:l,swap?l:t,h)
+ const amount=Math.ceil(L/.34),unit=L/amount
+ for(let i=0;i<amount;i++){
+  const center=-L/2+(i+.5)*unit
+  board(timber[i%5],center,0,h/2,unit-.018,D,h)
+  if(wall&&h>1)board('#edb67a',center-unit*.46,0,h/2,.014,D+.006,h-.04)
+ }
  if(wall&&L>.4){
- for(const j of [-1,1]){
- board('#965439',j*(L-.085)/2,0,h/2,.096,D+.046,h)
- board('#dc9566',0,0,h/2+j*(h-.105)/2,L,D+.055,.11)
- const corners=[[-L*.46,h*.22],[L*.46,h*.72],[L*.46,h*.72+.1],[-L*.46,h*.22+.1]].map(([x,z])=>swap?[j*(D/2+.021),x,z]:[x,j*(D/2+.021),z])
- face('#935438',1,...corners)
+  for(const j of [-1,1]){
+   board('#88492b',j*(L-.105)/2,0,h/2,.116,D+.095,h)
+   board('#db9760',0,0,h/2+j*(h-.13)/2,L,D+.105,.13)
+   const offset=j*(D/2+.047)
+   timberBeam(point(-L*.45,offset,h*.15),point(L*.45,offset,h*.85),.087,.147,'#ad6037')
+   for(const k of [-1,1]){
+    board('#364354',k*L*.41,offset+j*.052,h*(.5+k*.32),.047,.024,.047)
+    board('#454955',k*(L-.105)/2,0,h/2+j*(h-.13)/2,.122,D+.119,.064)
+   }
+  }
+  if(L>2)for(let k of [-1,1])board('#935433',k*L*.19,0,h/2,.085,D+.044,h-.24)
+ }else if(!wall){
+  for(const j of [-1,1]){
+   board('#8d5133',j*(L-.065)/2,0,h-.03,.075,D,.073)
+   board('#955536',0,j*(D-.11)/2,-.04,L,.11,.13)
+   for(const k of [-1,1])board('#41444c',j*(L-.22)/2,k*(D-.22)/2,h,.043,.043,.015)
+  }
+  timberBeam(point(-L*.46,-D*.46,-.058),point(L*.46,D*.46,-.058),.115,.09,'#a46946')
  }
- }else for(const j of [-1,1])board('#955033',j*(L-.06)/2,0,h-.028,.062,D,.064)
- }
-  builtModels.set(key,mesh())
- }
- gl.uniform2f(loc('fly'),o.z,0);builtModels.get(key)(o.x,o.y)
 }
+
 let limb,shoe
 function legs(q,yaw,base,s){
  if(!limb){
@@ -2857,11 +2936,11 @@ function legs(q,yaw,base,s){
  }
 }
 function radar(s,p,g,h,projectPoint){
- const size=min(136,W*.26,h*.24),ox=W-size-12,oy=68,scale=size/62
+ const size=min(136,W*.26,h*.24),ox=W-size-12,oy=68,scale=size/82
  g.save();g.translate(ox,oy)
  g.fillStyle='#08192cee';g.fillRect(0,0,size,size)
  g.save();g.beginPath();g.rect(0,0,size,size);g.clip();g.translate(size/2,size/2);g.scale(scale,-scale)
- g.fillStyle='#344961';for(let k of [-22,-11,0,11,22]){g.fillRect(k-1,-30,2,60);g.fillRect(-30,k-1,60,2)}
+ g.fillStyle='#344961';for(let k of [-36,-22.5,-7.5,7.5,22.5,36]){g.fillRect(k-2,-40,4,80);g.fillRect(-40,k-2,80,4)}
  for(let o of blocks.concat(s.walls)){g.fillStyle=o.kind?'#ffd16b':o.h>2?'#95adbd':'#6f879b';g.fillRect(o.x-o.w/2,o.y-o.d/2,o.w,o.d)}
  g.beginPath();g.arc(0,0,s.zone,0,2*PI);g.strokeStyle='#db9aff';g.lineWidth=1.3/scale;g.stroke()
  g.translate(p.x,p.y);g.rotate(-(pad[p.i]?.a??p.a));g.scale(1/scale,1/scale);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-3);g.lineTo(-5,-5);g.closePath();g.fillStyle='#60ffca';g.fill();g.strokeStyle='#112432';g.stroke();g.restore()
@@ -2889,7 +2968,7 @@ function rayBox(x,y,z,dx,dy,dz,o){
 function bodyHeight(p){return p.crouch?1.16:1.8}
 function eyeHeight(p){return p.crouch?.88:1.37}
 function cityTick(s,dt){
- const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?44:max(0,38-max(0,elapsed-20)*.51)
+ const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?57:max(0,52-max(0,elapsed-20)*.69)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
  const survivors=()=>s.pair.filter(o=>o.hp>0)
  if(!waiting&&survivors().length<2)return
@@ -2915,25 +2994,34 @@ function cityTick(s,dt){
  p.a=u.a;p.b=u.b;p.aim=!!u.aim
  const lowCeiling=obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)>p.z+1.15)
  p.crouch=!p.air&&(!!u.crouch||!!p.crouch&&lowCeiling)
- const dx=sin(p.a),dy=cos(p.a),speed=(p.air?4:p.crouch?2.65:u.aim?3.6:u.sprint?9:6.4)/max(1,hypot(u.x,u.y))
- const mix=1-Math.exp(-dt*(p.air||abs(p.vz)>.3?7:18))
+ const dx=sin(p.a),dy=cos(p.a),speed=(p.air?5.5:p.crouch?2.65:u.aim?4.35:u.sprint?12:8.2)/max(1,hypot(u.x,u.y))
+ const mix=1-Math.exp(-dt*(p.air?10:abs(p.vz)>.3?14:p.crouch?18:36))
  p.vx+=(speed*(dx*u.y+dy*u.x)-p.vx)*mix
  p.vy+=(speed*(dy*u.y-dx*u.x)-p.vy)*mix
- p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*2
+ p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*1.55
+ const near=obs.filter(o=>overlap(o,p.x,p.y,1.05))
+ const increments=max(1,Math.ceil(dt*100)),partTime=dt/increments
+ if(u.jump&&!p.jumpDown)p.jumpUntil=s.t+.105
+ p.jumpDown=!!u.jump
+ for(let slice=0;slice<increments;slice++){
  for(let k of ['x','y']){
- let old=p[k];p[k]=clamp(old+dt*p['v'+k],-29,29)
- if(obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
+ let old=p[k];p[k]=clamp(old+partTime*p['v'+k],-cityLimit,cityLimit)
+ if(near.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
  }
  p.walking=hypot(u.x,u.y)>.1;let ground=0
- for(let o of obs)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
+ for(let o of near)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
  if(!p.air&&p.z<=ground+.01)p.grounded=s.t
- if(u.jump&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=8.45;p.grounded=-1;u.jump=0}
- p.vz=p.air?-5.6:p.vz-19*dt;p.z+=p.vz*dt
+ if(p.jumpUntil>=s.t&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=8.8;p.grounded=-1;p.jumpUntil=-1;u.jump=0}
+ p.vz=p.air?-6.6:p.vz-21*partTime;p.z+=p.vz*partTime
+ if(p.vz>0)for(const o of near)if(overlap(o,p.x,p.y,.34)&&o.z>=p.z+bodyHeight(p)-p.vz*partTime&&o.z<p.z+bodyHeight(p)){p.z=o.z-bodyHeight(p);p.vz=0}
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
+ }
  if(p.air)continue
  if(!waiting&&(hypot(p.x,p.y)>s.zone||elapsed>96))p.hp-=dt*12;if(p.hp<=0)continue
  p.cd-=dt;p.buildCD-=dt
- if(u.build&&p.buildCD<=0){cityBuild(s,p,u.build);u.build=0}
+ if(u.build){p.nextPiece=u.build;p.queueUntil=s.t+.08;u.build=0}
+ if(u.slot>0)p.nextPiece=0
+ if(p.nextPiece&&p.buildCD<=0&&s.t<=p.queueUntil){cityBuild(s,p,p.nextPiece);p.nextPiece=0}
  combat(s,p,u,obs,dt,!waiting&&elapsed>=3.1)
  }
  for(const p of s.pair)if(p.hp<=0&&!s.out.includes(p.i))s.out.push(p.i)
@@ -2944,12 +3032,12 @@ function cityTick(s,dt){
 }
 let skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
- material=9;box('#4a5369',0,0,-.12,64,64,.2);material=0
- for(let k=-28;k<=28;k+=3)for(let j of [-27,-16,-5.5,5.5,16,27]){
+ material=9;box('#4a5369',0,0,-.12,84,84,.2);material=0
+ for(let k=-39;k<=39;k+=3)for(let j of [-36,-22.5,-7.5,7.5,22.5,36]){
  box('#f7ca7d',k,j,0,1.3,.09,.02);box('#f7ca7d',j,k,0,.09,1.3,.02)
  }
  for(let i=0;i<56;i++){
- let a=i*2.4,d=46+i%7,h=4+(i*7%21)
+ let a=i*2.4,d=61+i%7,h=4+(i*7%21)
  box(i%2?'#75699b':'#637ea9',sin(a)*d,cos(a)*d,h/2,4,4,h)
  }
  for(let [idx,o] of blocks.entries()){
@@ -2976,9 +3064,9 @@ function buildCity(){
  }
  }
  for(let j of [-1,1])for(let k of [0,1]){
- box('#f4766c',k?j*29.6:0,k?0:j*29.6,.48,k?.4:59,k?59:.4,.95)
+ box('#f4766c',k?j*39.6:0,k?0:j*39.6,.48,k?.4:79,k?79:.4,.95)
  for(let l of [-13,-8,8,13]){
- let x=k?j*28.9:l,y=k?l:j*28.9
+ let x=k?j*39.3:l,y=k?l:j*39.3
  box('#774d40',x,y,1,.34,.34,2);box('#38a795',x,y,2.5,1.66,1.66,1.94);box('#6ec78b',x,y,3.5,1.22,1.22,1)
  }
  }
@@ -3020,17 +3108,34 @@ function buildCity(){
  if(!r)for(let j of [-1,0,1])box('#563f46',j*1.46,0,h/2,.12,.31,h)
  return mesh()
  })
- box('#b878ff',0,0,1,.11,.11,2);ringMesh=mesh()
+ for(let j=0;j<100;j++)box('#b878ff',cos(j*PI/50),sin(j*PI/50),1,.003,.003,2)
+ ringMesh=mesh()
+}
+const cameraTracks=new Map()
+function stickCamera(p,s){
+ const now=performance.now(),old=cameraTracks.get(p.i)
+ const dt=old?clamp((now-old.time)/1000,0,.08):0
+ const t={x:p.x,y:p.y,z:p.z,time:now,id:s.id}
+ if(old&&old.id===s.id&&now-old.time<180&&hypot(p.x-old.x,p.y-old.y,p.z-old.z)<2.2){
+  if(!p.air&&abs(p.vz||0)<.5)t.z=old.z+(p.z-old.z)*(1-Math.exp(-dt*27))
+  if(!duel&&online){
+   const lead=clamp((now-receivedAt)/1000,0,.055)
+   for(const k of ['x','y'])t[k]=old[k]+(p[k]+(p['v'+k]||0)*lead-old[k])*(1-Math.exp(-dt*48))
+  }
+ }
+ cameraTracks.set(p.i,t)
+ return t
 }
 function cityView(s,p,index,n){
  if(!skyline)buildCity()
  let y0=H*index/n,h=H/n,g=ctx,r=$('g').width/W
  gl.viewport(0,Math.round((H-y0-h)*r),$('g').width,Math.round(h*r))
  let input=pad[p.i],a=input?.a??p.a,b=input?.b??p.b,dx=sin(a),dy=cos(a),c=cos(b),z=sin(b)
- let center=[p.x,p.y,p.z+eyeHeight(p)],back=p.air?6:3.55,obs=blocks.concat(s.walls)
+ const view=stickCamera(p,s)
+ let center=[view.x,view.y,view.z+eyeHeight(p)],back=p.air?6:3.55,obs=blocks.concat(s.walls)
  for(let o of obs)back=min(back,rayBox(...center,-dx*c,-dy*c,-z,o)-.14)
  back=max(.18,back);if(z>0)back=min(back,(center[2]-.19)/z)
- let off=min(.6,back*.22),eye=[p.x-back*dx*c+off*dy,p.y-back*dy*c-off*dx,center[2]-back*z]
+ let off=min(.6,back*.22),eye=[view.x-back*dx*c+off*dy,view.y-back*dy*c-off*dx,center[2]-back*z]
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
@@ -3050,13 +3155,27 @@ function cityView(s,p,index,n){
  gl.uniform3f(loc('lens'),2*f/W,2*f/h,0)
  scenePass(true,eye,[0,Math.round((H-y0-h)*r),gl.canvas.width,Math.round(h*r)],mirror=>{
  skyline()
- for(let o of s.walls)if(editing?.kind!==2||o.id!==editing.id)renderPiece(o)
+ for(const m of Object.values(s.blueprints||{})){
+  if(editing?.kind===2&&m.id===editing.id)continue
+  const mx=m.x-eye[0],my=m.y-eye[1]
+  if((mx*dx+my*dy)*c+((mirror?-m.z:m.z)-eye[2])*z< -4)continue
+  drawTimber(m,s.t-(m.born??-1))
+ }
+ if(!mirror&&input?.selected&&!editing&&!p.air){
+  const plan=input.preview=buildPlan(s,{...p,a,b},input.selected)
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)
+  gl.uniform1f(loc('previewState'),plan.allowed?1:-1)
+  drawTimber(plan.m,1)
+  gl.uniform1f(loc('previewState'),0);gl.depthMask(true);gl.disable(gl.BLEND)
+ }
  gl.uniform2f(loc('fly'),0,0)
- if(!mirror)for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
+ if(!mirror&&s.zone>.05){gl.uniform1f(loc('radiusFX'),s.zone);ringMesh();gl.uniform1f(loc('radiusFX'),0)}
  for(let q of s.pair){
  if(q.hp<=0||p===q&&(back<1.2||b< -1.23&&!p.air&&(!editing||editing.kind===2)))continue
  const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
- const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
+ const self=q===p
+ if(self)q={...p,x:view.x,y:view.y,z:view.z}
+ const hop=q.walking&&!q.air&&!reduced?.047*abs(sin(q.stride||0)):0
  gl.uniform2f(loc('duckPose'),q.z,q.crouch?.36:0)
  legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
  // Stand on the original writing tip and turn the silver clip toward the camera.
@@ -3064,8 +3183,8 @@ function cityView(s,p,index,n){
  models[q.i](q.x,q.y,-PI/2-yaw)
  gl.uniform2f(loc('fly'),base,0)
  kit.grip(q.x,q.y,-yaw)
- const tilt=editing&&q===p?0:q.aim?0:smooth((age-.28)/.24)
- const pitch=q.slot===1?1.12-1.72*sin(PI*clamp(age/.4,0,1)):q.slot===5?(q.drink>0?.76:.14):(1-tilt)*((q===p?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
+ const tilt=editing&&self?0:q.aim?0:smooth((age-.28)/.24)
+ const pitch=q.slot===1?1.12-1.72*sin(PI*clamp(age/.4,0,1)):q.slot===5?(q.drink>0?.76:.14):(1-tilt)*((self?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
  // Bend the little support arm to keep both mitts on the rifle as it swings.
  const reach=.053+.365*cos(pitch)-.038*sin(pitch)
  for(let j=1;j<10;j++){
@@ -3074,7 +3193,7 @@ function cityView(s,p,index,n){
  kit.sleeve(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),-yaw)
  }
  gl.uniform2f(loc('fly'),base+.908,pitch)
- if((editing||input?.selected)&&q===p){
+ if((editing||input?.selected)&&self){
  if(!planModel){box('#1159a3',0,0,0,.87,.032,.56)
  for(let i=-3;i<=3;i++)box('#84e8ff',i*.13,0,0,.012,.04,.52)
  for(let j=-2;j<=2;j++)box('#84e8ff',0,0,j*.12,.83,.04,.012)
@@ -3129,7 +3248,7 @@ function stick(p){
 }
 const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft',crouch:'KeyZ',resetBuild:'WheelDown',slot1:'Digit1',slot2:'Digit2',slot3:'Digit3',slot4:'Digit4',slot5:'Digit5'}
 const pieces=['','wall','stairs','floor','cone','edit']
-const factory={reflections:true,shafts:true,particles:true,detail:true,downLimit:'90',mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
+const factory={performanceMode:false,reflections:true,shafts:true,particles:true,detail:true,downLimit:'90',mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
 let prefs=copySettings(),capture='',bus,blastBus,mouseAim
 function copySettings(){return {...factory,keys:{...baseKeys}}}
 try{
@@ -3173,7 +3292,7 @@ function settings(page='Aim'){freeMouse();
  const pages={
  Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+select('downLimit','Look-down limit (degrees)',['55','75','90'])+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your equipped item. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
  Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen. Hold crouch to duck. You can bind Left Ctrl or Right Ctrl. Browsers may reserve Ctrl+W, so start moving before holding Ctrl. Aim at your build and scroll down to restore it with the default Reset Build binding. Right-click clears a selection in edit mode.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+(k==='resetBuild'?'Reset Build':k.startsWith('slot')?gear[+k.slice(-1)].label:k)+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
- Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+toggle('reflections','Planar reflections')+toggle('shafts','Volumetric lighting')+toggle('particles','Particle simulation')+toggle('detail','High-poly pens')+'<p>High enables all selected effects. Medium keeps particles. Low skips all four. Reduced motion also disables particles.</p>',
+ Graphics:toggle('performanceMode','Showdown performance mode')+'<p>Use native CSS resolution and skip reflections and light shafts in Showdown for faster play.</p>'+select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+toggle('reflections','Planar reflections')+toggle('shafts','Volumetric lighting')+toggle('particles','Particle simulation')+toggle('detail','High-poly pens')+'<p>High enables all selected effects. Medium keeps particles. Low skips all four. Reduced motion also disables particles.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
  }
  d.innerHTML='<header><h2>Settings</h2><button onclick="this.closest(\'dialog\').close()" aria-label="Close settings">×</button></header><nav>'+Object.keys(pages).map(x=>'<button data-page="'+x+'" aria-pressed="'+(x===page)+'">'+x+'</button>').join('')+'</nav><article>'+pages[page]+'</article><p id="settingStatus">'+(online?.game?'Match continues. ':'')+'Changes save on this device.</p><footer><button id="defaults">Reset defaults</button><button class="primary" onclick="this.closest(\'dialog\').close()">Done</button></footer>'
@@ -3347,12 +3466,13 @@ function pressCode(code){
 
 function controlTick(dt){
  lastTx+=dt
+ const interval=duel?0:hostConn?.relay?.045:.02
  for(const [k,p] of myFighters().entries()){
  const u=stick(p),key=c=>+!!keyMap[c],down=name=>key(prefs.keys[name])
  let x=u.x+key(k?'ArrowRight':'KeyD')-key(k?'ArrowLeft':'KeyA'),y=u.y+key(k?'ArrowUp':'KeyW')-key(k?'ArrowDown':'KeyS')
  u.a+=dt*2.7*(key(k?'KeyL':'ArrowRight')-key(k?'KeyJ':'ArrowLeft'))*(k||myFighters().length===1?1:0)
  u.b=limitPitch(u.b+(k?dt*1.55*(key('KeyI')-key('KeyK')):0))
- if(lastTx>=(hostConn?.relay?.07:.033)){
+ if(lastTx>=interval||u.build||u.jump||u.fire||u.reload){
  const slot=u.slot||p.slot||2
  if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,+(!!u.editing?.keepAim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
  const build=u.selected?(u.build||(u.placing&&prefs.turbo?u.selected:0)):0
@@ -3360,7 +3480,7 @@ function controlTick(dt){
  u.jump=u.build=u.reload=u.fire=0
  }
  }
- if(lastTx>=(hostConn?.relay?.07:.033))lastTx=0
+ if(lastTx>=interval)lastTx=interval?lastTx%interval:0
 }
 window.onkeyup=e=>{keyMap[e.code]=false;if(e.code==='Enter'&&side?.mode==='city'){const q=myFighters()[1];if(q)stick(q).placing=0}}
 window.onblur=()=>{freeMouse();releaseKeys()}
