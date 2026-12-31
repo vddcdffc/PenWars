@@ -245,9 +245,13 @@ function simpleCity(s,p,g,screen,h){
 
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform float radiusFX;uniform vec2 actorCenter;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);if(duckPose.y>0.){
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform float radiusFX;uniform vec2 actorCenter,lean;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);if(duckPose.y>0.){
  p.xy=actorCenter+(p.xy-actorCenter)*.65;
  p.z=duckPose.x+(p.z-duckPose.x)*duckPose.y;
+ float k=sqrt(max(0.,1.-dot(lean,lean)));
+ float shift=dot(p.xy-actorCenter,lean);
+ p.xy+=lean*(p.z-duckPose.x-shift/(1.+k));
+ p.z=duckPose.x+(p.z-duckPose.x)*k-shift;
 }if(radiusFX>0.)p.xy*=radiusFX;world=vec4(p,mat);if(mirrorPass>.5)p.z=-p.z-.04*city;p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_PointSize=clamp((19.+44.*(mat-14.))/max(1.,d),1.5,13.);gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 v;
@@ -2354,17 +2358,52 @@ function sideTick(dt){
 }
 const gridLimit=11,cityLimit=gridLimit*3.4+1.7
 // Meridian Square. Floor heights align with the construction grid.
-const blocks=[
+const district=[
  [-30,-29,9,7,3],[-15,-30,6,9,2],[0,-30,10,6,4],[17,-30,9,6,1],[30,-29,7,9,2],
  [-29,-14,7,9,1],[-15,-15,9,7,4],[0,-16,6,6,2],[14,-15,7,8,3],[30,-15,10,6,3],
  [-30,1,8,8,4],[-16,0,6,6,2],[16,0,7,6,1],[30,1,6,10,4],
  [-30,15,7,6,2],[-15,15,9,6,1],[0,15,5,5,6,'clock'],[15,15,6,9,3],[30,16,8,7,2],
  [-30,30,8,8,3],[-16,30,7,7,4],[0,30,10,6,1],[14,30,7,8,2],[30,30,9,7,4]
 ].map(([x,y,w,d,n,style])=>({x,y,w,d,h:n*2.7,style}))
-for(const [x,y,sign] of [[-15,12,-1],[16,-3,-1],[0,27,-1],[-29,-9.5,1]]){
+
+const blocks=[],vaults=[],gateWidth=1.72
+for(const [id,b] of district.entries()){
+ const {x,y,w,d,h}=b
+ b.parts=[]
+ function add(x,y,z,w,d,h){
+  const piece={x,y,z,w,d,h}
+  b.parts.push(piece);blocks.push(piece)
+ }
+ add(x,y,2.25,w,d,h-2.25)
+ for(const side of [-1,1])for(const j of [-1,1]){
+  add(x+j*(w+gateWidth)/4,y+side*(d-.22)/2,0,(w-gateWidth)/2,.22,2.25)
+  add(x+side*(w-.22)/2,y+j*(d+gateWidth)/4,0,.22,(d-gateWidth)/2,2.25)
+ }
+ vaults.push({id,x:x+(id%2?1:-1)*(w/2-1.13),y:y+(id%4<2?1:-1)*(d/2-1.13),room:b})
+}
+for(const [x,y,sign] of [[-12.7,12,-1],[18.3,-3,-1],[2.3,27,-1],[-26.7,-9.5,1]]){
  for(let j=0;j<9;j++)blocks.push({x,y:y+sign*(8.5-j)*.52,w:2.4,d:.52,h:(j+1)*.3,style:'step'})
 }
 for(const k of [-1,1])blocks.push({x:4*k,y:0,w:1,d:3,h:1.05},{x:3*k,y:10,w:2,d:1,h:.84})
+const landmarks=district.concat(blocks.filter(o=>o.z==null))
+function claimLoot(s,p){
+ if(p.air||p.z>.72||p.hp<=0)return
+ for(const c of vaults){
+  if(s.opened&(1<<c.id)||abs(p.x-c.x)>1.28||hypot(p.x-c.x,p.y-c.y)>1.28)continue
+  const b=c.room
+  if(abs(p.x-b.x)>b.w/2-.23||abs(p.y-b.y)>b.d/2-.23)continue
+  if(s.walls.some(o=>rayBox(p.x,p.y,p.z+.68,c.x-p.x,c.y-p.y,-p.z-.28,o)<1))continue
+  const loot=[]
+  for(const [k,n,cap,label] of [['stock',12,60,'wood'],['shield',25,50,'shield'],['minis',1,6,'mini'],['hp',15,100,'HP']]){
+   const gain=min(n,cap-p[k])
+   if(gain>0){p[k]+=gain;loot.push('+'+gain+' '+label)}
+  }
+  if(!loot.length)continue
+  s.opened=(s.opened||0)|(1<<c.id)
+  p.loot=loot.join('   ');p.lootTime=s.t
+  break
+ }
+}
 function addFighter(s,id){
  const g=matchRoom?.game||{players}
  const p={i:id,bonus:g.players[id].bonusPoints,kills:0}
@@ -2568,7 +2607,7 @@ function spawnPen(s,p){
  let best=-1,spot
  for(let k=0;k<16;k++){
  const a=k*PI/8,x=safe*cos(a),y=safe*sin(a)
- if(blocks.some(o=>overlap(o,x,y,.6)))continue
+ if(landmarks.some(o=>overlap(o,x,y,.6)))continue
  const d=min(70,...s.pair.filter(other=>other!==p&&other.hp>0).map(q=>hypot(x-q.x,y-q.y)))
  if(d>best){best=d;spot=[x,y]}
  }
@@ -2576,7 +2615,7 @@ function spawnPen(s,p){
  Object.assign(p,{x,y,z:17,a:Math.atan2(-x,-y),b:-.22,vz:0,vx:0,vy:0,hp:100,kills:0,stock:35,cd:0,load:0,buildCD:0,air:true})
 }
 function dropCity(s){
- s.zone=52;s.out=[];s.damage=[];s.counter=0
+ s.zone=52;s.out=[];s.damage=[];s.counter=0;s.opened=0
  for(const p of s.pair)spawnPen(s,p)
 }
 function syncCity(s,g){
@@ -2680,7 +2719,7 @@ function joins(a,b){
 }
 function supported(s,skip){
  const pile=s.walls.filter(w=>w.id!==skip)
- const queue=pile.filter(w=>w.z<=.012||blocks.some(b=>abs(w.z-b.h)<.095&&abs(w.x-b.x)<(w.w+b.w)/2-.02&&abs(w.y-b.y)<(w.d+b.d)/2-.02))
+ const queue=pile.filter(w=>w.z<=.012||district.some(b=>abs(w.z-b.h)<.095&&abs(w.x-b.x)<(w.w+b.w)/2-.02&&abs(w.y-b.y)<(w.d+b.d)/2-.02))
  const seen=new Set(queue)
  for(const w of queue)for(const b of pile)if(!seen.has(b)&&joins(w,b)){seen.add(b);queue.push(b)}
  return seen
@@ -2803,10 +2842,10 @@ function buildPlan(s,p,type){
  const limit=gridLimit*3.4+(type===1?1.7:0)+.001
  if(abs(x)>limit||abs(y)>limit)return reject('Map edge')
  if(Object.values(s.blueprints||{}).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return reject('Already built')
- if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&b.h>z+.15)))return reject('Building in the way')
+ if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&(b.z||0)+b.h>z+.15&&(b.z||0)<w.z+w.h)))return reject('Building in the way')
  if(z>.012){
   // Existing pieces have already passed collapse(). Only flood-fill the new cells.
-  const held=new Set(cells.filter(o=>s.walls.some(w=>joins(o,w))||blocks.some(b=>abs(o.z-b.h)<.095&&overlap(b,o.x,o.y))))
+  const held=new Set(cells.filter(o=>s.walls.some(w=>joins(o,w))||district.some(b=>abs(o.z-b.h)<.095&&overlap(b,o.x,o.y))))
   for(const w of held)for(const c of cells)if(!held.has(c)&&joins(w,c))held.add(c)
   if(!cells.every(o=>held.has(o)))return reject('Needs support')
  }
@@ -2951,7 +2990,11 @@ function radar(s,p,g,h,projectPoint){
  g.fillStyle='#08192cee';g.fillRect(0,0,size,size)
  g.save();g.beginPath();g.rect(0,0,size,size);g.clip();g.translate(size/2,size/2);g.scale(scale,-scale)
  g.fillStyle='#344961';for(let k of [-36,-22.5,-7.5,7.5,22.5,36]){g.fillRect(k-2,-40,4,80);g.fillRect(-40,k-2,80,4)}
- for(let o of blocks.concat(s.walls)){g.fillStyle=o.style==='clock'?'#ff9454':o.kind?'#ffd16b':o.h>2?'#95adbd':'#6f879b';g.fillRect(o.x-o.w/2,o.y-o.d/2,o.w,o.d)}
+ for(let o of landmarks.concat(s.walls)){g.fillStyle=o.style==='clock'?'#ff9454':o.kind?'#ffd16b':o.h>2?'#95adbd':'#6f879b';g.fillRect(o.x-o.w/2,o.y-o.d/2,o.w,o.d)}
+ for(const v of vaults)if(!(s.opened&(1<<v.id))){
+  g.fillStyle='#4b2d21';g.fillRect(v.x-1.45/scale,v.y-1.45/scale,2.9/scale,2.9/scale)
+  g.fillStyle='#ffe47a';g.fillRect(v.x-1/scale,v.y-1/scale,2/scale,2/scale)
+ }
  g.beginPath();g.arc(0,0,s.zone,0,2*PI);g.strokeStyle='#db9aff';g.lineWidth=1.3/scale;g.stroke()
  g.translate(p.x,p.y);g.rotate(-(pad[p.i]?.a??p.a));g.scale(1/scale,1/scale);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-3);g.lineTo(-5,-5);g.closePath();g.fillStyle='#60ffca';g.fill();g.strokeStyle='#112432';g.stroke();g.restore()
  g.fillStyle='#122239ed';g.fillRect(0,size,size,24);g.font='bold 12px Arial';g.textAlign='center';g.fillStyle='#ffcf64';g.fillText('☠ '+p.kills,size*.21,size+16);g.fillStyle='white';g.fillText(s.pair.filter(o=>o.hp>0).length+' left',size*.69,size+16);g.restore()
@@ -3009,6 +3052,11 @@ function cityTick(s,dt){
  const mix=1-Math.exp(-dt*(p.air?10:abs(p.vz)>.3?14:p.crouch?18:36))
  p.vx+=(speed*(dx*u.y+dy*u.x)-p.vx)*mix
  p.vy+=(speed*(dy*u.y-dx*u.x)-p.vy)*mix
+ const response=1-Math.exp(-dt*13),factor=p.air?0:p.crouch?.009:.013
+ for(const k of ['x','y']){
+  const last=p['lean'+k]||0
+  p['lean'+k]=last+response*(clamp(p['v'+k],-12,12)*factor-last)
+ }
  p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*1.55
  const near=obs.filter(o=>overlap(o,p.x,p.y,1.05))
  const increments=max(1,Math.ceil(dt*100)),partTime=dt/increments
@@ -3028,6 +3076,7 @@ function cityTick(s,dt){
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
  }
  if(p.air)continue
+ claimLoot(s,p)
  if(!waiting&&(hypot(p.x,p.y)>s.zone||elapsed>96))p.hp-=dt*12;if(p.hp<=0)continue
  p.cd-=dt;p.buildCD-=dt
  if(u.build){p.nextPiece=u.build;p.queueUntil=s.t+.08;u.build=0}
@@ -3041,7 +3090,7 @@ function cityTick(s,dt){
  }
  if(!waiting&&survivors().length===1){s.winner=survivors()[0].i;endSide(s.out[s.out.length-1])}
 }
-let skyline,rifleKits,combatMeshes,ringMesh
+let chestClosed,chestOpen,skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
  material=9;box('#4a5369',0,0,-.12,84,84,.2);material=0
  for(let k=-39;k<=39;k+=3)for(let j of [-36,-22.5,-7.5,7.5,22.5,36]){
@@ -3060,7 +3109,7 @@ function buildCity(){
   const pt=(a,r)=>[r*sin(a*PI/8),r*cos(a*PI/8),.012]
   face(i%2?'#668099':'#ffcd78',1,[0,0,.012],pt(i,i%2?.85:2.45),pt(i+1,i%2?2.45:.85))
  }
- for(let [idx,o] of blocks.entries()){
+ for(let [idx,o] of landmarks.entries()){
   const {x,y,h,w,d,style}=o,tower=style==='clock'
   if(style==='step'||h<2){
    box(style?'#65738c':'#387779',x,y,h/2,w,d,h)
@@ -3069,7 +3118,18 @@ function buildCity(){
   }
   const ink=tower?'#a24c37':['#bb674f','#367387','#866e96','#df9557','#4c9186','#d3b282'][idx%6]
   box('#b4b8b9',x,y,.015,w+.94,d+.94,.055)
-  material=10;box(ink,x,y,h/2,w,d,h);material=0
+  material=10
+  for(const part of o.parts)box(ink,part.x,part.y,part.z+part.h/2,part.w,part.d,part.h)
+  material=0
+  box('#ecd6b0',x,y,.044,w-.4,d-.4,.012)
+  box('#316578',x,y,.054,w-1.32,d-1.32,.014)
+  box('#d0a162',x,y,.063,w-1.54,d-1.54,.012)
+  box('#2e5367',x,y,.071,w-1.66,d-1.66,.01)
+  box('#363e51',x,y,2.225,w-.41,d-.41,.055)
+  for(const j of [-1,1]){
+   box('#fff0b5',x+j*w*.22,y,2.18,.16,d*.62,.05)
+   box('#ffcc70',x,y+j*d*.22,2.18,w*.44,.11,.05)
+  }
   const trim=tower?'#ffc478':'#f9e1bf'
   for(let z=2.7;z<h-.1;z+=2.7)box(trim,x,y,z-.12,w+.13,d+.13,.15)
   box('#273a53',x,y,h-.19,w+.24,d+.24,.27)
@@ -3084,12 +3144,15 @@ function buildCity(){
     for(let j=0;j<bays;j++){
      const u=(j-(bays-1)/2)*span/bays,z=level*2.7+1.32
      if(!level&&!u){
-      panel('#1b3449',0,.035,1,1.42,.08,2)
-      panel(ink,0,.32,2.14,2.04,.68,.15)
-      panel(trim,0,.62,2,2.04,.09,.23)
+      for(const j of [-1,1]){
+       panel('#203747',j*.925,-.105,1.125,.13,.34,2.25)
+       panel('#ffda83',j*.925,-.105,1.8,.14,.35,.18)
+      }
+      panel(ink,0,.32,2.33,2.04,.68,.15)
+      panel(trim,0,.62,2.26,2.04,.09,.13)
       continue
      }
-     const width=tower?.65:span/bays*.64
+     const width=tower?.65:level?span/bays*.64:min(span/bays*.64,2*(abs(u)-1.08))
      panel('#243449',u,.03,z,width+.14,.08,1.64)
      material=13;panel((idx+j+level)%7?'#87cde2':'#ffe29b',u,.08,z,width,.04,1.4);material=0
      panel(trim,u,.11,z-.8,width+.25,.22,.095)
@@ -3117,6 +3180,38 @@ function buildCity(){
  }
  }
  skyline=mesh()
+ function chest(open){
+  const brass=open?'#a78960':'#ffbc39',oak=open?'#554238':'#a94820'
+  box('#312b34',0,0,.125,1.07,.68,.105)
+  box(oak,0,0,.32,1,.61,.34)
+  box(brass,0,0,.49,1.05,.65,.066)
+  for(const j of [-1,1]){
+   box(brass,j*.36,0,.32,.095,.66,.38)
+   box('#42241b',0,j*.31,.32,1.01,.018,.026)
+  }
+  if(open){
+   box('#251d29',0,0,.53,.92,.53,.035)
+   box(oak,0,.31,.81,1.03,.13,.6)
+   box(brass,0,.31,1.11,1.07,.16,.072)
+   for(const j of [-1,1])box(brass,j*.38,.31,.82,.095,.155,.56)
+  }else{
+   for(let j=0;j<4;j++){
+    box(oak,0,0,.56+j*.064,1,.64-j*j*.037,.076)
+    for(const k of [-1,1])box(brass,k*.36,0,.57+j*.064,.1,.69-j*j*.037,.09)
+   }
+   for(const k of [-1,1]){
+    box(brass,0,k*.338,.48,.24,.06,.235)
+    box('#fff5a5',0,k*.375,.48,.105,.035,.13)
+   }
+   for(let j=0;j<3;j++){
+    const xx=(j-1)*.31,zz=1.02+(j%2)*.22
+    box('#fff0a5',xx,0,zz,.04,.04,.19)
+    box('#ffcb49',xx,0,zz,.15,.13,.04)
+   }
+  }
+  return mesh()
+ }
+ chestClosed=chest(false);chestOpen=chest(true)
  // The only body is the classroom mesh. The rifle pivots around its grip.
  rifleKits=colors.map(ink=>{
  const glove=(x,y,z)=>{
@@ -3201,6 +3296,10 @@ function cityView(s,p,index,n){
  gl.uniform3f(loc('lens'),2*f/W,2*f/h,0)
  scenePass(true,eye,[0,Math.round((H-y0-h)*r),gl.canvas.width,Math.round(h*r)],mirror=>{
  skyline()
+ for(const v of vaults)if(abs(v.x-eye[0])<13&&abs(v.y-eye[1])<13){
+  const draw=s.opened&(1<<v.id)?chestOpen:chestClosed
+  draw(v.x,v.y,0)
+ }
  for(const m of Object.values(s.blueprints||{})){
   if(editing?.kind===2&&m.id===editing.id)continue
   const mx=m.x-eye[0],my=m.y-eye[1]
@@ -3222,7 +3321,7 @@ function cityView(s,p,index,n){
  const self=q===p
  if(self)q={...p,x:view.x,y:view.y,z:view.z}
  const hop=q.walking&&!q.air&&!reduced?.047*abs(sin(q.stride||0)):0
- gl.uniform2f(loc('actorCenter'),q.x,q.y);gl.uniform2f(loc('duckPose'),q.z,q.crouch?.415:.65)
+ gl.uniform2f(loc('lean'),reduced?0:q.leanx||0,reduced?0:q.leany||0);gl.uniform2f(loc('actorCenter'),q.x,q.y);gl.uniform2f(loc('duckPose'),q.z,q.crouch?.415:.65)
  legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
  // Stand on the original writing tip and turn the silver clip toward the camera.
  gl.uniform2f(loc('fly'),base+.748,-PI/2)
@@ -3277,6 +3376,12 @@ function cityView(s,p,index,n){
  line(a,b,'#141e39',4);line(a,b,s.t-p.hit<.2?'#ff785b':'white',2)
  }
  drawKit(g,p,input,h,s)
+ if(s.t-p.lootTime<2.1){
+  g.save();g.textAlign='center';g.font='bold 14px Arial'
+  const span=min(W*.9,g.measureText(p.loot).width+32)
+  g.fillStyle='#102535ec';g.fillRect((W-span)/2,h*.25-19,span,30)
+  g.fillStyle='#ffe094';g.fillText(p.loot,W/2,h*.25+1,span-12);g.restore()
+ }
  g.textAlign='center';g.lineWidth=4;g.strokeStyle='#172039'
  if(!s.staging&&pit.finalist!=null&&s.t-(s.warmup||0)<4){
  g.font='bold 14px Arial';g.fillStyle='#a9ffe8';let label=players[pit.finalist].displayName+' stays in class · '+s.pair.length+' in Showdown'
