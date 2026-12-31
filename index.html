@@ -1044,7 +1044,7 @@ function hud(){let p=current();
 if(phase==='hold'){ui.innerHTML='<div class="bar bottom">'+p.name+' holds the classroom · Waiting for the Showdown winner <button onclick="pause()">Menu</button></div>';return}
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">${online?"Party":"Ⅱ"}</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
-function pause(){if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
+function pause(){freeMouse();if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 let shotContacts=new Map(),contactTime=0
 function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p)
@@ -1832,7 +1832,7 @@ function endToParty(){
  if(matchRoom.game.phase!=='end'&&!confirm('End this match for everyone and keep the party together?'))return
  matchRoom.game=matchRoom.last=null;publishRoom()
 }
-function openParty(){
+function openParty(){freeMouse();
  if(!online?.game||online.game.phase==='end')return
  drag=null;releaseKeys()
  const d=$('partyDialog')
@@ -2168,13 +2168,24 @@ function shape(m){
   cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:!!mask,hp:m.hp})
  }
  const n=editSize(m),size=3.4/n,mirror=(m.axis?-1:1)*m.sign
- if(!mask&&m.kind===1)part(0,0,0,3.4,.18,2.7)
+ // Three corner cells form a diagonal cut. Each slice participates in collision and support.
+ if(m.kind===1&&[11,38,200,416].includes(mask)){
+  const top=mask===11||mask===38,left=mask===11||mask===200
+  for(let j=0;j<12;j++){
+   const h=(j+1)*2.7/12
+   part((j-5.5)*3.4/12*mirror*(left?1:-1),0,top?0:2.7-h,3.4/12,.18,h)
+  }
+ }
+ else if(!mask&&m.kind===1)part(0,0,0,3.4,.18,2.7)
  else if(!mask&&m.kind===3)part(0,0,0,3.4,3.4,.14)
  else if(!mask&&m.kind===4)for(let j=0;j<5;j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
  else for(let i=0;i<n*n;i++){
   if(mask&(1<<i))continue
   const col=i%n,row=Math.floor(i/n),a=(col-(n-1)/2)*size*mirror,b=(.5-row)*size*m.sign
-  if(m.kind===1)part(a,0,(2-row)*.9,size,.18,.9)
+  if(m.kind===1){
+   const door=row===0&&(mask&(8<<col))&&(mask&(64<<col))
+   part(a,0,(2-row)*.9+(door?.12:0),size,.18,door?.78:.9)
+  }
   if(m.kind===3)part(a,b,0,size,size,.14)
   if(m.kind===2)for(let j=0;j<4;j++)part(a,b+(j-1.5)*.425*m.sign,0,size,.425,(5-4*row+j)*.3375)
   if(m.kind===4)for(let j=0;j<5;j++){const l=1.7-j*.325;part(Math.sign(a)*l/2,Math.sign(b)*l/2,j*.31,l,l,.31)}
@@ -2231,7 +2242,8 @@ function editBuild(s,p,id,mask){
 }
 
 function choosePiece(u,type){
- u.selected=type;u.build=u.fire=u.tap=u.placing=0
+ const chain=type&&u.placing&&prefs.turbo
+ u.selected=type;u.fire=u.tap=0;u.placing=chain?1:0;u.build=chain?type:0
  keyMap.Mouse0=false
  const trigger=u.area?.querySelector('[data-cmd="fire"]')
  if(trigger)trigger.textContent=type?'PLACE':'FIRE'
@@ -2252,7 +2264,7 @@ function ghostBuild(s,p,u,g,screen,h){
  }
  }
  g.textAlign='center';g.textBaseline='middle';g.font='bold 13px Arial'
- const label=!p.stock?'Out of materials':!allowed?'Blocked':u.area.dataset.second==='1'?'Enter to place':'Click or tap PLACE'
+ const label=!p.stock?'Out of materials':!allowed?'Blocked':u.area.dataset.second==='1'?'Enter to place':document.pointerLockElement===u.area?'Left click to place':'Click or tap PLACE'
  const caption=pieces[u.selected].toUpperCase()+'  ·  '+label+'  ·  Esc to cancel'
  const w=min(336,W-12),y=h*.65
  g.fillStyle='#08162bdd';g.fillRect((W-w)/2,y-14,w,28);g.fillStyle=allowed?'#96fcff':'#ffab90';g.fillText(caption,W/2,y,w-10)
@@ -2264,7 +2276,7 @@ function cityBuild(s,p,type){
  const {m,cells,allowed}=buildPlan(s,p,type)
  if(!allowed){p.lastEdit=s.t;p.buildNote='Placement blocked';return}
  s.counter=m.id;s.blueprints??={};s.blueprints[m.id]=m;s.walls.push(...cells)
- p.stock--;p.buildCD=.16
+ p.stock--;p.buildCD=.105
 }
 function buildPlan(s,p,type){
  let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
@@ -2296,7 +2308,7 @@ function renderPiece(o){
  const amount=Math.ceil(L/.335),unit=L/amount
  for(let i=0;i<amount;i++)board(['#c18764','#bc7552','#d09065','#b96f4d'][i%4],-L/2+(i+.5)*unit,0,h/2,unit-.009,D,h)
  material=0
- if(wall){
+ if(wall&&L>.4){
  for(const j of [-1,1]){
  board('#965439',j*(L-.085)/2,0,h/2,.096,D+.046,h)
  board('#dc9566',0,0,h/2+j*(h-.105)/2,L,D+.055,.11)
@@ -2516,7 +2528,7 @@ function cityView(s,p,index,n){
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
- if(editing){
+ if(editing&&document.pointerLockElement!==input.area){
  const m=editing,wall=m.kind===1
  const dir=m.axis?Math.sign(m.x-p.x):Math.sign(m.y-p.y)
  a=(m.axis?PI/2:0)+((dir||m.sign)<0?PI:0)
@@ -2554,7 +2566,7 @@ function cityView(s,p,index,n){
  kit.sleeve(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),-yaw)
  }
  gl.uniform2f(loc('fly'),base+.908,pitch)
- if(editing&&q===p){
+ if((editing||input?.selected)&&q===p){
  if(!planModel){box('#1159a3',0,0,0,.87,.032,.56)
  for(let i=-3;i<=3;i++)box('#84e8ff',i*.13,0,0,.012,.04,.52)
  for(let j=-2;j<=2;j++)box('#84e8ff',0,0,j*.12,.83,.04,.012)
@@ -2629,7 +2641,7 @@ function releaseKeys(){
  keyMap={}
  for(const u of pad)if(u)Object.assign(u,{placing:0,x:0,y:0,fire:0,jump:0,build:0,held:0,tap:0,ads:0})
 }
-function settings(page='Aim'){
+function settings(page='Aim'){freeMouse();
  const d=$('options')
  releaseKeys();capture='';drag=sideDrag=null
  const slider=(k,label,a=0,b=100)=>'<label>'+label+'<output id="val'+k+'">'+prefs[k]+'%</output><input data-setting="'+k+'" type="range" min="'+a+'" max="'+b+'" step="5" value="'+prefs[k]+'"></label>'
@@ -2689,11 +2701,12 @@ function editPanel(p,area){
  box.innerHTML='<div class="editRow"><button>Cancel</button><button>Reset</button><button>'+esc(key)+' Confirm</button></div>'
  const ed=u.editing={id:m.id,mask:m.mask||0,poly:[],hover:-1}
  let pointer=null,cut=true,last=null
- const close=()=>{box.remove();u.editor=u.editing=u.confirm=u.cancel=null;u.held=u.build=u.fire=u.tap=u.ads=0;keyMap.Mouse0=keyMap.Mouse2=false}
+ const close=()=>{area.stopStroke=null;box.remove();u.editor=u.editing=u.confirm=u.cancel=null;u.held=u.build=u.fire=u.tap=u.ads=0;keyMap.Mouse0=keyMap.Mouse2=false}
  const apply=()=>{if(side?.mode==='city')postInput(p.i,[-5,m.id,ed.mask,0]);close()}
  const [cancel,reset,ok]=box.querySelectorAll('button')
  cancel.onclick=close;reset.onclick=()=>ed.mask=0;ok.onclick=apply
- const point=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ area.stopStroke=()=>{pointer=null}
+ const point=e=>{if(document.pointerLockElement===area)return ed.aim||[W/2,area.clientHeight/2];const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  const at=([x,y])=>ed.poly.findIndex(path=>{
   if(!path)return false
   let plus=false,minus=false
@@ -2703,11 +2716,11 @@ function editPanel(p,area){
  const paint=i=>{if(i>=0)ed.mask=cut?ed.mask|(1<<i):ed.mask&~(1<<i)}
  box.oncontextmenu=e=>e.preventDefault()
  box.onpointerdown=e=>{
-  if(e.target!==box||pointer!==null)return
+  if((e.target!==box&&document.pointerLockElement!==area)||pointer!==null)return
   if(e.button===2){ed.mask=0;return}
   if(e.pointerType==='mouse'&&'Mouse'+e.button===prefs.keys.edit){apply();return}
   last=point(e);const i=at(last);if(i<0)return
-  pointer=e.pointerId;box.setPointerCapture(pointer);cut=!(ed.mask&(1<<i));paint(i)
+  pointer=e.pointerId;if(document.pointerLockElement!==area)box.setPointerCapture(pointer);cut=!(ed.mask&(1<<i));paint(i)
  }
  box.onpointermove=e=>{
   const v=point(e);ed.hover=at(v)
@@ -2716,6 +2729,9 @@ function editPanel(p,area){
   for(let j=1;j<=steps;j++)paint(at([last[0]+dx*j/steps,last[1]+dy*j/steps]))
   last=v
  }
+ ed.track=(x,y)=>{ed.aim=[x,y];if(document.pointerLockElement===area){
+ ed.hover=at(ed.aim);if(pointer!==null)paint(ed.hover)
+ }}
  box.onpointercancel=()=>pointer=null
  box.onpointerup=e=>{if(pointer!==e.pointerId)return;box.onpointermove(e);pointer=null;if(prefs.rapid&&connectedTiles(n,ed.mask))apply()}
  for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation())
@@ -2748,10 +2764,11 @@ function buildHUD(s,p,u,g,screen,h,x,y){
    if(path.includes(null)){ed.poly.push(null);continue}
    ed.poly.push(path)
    g.beginPath();path.forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath()
-   g.fillStyle=cut?'#29344691':i===ed.hover?'#41cdf8bc':'#007cd5b5';g.fill()
+   g.fillStyle=cut?'#d6dce2eb':i===ed.hover?'#41cdf8bc':'#007cd5b5';g.fill()
    g.lineJoin='round';g.strokeStyle='#092c54d9';g.lineWidth=5;g.stroke();g.strokeStyle=ok?'#67d8ff':'#ff7751';g.lineWidth=1.5;g.stroke()
    if(cut){for(let k=0;k<2;k++){g.beginPath();g.moveTo(...path[k]);g.lineTo(...path[k+2]);g.stroke()}}
   }
+  ed.track(x,y)
   const msg=ok?key+'  Confirm    ·    Right click  Reset':'Disconnected · Confirm to break'
   g.fillStyle='#0a203ad9';g.fillRect(W/2-108,Math.max(3,h*.5-49),216,22)
   g.fillStyle=ok?'white':'#ffc391';g.fillText(msg,W/2,Math.max(3,h*.5-49)+11,209)
@@ -2770,7 +2787,7 @@ function pressCode(code){
  const p=myFighters()[0];if(!p)return
  const u=stick(p),action=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
  if(action==='edit'){if(u.area)editPanel(p,u.area);return}
- if(u.editor?.isConnected)return
+ if(u.editor?.isConnected){if(!pieces.includes(action))return;u.cancel()}
  if(pieces.includes(action)){choosePiece(u,pieces.indexOf(action));return}
  if(['jump','reload','fire'].includes(action))u[action]=1
 }
@@ -2783,7 +2800,7 @@ function controlTick(dt){
  u.a+=dt*2.7*(key(k?'KeyL':'ArrowRight')-key(k?'KeyJ':'ArrowLeft'))*(k||myFighters().length===1?1:0)
  if(k)u.b=clamp(u.b+dt*1.55*(key('KeyI')-key('KeyK')),-.95,.95)
  if(lastTx>=(hostConn?.relay?.07:.033)){
- if(u.editor?.isConnected){postInput(p.i,[0,0,u.a,u.b,0,0,0,0,0,0]);continue}
+ if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,0,k?0:down('sprint')]);u.jump=0;continue}
  const build=u.selected?(u.build||(u.placing&&prefs.turbo?u.selected:0)):0
  postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint')])
  u.jump=u.build=u.reload=u.fire=0
@@ -2792,11 +2809,11 @@ function controlTick(dt){
  if(lastTx>=(hostConn?.relay?.07:.033))lastTx=0
 }
 window.onkeyup=e=>{keyMap[e.code]=false;if(e.code==='Enter'&&side?.mode==='city'){const q=myFighters()[1];if(q)stick(q).placing=0}}
-window.onblur=releaseKeys
+window.onblur=()=>{freeMouse();releaseKeys()}
 window.onmouseup=e=>keyMap['Mouse'+e.button]=false
 window.onkeydown=e=>{
  if($('options').open||$('partyDialog').open||$('profile').open)return
- if(e.key==='Escape'){for(const u of pad)if(u){u.cancel?.();if(u.selected)choosePiece(u,0)}drag=null;sideDrag=null;return}
+ if(e.key==='Escape'){freeMouse();for(const u of pad)if(u){u.cancel?.();if(u.selected)choosePiece(u,0)}drag=null;sideDrag=null;return}
  if(!viewingSide()||side.mode!=='city'||!myFighters().length||e.ctrlKey||e.metaKey||e.altKey)return
  if(['BracketLeft','BracketRight'].includes(e.code)){
  prefs.mouse=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100);commitPrefs();return
@@ -2811,16 +2828,48 @@ window.onkeydown=e=>{
  else if(e.code==='Enter')startPlacement(stick(myFighters()[1]))
  }
 }
+// Mouse capture belongs to the active viewport only. Touch remains absolute.
+let capturedPad=null
+function captureView(el){
+ if(document.pointerLockElement||!el.requestPointerLock)return
+ try{el.requestPointerLock()?.catch(()=>{})}catch{}
+}
+function freeMouse(){
+ if(document.pointerLockElement?.dataset?.tilted)document.exitPointerLock()
+}
+document.addEventListener('pointerlockchange',()=>{
+ const el=document.pointerLockElement
+ if(capturedPad&&capturedPad!==el){
+ releaseKeys();capturedPad.clearPointers();capturedPad.stopStroke?.()
+ const btn=capturedPad.querySelector('[data-cmd=capture]');if(btn)btn.hidden=false
+ }
+ if(el?.dataset?.tilted){const btn=el.querySelector('[data-cmd=capture]');if(btn)btn.hidden=true}
+ capturedPad=el?.dataset?.tilted?el:null
+})
+function rotatePad(u,dx,dy,mouse){
+ const gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
+ u.a=(u.a+dx*.006*gain)%(2*PI)
+ u.b=clamp(u.b-dy*.004*gain*(mouse&&prefs.invert?-1:1),-.95,.95)
+}
+document.addEventListener('mousemove',e=>{
+ const el=document.pointerLockElement
+ if(el?.dataset?.tilted&&el.isConnected)rotatePad(el.padState,e.movementX,e.movementY,true)
+})
 function attachPad(el,p){
- const u=stick(p),touch={};u.area=el;u.highlight=null;if(u.selected)choosePiece(u,u.selected)
+ el.dataset.tilted='1';el.padState=stick(p)
+
+ const u=stick(p),touch={};el.clearPointers=()=>{for(const id in touch)delete touch[id]};u.area=el;u.highlight=null;if(u.selected)choosePiece(u,u.selected)
  el.oncontextmenu=e=>e.preventDefault()
  el.onmousedown=e=>e.preventDefault()
  el.onpointerdown=e=>{
+ if(document.pointerLockElement===el&&u.editor?.isConnected){u.editor.onpointerdown(e);return}
  let mode=e.target.dataset.cmd||'look'
+ if(mode==='capture'){e.preventDefault();captureView(el);return}
  if(mode==='edit'){e.preventDefault();editPanel(p,el);return}
  if(u.editor?.isConnected){e.preventDefault();return}
  if(pieces.includes(mode)){e.preventDefault();choosePiece(u,u.selected===pieces.indexOf(mode)?0:pieces.indexOf(mode));return}
  if(mode==='look'&&e.pointerType==='mouse'){
+ if(e.button===0)captureView(el)
  if(u.selected&&e.button===2){choosePiece(u,0);return}
  if(u.selected&&e.button===0)mode='place'
  else pressCode('Mouse'+e.button)
@@ -2831,22 +2880,23 @@ function attachPad(el,p){
  if(mode==='ads')u.ads=1
  if(mode==='jump'||mode==='reload')u[mode]=1
  
- el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
+ if(document.pointerLockElement!==el)el.setPointerCapture(e.pointerId);touch[e.pointerId]={mode,x:e.clientX,y:e.clientY}
  }
  el.onpointermove=e=>{
- if(u.editor?.isConnected)return
+ if(u.editor?.isConnected||document.pointerLockElement===el)return
  const t=touch[e.pointerId]
  if(t?.mode==='move'){
  u.x=clamp((e.clientX-t.x)/34,-1,1);u.y=clamp((t.y-e.clientY)/34,-1,1)
  el.querySelector('i').style.transform='translate('+u.x*26+'px,'+(-u.y*26)+'px)'
- }else if(['look','ads','fire','place'].includes(t?.mode)||!t&&e.pointerType==='mouse'&&abs(e.movementX)<150){
- const mouse=e.pointerType==='mouse',gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
- u.a+=(t?e.clientX-t.x:e.movementX)*.006*gain
- u.b=clamp(u.b-(t?e.clientY-t.y:e.movementY)*.004*gain*(mouse&&prefs.invert?-1:1),-.95,.95)
+ }else if(['look','ads','fire','place'].includes(t?.mode)||!t&&e.pointerType==='mouse'){
+ rotatePad(u,t?e.clientX-t.x:e.movementX,t?e.clientY-t.y:e.movementY,e.pointerType==='mouse')
  if(t){t.x=e.clientX;t.y=e.clientY}
  }
  }
  el.onpointerup=el.onpointercancel=e=>{
+ if(u.editor?.isConnected&&document.pointerLockElement===el){
+ if(e.type==='pointercancel')u.editor.onpointercancel();else u.editor.onpointerup(e)
+ }
  const mode=touch[e.pointerId]?.mode
  if(mode==='move'){u.x=u.y=0;el.querySelector('i').style.transform=''}
  if(mode==='fire')u.tap=0
@@ -2860,7 +2910,7 @@ function controls(s,views){
  const root=$('duelUI'),active=s?.mode==='cage'&&!s.moving&&myFighters().includes(s.pair[s.idx])
  let key=s?[s.id,s.mode,active,s.round,views.map(p=>p.i),myFighters().map(p=>p.i),following].join('/'):'' 
  if(key===duelKey)return
- duelKey=key;root.innerHTML='';sideDrag=null
+ duelKey=key;root.innerHTML='';sideDrag=null;freeMouse();
  if(!s)return
  if(following===null&&(!online||myFighters().length)){
  const leave=document.createElement('button');leave.style.cssText='position:fixed;z-index:12;right:8px;top:70px;padding:6px 10px;background:#16233bcc;color:white;font-size:12px';leave.textContent=online?'Party':'Pause'
@@ -2893,7 +2943,13 @@ function controls(s,views){
  [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
  buildBar(k)
  area.dataset.second=k?'1':'0';area.dataset.key=k?'H':shortKey(prefs.keys.edit)
-  root.append(area);attachPad(area,p)
+ if(matchMedia('(any-pointer:fine)').matches){
+ const lock=document.createElement('button')
+ lock.dataset.cmd='capture';lock.textContent='Lock mouse'
+ lock.style.cssText='position:absolute;left:12px;top:68px;color:white;background:#0c203bc9;border:1px solid #88dfff;border-radius:6px;font:bold 12px Arial;padding:6px 10px'
+ area.append(lock)
+ }
+ root.append(area);attachPad(area,p)
  })
 }
 function drawLottery(s){
