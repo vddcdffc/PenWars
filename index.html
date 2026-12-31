@@ -2161,8 +2161,64 @@ function syncCity(s,g){
  s.staging=g.phase!=='hold'
  for(const i of g.pit.line)if(!g.players[i].live&&i!==g.pit.finalist&&!s.pair.some(p=>p.i===i))addFighter(s,i)
 }
-function editSize(m){return m.kind===1?3:2}
+function editSize(m){return m.kind===1||m.kind===2?3:2}
+// Local tile numbers run clockwise around the empty center.
+const cornersOfRamp=[0,2,8,6],rampEdges=[1,5,7,3]
+function stairRoute(mask){
+ if(mask<4)return []
+ const start=(mask-4)%4,step=(mask-4)&4?-1:1
+ return Array.from({length:2+Math.floor((mask-4)/8)},(_,i)=>cornersOfRamp[(start+step*i+8)%4])
+}
+function traceStair(ed,i){
+ if(i<0||i===4)return
+ const edge=rampEdges.indexOf(i)
+ if(edge>=0){
+  if(!ed.route.length){ed.mask=edge;ed.valid=true}
+  return
+ }
+ const r=ed.route,j=cornersOfRamp.indexOf(i)
+ if(r.at(-1)===i)return
+ if(r.includes(i))r.splice(r.indexOf(i)+1)
+ else{
+  if(r.length&&abs(cornersOfRamp.indexOf(r.at(-1))-j)===2)return
+  r.push(i)
+ }
+ ed.valid=r.length>=2
+ if(ed.valid){
+  const start=cornersOfRamp.indexOf(r[0])
+  ed.mask=4+start+((start+1)%4===cornersOfRamp.indexOf(r[1])?0:4)+8*(r.length-2)
+ }
+}
+function stairShape(m){
+ const cells=[],route=stairRoute(m.mask||0)
+ // Thin sloped planks with short, walkable collision slices.
+ function run(cx,cy,dx,dy,width,length,z,rise,count){
+  for(let j=0;j<count;j++){
+   const along=((j+.5)/count-.5)*length
+   const a=(cx+dx*along)*(m.axis?-1:1)*m.sign,b=-(cy+dy*along)*m.sign
+   const rx=(m.axis?-dy:dx)*m.sign,ry=(m.axis?-dx:-dy)*m.sign
+   const step=rise/count,thick=.085
+   cells.push({id:m.id,owner:m.owner,kind:2,hp:m.hp,edit:!!m.mask,
+    x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z+j*step-thick,
+    w:rx?length/count:width,d:ry?length/count:width,h:step+thick,rx,ry,rise:step})
+  }
+ }
+ if(!route.length){
+  const d=m.mask||0
+  run(0,0,[0,1,0,-1][d],[-1,0,1,0][d],3.4,3.4,0,2.7,8)
+ }else{
+  const pts=route.map(i=>[(i%3-1)*.85,(Math.floor(i/3)-1)*.85])
+  const flight=(i,k,z)=>{const [x,y]=pts[i],[a,b]=pts[k],dx=(a-x)/1.7,dy=(b-y)/1.7
+   run(x,y,dx,dy,1.7,1.7,z,1.35,4)}
+  flight(0,1,0)
+  for(let i=1;i<pts.length-1;i++)run(...pts[i],0,1,1.7,1.7,1.35,0,1)
+  const last=pts.length-1,[x,y]=pts[last],[a,b]=pts[last-1]
+  run(x,y,(x-a)/1.7,(y-b)/1.7,1.7,1.7,1.35,1.35,4)
+ }
+ return cells
+}
 function shape(m){
+ if(m.kind===2)return stairShape(m)
  const cells=[],mask=m.mask||0
  function part(a,b,z,w,d,h){
   cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:!!mask,hp:m.hp})
@@ -2173,21 +2229,21 @@ function shape(m){
   const top=mask===11||mask===38,left=mask===11||mask===200
   for(let j=0;j<12;j++){
    const h=(j+1)*2.7/12
-   part((j-5.5)*3.4/12*mirror*(left?1:-1),0,top?0:2.7-h,3.4/12,.18,h)
+   part((j-5.5)*3.4/12*mirror*(left?1:-1),0,top?0:2.7-h,3.4/12,.09,h)
   }
  }
- else if(!mask&&m.kind===1)part(0,0,0,3.4,.18,2.7)
- else if(!mask&&m.kind===3)part(0,0,0,3.4,3.4,.14)
+ else if(!mask&&m.kind===1)part(0,0,0,3.4,.09,2.7)
+ else if(!mask&&m.kind===3)part(0,0,0,3.4,3.4,.085)
  else if(!mask&&m.kind===4)for(let j=0;j<5;j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
  else for(let i=0;i<n*n;i++){
   if(mask&(1<<i))continue
   const col=i%n,row=Math.floor(i/n),a=(col-(n-1)/2)*size*mirror,b=(.5-row)*size*m.sign
   if(m.kind===1){
    const door=row===0&&(mask&(8<<col))&&(mask&(64<<col))
-   part(a,0,(2-row)*.9+(door?.12:0),size,.18,door?.78:.9)
+   part(a,0,(2-row)*.9+(door?.12:0),size,.09,door?.78:.9)
   }
-  if(m.kind===3)part(a,b,0,size,size,.14)
-  if(m.kind===2)for(let j=0;j<4;j++)part(a,b+(j-1.5)*.425*m.sign,0,size,.425,(5-4*row+j)*.3375)
+  if(m.kind===3)part(a,b,0,size,size,.085)
+
   if(m.kind===4)for(let j=0;j<5;j++){const l=1.7-j*.325;part(Math.sign(a)*l/2,Math.sign(b)*l/2,j*.31,l,l,.31)}
  }
  return cells
@@ -2230,9 +2286,9 @@ function targetBuild(s,p){
 }
 function editBuild(s,p,id,mask){
  const m=s.blueprints?.[id]
- if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=2**(editSize(m)**2)||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||s.t-(p.lastEdit??-1)<.09)return
+ if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=(m.kind===2?28:2**(editSize(m)**2))||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||s.t-(p.lastEdit??-1)<.09)return
  p.lastEdit=s.t
- const parts=connectedTiles(editSize(m),mask)?shape({...m,mask}):[]
+ const parts=(m.kind===2||connectedTiles(editSize(m),mask))?shape({...m,mask}):[]
  if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+1.8&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
  s.walls=s.walls.filter(w=>w.id!==id).concat(parts)
  if(!parts.length)delete s.blueprints[id]
@@ -2257,7 +2313,11 @@ function ghostBuild(s,p,u,g,screen,h){
  g.strokeStyle=allowed?'#98fbff':'#ff9879';g.lineWidth=1.6
  g.fillStyle=allowed?'#03bafa40':'#ff473336'
  for(const o of cells){
- const v=Array.from({length:8},(_,i)=>screen([o.x+(i&1?1:-1)*o.w/2,o.y+(i&2?1:-1)*o.d/2,o.z+(i&4?o.h:0)]))
+ const v=Array.from({length:8},(_,i)=>{
+ const a=i&1?1:-1,b=i&2?1:-1
+ const incline=o.kind===2&&a*o.rx+b*o.ry>0?o.rise:0
+ return screen([o.x+a*o.w/2,o.y+b*o.d/2,o.z+incline+(i&4?o.h-(o.rise||0):0)])
+ })
  for(const seq of ['4576','0154','2376','0264','1375']){
  const corners=Array.from(seq,k=>v[k]);if(corners.includes(null))continue
  g.beginPath();corners.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()
@@ -2285,7 +2345,7 @@ function buildPlan(s,p,type){
  let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/2.7)*2.7)
- if(type===3)z-=.135
+ if(type===3)z-=.08
  const m={id:s.counter+1,x,y,z,sign,axis,kind:type,edit:false,hp:140,maxHP:140,owner:p.i}
  const cells=shape(m)
  let allowed=!!p.stock&&s.walls.length+cells.length<=220&&abs(x)<=28&&abs(y)<=28
@@ -2299,10 +2359,24 @@ function buildPlan(s,p,type){
 }
 let planModel;const builtModels=new Map()
 function renderPiece(o){
- const key=[o.kind,o.w,o.d,o.h,o.edit].join('/')
+ const key=[o.kind,o.w.toFixed(4),o.d.toFixed(4),o.h.toFixed(4),o.edit,o.rx,o.ry,o.rise].join('/')
  if(!builtModels.has(key)){
  let {w,d,h}=o
  material=12
+ if(o.kind===2){
+ const width=o.rx?d:w,len=o.rx?w:d
+ function plank(color,across,span,depth,drop){
+  const pts=Array.from({length:8},(_,i)=>{
+   const a=(i&1?1:-1)*(len/2),b=across+(i&2?1:-1)*span/2
+   return [a*o.rx-b*o.ry,a*o.ry+b*o.rx,h-drop-(i&1?0:o.rise)-(i&4?0:depth)]
+  })
+  ;['0132','4576','0154','2376','0264','1375'].forEach((seq,i)=>face(color,[.58,1,.83,.8,.91,.71][i],...[...seq].map(j=>pts[j])))
+ }
+ const count=Math.round(width/.34)
+ for(let i=0;i<count;i++)plank(['#d49369','#c37d55','#d28a60'][i%3],((i+.5)/count-.5)*width,width/count-.007,.065,0)
+ for(let j of [-1,1])plank('#955033',j*(width-.09)/2,.09,.04,.062)
+ material=0
+ }else{
  const wall=o.kind===1,swap=w<d,L=swap?d:w,D=swap?w:d
  const board=(ink,x,y,z,l,t,h)=>swap?box(ink,y,x,z,t,l,h):box(ink,x,y,z,l,t,h)
  const amount=Math.ceil(L/.335),unit=L/amount
@@ -2316,6 +2390,7 @@ function renderPiece(o){
  face('#935438',1,...corners)
  }
  }else for(const j of [-1,1])board('#955033',j*(L-.06)/2,0,h-.028,.062,D,.064)
+ }
   builtModels.set(key,mesh())
  }
  gl.uniform2f(loc('fly'),o.z,0);builtModels.get(key)(o.x,o.y)
@@ -2528,22 +2603,22 @@ function cityView(s,p,index,n){
  for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
- if(editing&&document.pointerLockElement!==input.area){
+ if(editing&&(editing.kind===2||document.pointerLockElement!==input.area)){
  const m=editing,wall=m.kind===1
  const dir=m.axis?Math.sign(m.x-p.x):Math.sign(m.y-p.y)
  a=(m.axis?PI/2:0)+((dir||m.sign)<0?PI:0)
- b=wall?-.055:m.kind===2&&dir===m.sign?-.56:-1.15
+ b=wall?-.055:m.kind===2?-.87:-1.15
  dx=sin(a);dy=cos(a);c=cos(b);z=sin(b)
  back=wall?4.6:6.4;off=0
- const focus=m.kind===3?.14:m.kind===4?.65:1.35
+ const focus=m.kind===2?.045:m.kind===3?.085:m.kind===4?.65:1.35
  eye=[m.x-dx*back*c,m.y-dy*back*c,m.z+focus-back*z]
- f=back*min(W*.25,h*(wall?.255:.17))
+ f=back*min(W*(m.kind===2?.225:.25),h*(wall?.255:m.kind===2?.245:.17))
  }
  gl.uniform1f(loc('city'),1);gl.uniform3f(loc('eye'),...eye)
  gl.uniform2f(loc('viewAxis'),dy,dx);gl.uniform4f(loc('cam'),0,-z,c,0)
  gl.uniform3f(loc('lens'),2*f/W,2*f/h,0)
  skyline()
- for(let o of s.walls)renderPiece(o)
+ for(let o of s.walls)if(editing?.kind!==2||o.id!==editing.id)renderPiece(o)
  gl.uniform2f(loc('fly'),0,0)
  for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
  for(let q of s.pair){
@@ -2582,7 +2657,7 @@ function cityView(s,p,index,n){
  let d=(dx*x+dy*y)*c+z*v
  return d>.06?[W/2+f*(dy*x-dx*y)/d,h/2-f*(v*c-(dx*x+dy*y)*z)/d]:null
  }
- if(!gpu)simpleCity(s,p,g,screen,h);for(let ray of s.rays)if(ray.i===p.i){
+ if(!gpu)simpleCity(editing?.kind===2?{...s,walls:s.walls.filter(o=>o.id!==editing.id)}:s,p,g,screen,h);for(let ray of s.rays)if(ray.i===p.i){
  let u=screen(ray.start),v=screen(ray.end)
  if(u&&v)line(u,v,'#fff3a1',2)
  }
@@ -2590,6 +2665,7 @@ function cityView(s,p,index,n){
  if(outside||s.t-p.hurt<.18){g.fillStyle=outside?'#992dfa4d':'#ff103048';g.fillRect(0,0,W,h)}
  radar(s,p,g,h,screen);let distance=min(86,...obs.map(o=>rayBox(...center,dx*c,dy*c,z,o)))
  let x=W/2-off*f/(back+distance),y=h/2
+ if(editing?.kind===2&&input.editing.aim)[x,y]=input.editing.aim
  buildHUD(s,p,input,g,screen,h,x,y)
  for(let j of [-1,1])for(let k of [0,1]){
  let a=[x+j*k*5,y+j*(1-k)*5],b=[x+j*k*13,y+j*(1-k)*13]
@@ -2648,7 +2724,7 @@ function settings(page='Aim'){freeMouse();
  const toggle=(k,label)=>'<label>'+label+'<input type="checkbox" data-setting="'+k+'" '+(prefs[k]?'checked':'')+'></label>'
  const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
  const pages={
- Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Turbo editing')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your rifle. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. Turbo applies connected edits on release. Otherwise press Confirm or Edit again. Detached pieces break.</p>',
+ Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your rifle. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
  Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+k+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
  Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
@@ -2699,12 +2775,14 @@ function editPanel(p,area){
  const n=editSize(m),box=document.createElement('div'),key=area.dataset.key
  box.className='editSurface'
  box.innerHTML='<div class="editRow"><button>Cancel</button><button>Reset</button><button>'+esc(key)+' Confirm</button></div>'
- const ed=u.editing={id:m.id,mask:m.mask||0,poly:[],hover:-1}
+ const stair=m.kind===2
+ const ed=u.editing={id:m.id,mask:m.mask||0,poly:[],hover:-1,stair,route:stair?stairRoute(m.mask||0):[],valid:true}
+ const resetEdit=()=>{ed.mask=0;ed.route=[];ed.valid=true}
  let pointer=null,cut=true,last=null
  const close=()=>{area.stopStroke=null;box.remove();u.editor=u.editing=u.confirm=u.cancel=null;u.held=u.build=u.fire=u.tap=u.ads=0;keyMap.Mouse0=keyMap.Mouse2=false}
- const apply=()=>{if(side?.mode==='city')postInput(p.i,[-5,m.id,ed.mask,0]);close()}
+ const apply=()=>{if(!ed.valid)return;if(side?.mode==='city')postInput(p.i,[-5,m.id,ed.mask,0]);close()}
  const [cancel,reset,ok]=box.querySelectorAll('button')
- cancel.onclick=close;reset.onclick=()=>ed.mask=0;ok.onclick=apply
+ cancel.onclick=close;reset.onclick=resetEdit;ok.onclick=apply
  area.stopStroke=()=>{pointer=null}
  const point=e=>{if(document.pointerLockElement===area)return ed.aim||[W/2,area.clientHeight/2];const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  const at=([x,y])=>ed.poly.findIndex(path=>{
@@ -2713,13 +2791,14 @@ function editPanel(p,area){
   for(let j=0;j<4;j++){let [a,b]=path[j],[c,d]=path[(j+1)%4],v=(c-a)*(y-b)-(d-b)*(x-a);if(v>0)plus=true;if(v<0)minus=true}
   return plus!==minus
  })
- const paint=i=>{if(i>=0)ed.mask=cut?ed.mask|(1<<i):ed.mask&~(1<<i)}
+ const paint=i=>{if(stair)return traceStair(ed,i);if(i>=0)ed.mask=cut?ed.mask|(1<<i):ed.mask&~(1<<i)}
  box.oncontextmenu=e=>e.preventDefault()
  box.onpointerdown=e=>{
   if((e.target!==box&&document.pointerLockElement!==area)||pointer!==null)return
-  if(e.button===2){ed.mask=0;return}
+  if(e.button===2){resetEdit();return}
   if(e.pointerType==='mouse'&&'Mouse'+e.button===prefs.keys.edit){apply();return}
   last=point(e);const i=at(last);if(i<0)return
+  if(stair)ed.route=[]
   pointer=e.pointerId;if(document.pointerLockElement!==area)box.setPointerCapture(pointer);cut=!(ed.mask&(1<<i));paint(i)
  }
  box.onpointermove=e=>{
@@ -2730,10 +2809,10 @@ function editPanel(p,area){
   last=v
  }
  ed.track=(x,y)=>{ed.aim=[x,y];if(document.pointerLockElement===area){
- ed.hover=at(ed.aim);if(pointer!==null)paint(ed.hover)
+ ed.hover=at(ed.aim);if(pointer!==null){paint(ed.hover);last=ed.aim}
  }}
  box.onpointercancel=()=>pointer=null
- box.onpointerup=e=>{if(pointer!==e.pointerId)return;box.onpointermove(e);pointer=null;if(prefs.rapid&&connectedTiles(n,ed.mask))apply()}
+ box.onpointerup=e=>{if(pointer!==e.pointerId)return;box.onpointermove(e);pointer=null;if(prefs.rapid&&(stair?ed.valid:connectedTiles(n,ed.mask)))apply()}
  for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation())
  u.editor=box;u.confirm=apply;u.cancel=close;u.held=u.build=u.fire=u.tap=u.ads=u.x=u.y=0
  area.append(box)
@@ -2741,7 +2820,7 @@ function editPanel(p,area){
 function editPoint(m,col,row){
  const lateral=(col-.5)*3.4*(m.axis?-1:1)*m.sign
  const forward=m.kind===1?0:(.5-row)*3.4*m.sign
- const height=m.kind===1||m.kind===2?(1-row)*2.7:m.kind===3?.14:1.55*(1-2*max(abs(col-.5),abs(row-.5)))
+ const height=m.kind===1?(1-row)*2.7:m.kind===2?.045:m.kind===3?.085:1.55*(1-2*max(abs(col-.5),abs(row-.5)))
  return [m.x+(m.axis?forward:lateral),m.y+(m.axis?lateral:forward),m.z+height]
 }
 function buildHUD(s,p,u,g,screen,h,x,y){
@@ -2756,22 +2835,44 @@ function buildHUD(s,p,u,g,screen,h,x,y){
  const key=u.area.dataset.key
  g.save();g.textAlign='center';g.textBaseline='middle';g.font='bold 13px Arial'
  if(ed){
-  const n=editSize(m),ok=connectedTiles(n,ed.mask)
+  const n=editSize(m),ok=ed.stair?ed.valid:connectedTiles(n,ed.mask)
+  const bounds=ed.stair?[0,.39,.61,1]:Array.from({length:n+1},(_,i)=>i/n)
+  const route=ed.route
   ed.poly=[]
   for(let i=0;i<n*n;i++){
-   const col=i%n,row=Math.floor(i/n),cut=ed.mask&(1<<i)
-   const path=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>screen(editPoint(m,(col+a)/n,(row+b)/n)))
+   if(ed.stair&&i===4){ed.poly.push(null);continue}
+   const col=i%n,row=Math.floor(i/n),cut=!ed.stair&&(ed.mask&(1<<i))
+   const path=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>screen(editPoint(m,bounds[col+a],bounds[row+b])))
    if(path.includes(null)){ed.poly.push(null);continue}
    ed.poly.push(path)
    g.beginPath();path.forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath()
-   g.fillStyle=cut?'#d6dce2eb':i===ed.hover?'#41cdf8bc':'#007cd5b5';g.fill()
-   g.lineJoin='round';g.strokeStyle='#092c54d9';g.lineWidth=5;g.stroke();g.strokeStyle=ok?'#67d8ff':'#ff7751';g.lineWidth=1.5;g.stroke()
+   const chosen=ed.stair&&(route.includes(i)||(!route.length&&rampEdges[ed.mask]===i))
+   g.fillStyle=chosen?'#51c9ffed':ed.stair&&ed.hover!==i?'#007edbef':cut?'#d6dce2eb':i===ed.hover?'#41cdf8bc':'#007cd5b5';g.fill()
+   g.lineJoin='round';g.strokeStyle='#092c54d9';g.lineWidth=5;g.stroke();g.strokeStyle=ed.stair?'#e8fcff':ok?'#67d8ff':'#ff7751';g.lineWidth=ed.stair?3:1.5;g.stroke()
    if(cut){for(let k=0;k<2;k++){g.beginPath();g.moveTo(...path[k]);g.lineTo(...path[k+2]);g.stroke()}}
   }
   ed.track(x,y)
-  const msg=ok?key+'  Confirm    ·    Right click  Reset':'Disconnected · Confirm to break'
-  g.fillStyle='#0a203ad9';g.fillRect(W/2-108,Math.max(3,h*.5-49),216,22)
-  g.fillStyle=ok?'white':'#ffc391';g.fillText(msg,W/2,Math.max(3,h*.5-49)+11,209)
+  if(ed.stair){
+   const center=i=>ed.poly[i]?.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0])
+   function arrow(a,b,active){
+    if(!a||!b)return
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=hypot(dx,dy)
+    g.save();g.translate(...b);g.rotate(Math.atan2(dy,dx))
+    const r=min(17,len*.35,h*.027)
+    g.beginPath();g.moveTo(r,0);g.lineTo(-r,-r);g.lineTo(-r*.45,0);g.lineTo(-r,r);g.closePath()
+    g.fillStyle=active?'#fff':'#b7e7ff99';g.fill();g.restore()
+   }
+   const origin=screen(editPoint(m,.5,.5))
+   rampEdges.forEach((v,j)=>arrow(origin,center(v),!route.length&&ed.mask===j))
+   for(let j=1;j<route.length;j++){
+    const a=center(route[j-1]),b=center(route[j]);if(!a||!b)continue
+    g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineWidth=5;g.strokeStyle='#fff';g.stroke();arrow(a,b,true)
+   }
+  }
+  const msg=!ok?(ed.stair?'Drag to an adjacent corner':'Disconnected - Confirm to break'):(prefs.rapid?'Release to confirm  /  ':'')+key+' Confirm   /   Right click Reset'
+  const ty=ed.stair?max(36,h*.17):max(14,h*.5-38),tw=min(W-18,Math.ceil(g.measureText(msg).width)+24)
+  g.fillStyle='#0a203ad9';g.fillRect(W/2-tw/2,ty-12,tw,24)
+  g.fillStyle=ok?'white':'#ffc391';g.fillText(msg,W/2,ty,tw-10)
  }else{
   let width=min(176,W*.4),left=x-width/2,top=y-59
   g.fillStyle='#10202fdd';g.fillRect(left-2,top-2,width+4,18)
@@ -2847,6 +2948,11 @@ document.addEventListener('pointerlockchange',()=>{
  capturedPad=el?.dataset?.tilted?el:null
 })
 function rotatePad(u,dx,dy,mouse){
+ if(mouse&&u.editing?.stair&&document.pointerLockElement===u.area){
+  const ed=u.editing,h=u.area.clientHeight
+  const [x,y]=ed.aim||[W/2,h/2]
+  ed.track(clamp(x+dx,0,W),clamp(y+dy,0,h));return
+ }
  const gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
  u.a=(u.a+dx*.006*gain)%(2*PI)
  u.b=clamp(u.b-dy*.004*gain*(mouse&&prefs.invert?-1:1),-.95,.95)
