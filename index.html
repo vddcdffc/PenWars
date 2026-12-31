@@ -245,7 +245,10 @@ function simpleCity(s,p,g,screen,h){
 
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform float radiusFX;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);p.z-=(p.z-duckPose.x)*duckPose.y;if(radiusFX>0.)p.xy*=radiusFX;world=vec4(p,mat);if(mirrorPass>.5)p.z=-p.z-.04*city;p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_PointSize=clamp((19.+44.*(mat-14.))/max(1.,d),1.5,13.);gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;attribute float mat;uniform float mirrorPass;uniform float radiusFX;uniform vec2 actorCenter;uniform vec2 duckPose;uniform float zoom;varying vec4 world;varying vec3 local;uniform vec4 cam,obj;uniform vec3 eye;uniform float city;uniform vec2 viewAxis;uniform vec2 fly;uniform vec3 lens;varying vec3 v;void main(){local=pos;float h=pos.z-.112;float ax=pos.x*cos(fly.y)-h*sin(fly.y);vec3 p=vec3(ax*obj.z-pos.y*obj.w+obj.x,ax*obj.w+pos.y*obj.z+obj.y,.112+fly.x+pos.x*sin(fly.y)+h*cos(fly.y));p=(p-vec3(obj.xy,0.0))*(1.0+zoom)+vec3(obj.xy,0.0);if(duckPose.y>0.){
+ p.xy=actorCenter+(p.xy-actorCenter)*.65;
+ p.z=duckPose.x+(p.z-duckPose.x)*duckPose.y;
+}if(radiusFX>0.)p.xy*=radiusFX;world=vec4(p,mat);if(mirrorPass>.5)p.z=-p.z-.04*city;p-=eye;p.xy=vec2(dot(p.xy,vec2(viewAxis.x,-viewAxis.y)),dot(p.xy,viewAxis.yx));float d=cam.x+p.y*cam.z-p.z*cam.y;gl_PointSize=clamp((19.+44.*(mat-14.))/max(1.,d),1.5,13.);gl_Position=vec4(p.x*lens.x+d*lens.z,(p.y*cam.y+p.z*cam.z)*lens.y+d*cam.w,mix(1.05*d-2.0,1.001*d-.12,city),d);v=mix(col,vec3(.79,.76,.93),city*smoothstep(14.,58.,d));}`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 v;
 varying vec4 world;
@@ -2397,7 +2400,7 @@ function combat(s,p,u,obs,dt,active){
  p.lastFire=s.t;p.cd=bot?.38:item.rate
  if(item.cap)p.mag[k]--
  const origin=[p.x,p.y,p.z+eyeHeight(p)]
- const targets=obs.concat(s.pair.filter(t=>t!==p&&t.hp>0).map(t=>({...t,h:t.crouch?1.5:2.35,w:.95,d:.95,enemy:t})))
+ const targets=obs.concat(s.pair.filter(t=>t!==p&&t.hp>0).map(t=>({...t,h:bodyHeight(t),w:.53,d:.53,enemy:t})))
  const hits=new Map(),count=k===3?9:1
  for(let j=0;j<count;j++){
   const spread=k===3?(j?(p.aim?.055:.08):0):k===4?(p.aim?.009:.022):0
@@ -2416,7 +2419,7 @@ function combat(s,p,u,obs,dt,active){
     hits.set(key,(hits.get(key)||0)+(target.enemy?Math.round((bot?12:item.damage)*fall):item.wood))
    }
   }
-  if(k!==1&&j%2===0)s.rays.push({i:p.i,t:s.t,start:[p.x-.345*cos(p.a)+.76*v[0],p.y+.345*sin(p.a)+.76*v[1],p.z+(p.crouch?.73:1.14)+.76*v[2]],end:origin.map((a,i)=>a+dist*v[i])})
+  if(k!==1&&j%2===0)s.rays.push({i:p.i,t:s.t,start:[p.x-.224*cos(p.a)+.49*v[0],p.y+.224*sin(p.a)+.49*v[1],p.z+(p.crouch?.52:.83)+.49*v[2]],end:origin.map((a,i)=>a+dist*v[i])})
  }
  for(const [victim,damage] of hits){
   if(victim.kind){
@@ -2432,7 +2435,7 @@ function combat(s,p,u,obs,dt,active){
   victim.hp=max(0,victim.hp-amount+shield);victim.hurt=s.t;p.hit=s.t
   const ko=victim.hp<=0,heal=ko?min(50,100-p.hp):0
   if(ko){p.kills++;p.hp+=heal;p.stock=min(60,p.stock+8)}
-  s.damage.push({by:p.i,t:s.t,value:amount,shield,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+(victim.crouch?1.6:2.45)]})
+  s.damage.push({by:p.i,t:s.t,value:amount,shield,ko,heal:Math.round(heal),pos:[victim.x,victim.y,victim.z+bodyHeight(victim)+.18]})
  }
 }
 function equipSlot(u,k){
@@ -2655,7 +2658,10 @@ function shape(m){
   const col=i%n,row=Math.floor(i/n),a=(col-(n-1)/2)*size*mirror,b=(.5-row)*size*m.sign
   if(m.kind===1){
    const door=row===0&&(mask&(8<<col))&&(mask&(64<<col))
-   part(a,0,(2-row)*.9+(door?.12:0),size,.09,door?.78:.9)
+   // Set the jambs back only beside a full two-cell door.
+   const gap=j=>row>0&&j>=0&&j<3&&(mask&(8<<j))&&(mask&(64<<j))?.095:0
+   const left=gap(col-1),right=gap(col+1)
+   part(a+mirror*(left-right)/2,0,(2-row)*.9+(door?.12:0),size-left-right,.09,door?.78:.9)
   }
   if(m.kind===3)part(a,b,0,size,size,.085)
 
@@ -2704,7 +2710,7 @@ function editBuild(s,p,id,mask){
  if(!m||!p||p.hp<=0||p.air||m.owner!==p.i||!Number.isInteger(mask)||mask<0||mask>=(m.kind===2?28:2**(editSize(m)**2))||hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8||mask!==0&&s.t-(p.lastEdit??-1)<.025)return
  p.lastEdit=s.t
  const parts=(m.kind===2||connectedTiles(editSize(m),mask))?shape({...m,mask}):[]
- if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,.32)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
+ if(parts.some(w=>s.pair.some(q=>q.hp>0&&overlap(w,q.x,q.y,penRadius)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))){p.buildNote='Blocked by a pen';return}
  s.walls=s.walls.filter(w=>w.id!==id).concat(parts)
  if(!parts.length)delete s.blueprints[id]
  else Object.assign(m,{mask,edit:!!mask})
@@ -2802,22 +2808,22 @@ function buildPlan(s,p,type){
  }
  let setback=null,lift=null
  for(const q of s.pair){
-  if(q.hp<=0||!cells.some(w=>overlap(w,q.x,q.y,.34)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))continue
+  if(q.hp<=0||!cells.some(w=>overlap(w,q.x,q.y,penRadius)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))continue
   if(downRamp&&q.i===p.i&&p.z>=z-.1){
    // Match the walking collision footprint, and never lift through a ceiling.
-   const top=max(...cells.filter(w=>overlap(w,p.x,p.y,.34)).map(w=>w.z+w.h))
+   const top=max(...cells.filter(w=>overlap(w,p.x,p.y,penRadius)).map(w=>w.z+w.h))
    const clearance=top+bodyHeight(p)
-   if(blocks.concat(s.walls).some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<clearance&&(o.z||0)+o.h>p.z+.43)
-    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&hypot(t.x-p.x,t.y-p.y)<.68&&t.z<clearance&&t.z+bodyHeight(t)>p.z))return reject('No headroom')
+   if(blocks.concat(s.walls).some(o=>overlap(o,p.x,p.y,penRadius)&&(o.z||0)<clearance&&(o.z||0)+o.h>p.z+.43)
+    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&hypot(t.x-p.x,t.y-p.y)<2*penRadius&&t.z<clearance&&t.z+bodyHeight(t)>p.z))return reject('No headroom')
    lift=top;continue
   }
   if(type!==1||q.i!==p.i)return reject('Pen in the way')
   // A wall on the lip may brush the builder. Only step inward onto clear footing.
   const a=axis?x-sign*.395:p.x,b=axis?p.y:y-sign*.395
   const obstacles=blocks.concat(s.walls)
-  if(hypot(a-p.x,b-p.y)>.51||obstacles.some(o=>overlap(o,a,b,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43)
-    ||(p.z>.43&&!obstacles.some(o=>overlap(o,a,b,.34)&&abs((o.z||0)+o.h-p.z)<.43))
-    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&abs(t.z-p.z)<1.8&&hypot(t.x-a,t.y-b)<.68))return reject('Step back')
+  if(hypot(a-p.x,b-p.y)>.51||obstacles.some(o=>overlap(o,a,b,penRadius)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43)
+    ||(p.z>.43&&!obstacles.some(o=>overlap(o,a,b,penRadius)&&abs((o.z||0)+o.h-p.z)<.43))
+    ||s.pair.some(t=>t.i!==p.i&&t.hp>0&&abs(t.z-p.z)<bodyHeight(p)&&hypot(t.x-a,t.y-b)<2*penRadius))return reject('Step back')
   setback={x:a,y:b}
  }
  return {m,cells,allowed:true,setback,lift}
@@ -2965,8 +2971,9 @@ function rayBox(x,y,z,dx,dy,dz,o){
  }
  return start
 }
-function bodyHeight(p){return p.crouch?1.16:1.8}
-function eyeHeight(p){return p.crouch?.88:1.37}
+const penRadius=.22,standHeight=1.46,duckHeight=.94
+function bodyHeight(p){return p.crouch?duckHeight:standHeight}
+function eyeHeight(p){return p.crouch?.74:1.15}
 function cityTick(s,dt){
  const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?57:max(0,52-max(0,elapsed-20)*.69)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
@@ -2992,7 +2999,7 @@ function cityTick(s,dt){
  }
  if(!u||s.t-u.at>.45)u={a:p.a,b:p.b,x:0,y:0}
  p.a=u.a;p.b=u.b;p.aim=!!u.aim
- const lowCeiling=obs.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+1.8&&(o.z||0)>p.z+1.15)
+ const lowCeiling=obs.some(o=>overlap(o,p.x,p.y,penRadius)&&(o.z||0)<p.z+standHeight&&(o.z||0)>=p.z+duckHeight-.001)
  p.crouch=!p.air&&(!!u.crouch||!!p.crouch&&lowCeiling)
  const dx=sin(p.a),dy=cos(p.a),speed=(p.air?5.5:p.crouch?2.65:u.aim?4.35:u.sprint?12:8.2)/max(1,hypot(u.x,u.y))
  const mix=1-Math.exp(-dt*(p.air?10:abs(p.vz)>.3?14:p.crouch?18:36))
@@ -3006,14 +3013,14 @@ function cityTick(s,dt){
  for(let slice=0;slice<increments;slice++){
  for(let k of ['x','y']){
  let old=p[k];p[k]=clamp(old+partTime*p['v'+k],-cityLimit,cityLimit)
- if(near.some(o=>overlap(o,p.x,p.y,.34)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
+ if(near.some(o=>overlap(o,p.x,p.y,penRadius)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
  }
  p.walking=hypot(u.x,u.y)>.1;let ground=0
- for(let o of near)if(overlap(o,p.x,p.y,.34)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
+ for(let o of near)if(overlap(o,p.x,p.y,penRadius)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
  if(!p.air&&p.z<=ground+.01)p.grounded=s.t
  if(p.jumpUntil>=s.t&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=8.8;p.grounded=-1;p.jumpUntil=-1;u.jump=0}
  p.vz=p.air?-6.6:p.vz-21*partTime;p.z+=p.vz*partTime
- if(p.vz>0)for(const o of near)if(overlap(o,p.x,p.y,.34)&&o.z>=p.z+bodyHeight(p)-p.vz*partTime&&o.z<p.z+bodyHeight(p)){p.z=o.z-bodyHeight(p);p.vz=0}
+ if(p.vz>0)for(const o of near)if(overlap(o,p.x,p.y,penRadius)&&o.z>=p.z+bodyHeight(p)-p.vz*partTime&&o.z<p.z+bodyHeight(p)){p.z=o.z-bodyHeight(p);p.vz=0}
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
  }
  if(p.air)continue
@@ -3135,8 +3142,8 @@ function cityView(s,p,index,n){
  let center=[view.x,view.y,view.z+eyeHeight(p)],back=p.air?6:3.55,obs=blocks.concat(s.walls)
  for(let o of obs)back=min(back,rayBox(...center,-dx*c,-dy*c,-z,o)-.14)
  back=max(.18,back);if(z>0)back=min(back,(center[2]-.19)/z)
- let off=min(.6,back*.22),eye=[view.x-back*dx*c+off*dy,view.y-back*dy*c-off*dx,center[2]-back*z]
- for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
+ let off=min(.4,back*.18),eye=[view.x-back*dx*c+off*dy,view.y-back*dy*c-off*dx,center[2]-back*z]
+ for(let o of obs)if(overlap(o,eye[0],eye[1],.09)&&eye[2]>(o.z||0)-.06&&eye[2]<o.h+(o.z||0)){eye[0]-=off*dy;eye[1]+=off*dx;off=0;break}
  let f=min(W*.86,h*.82)*(p.aim?1.38:1)
  const editing=input?.editor?.isConnected&&s.blueprints?.[input.editing?.id]
  if(editing&&editing.kind!==2&&document.pointerLockElement!==input.area){
@@ -3176,7 +3183,7 @@ function cityView(s,p,index,n){
  const self=q===p
  if(self)q={...p,x:view.x,y:view.y,z:view.z}
  const hop=q.walking&&!q.air&&!reduced?.047*abs(sin(q.stride||0)):0
- gl.uniform2f(loc('duckPose'),q.z,q.crouch?.36:0)
+ gl.uniform2f(loc('actorCenter'),q.x,q.y);gl.uniform2f(loc('duckPose'),q.z,q.crouch?.415:.65)
  legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
  // Stand on the original writing tip and turn the silver clip toward the camera.
  gl.uniform2f(loc('fly'),base+.748,-PI/2)
@@ -3201,7 +3208,7 @@ function cityView(s,p,index,n){
  gl.uniform2f(loc('fly'),base+1.16,-.32);planModel(q.x+.4*sin(yaw),q.y+.4*cos(yaw),-yaw)
  }else kit[[null,"axe","rifle","pump","smg","mini"][q.slot||2]](q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
  gl.uniform2f(loc('duckPose'),0,0)
- if(q.air){gl.uniform2f(loc('fly'),q.z+1.75,0);wings[q.i](q.x,q.y,-q.a)}
+ if(q.air){gl.uniform2f(loc('fly'),q.z+1.14,0);wings[q.i](q.x,q.y,-q.a)}
  }
  gl.uniform2f(loc('fly'),0,0)
  })
