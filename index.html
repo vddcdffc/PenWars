@@ -2074,7 +2074,7 @@ function duelInput(i,m){
  }else if(s.mode==='city'&&m.v.length===4&&x===-5&&Number.isSafeInteger(y)){
  editBuild(s,s.pair.find(p=>p.i===i),y,a)
  }else if(s.mode==='city'&&(m.v.length>=10&&m.v.length<=12)){
- duel.input[i]={x,y,a:a%(2*PI),b:max(-.95,min(.95,b)),fire,jump,build,reload,aim,sprint,crouch:!!crouch,slot,at:s.t}
+ duel.input[i]={x,y,a:a%(2*PI),b:max(-PI/2,min(.95,b)),fire,jump,build,reload,aim,sprint,crouch:!!crouch,slot,at:s.t}
  }
 }
 function postInput(i,v){
@@ -2828,7 +2828,7 @@ function cityView(s,p,index,n){
  gl.uniform2f(loc('fly'),0,0)
  for(let j=0;j<100;j++)ringMesh(s.zone*cos(j*.06283),s.zone*sin(j*.06283))
  for(let q of s.pair){
- if(q.hp<=0||p===q&&back<1.2)continue
+ if(q.hp<=0||p===q&&(back<1.2||b< -1.23&&!p.air&&!editing))continue
  const yaw=q===p?a:q.a,age=s.t-(q.lastFire??-5)
  const hop=q.walking&&!q.air&&!reduced?.105*abs(sin(10*s.t)):0
  gl.uniform2f(loc('duckPose'),q.z,q.crouch?.36:0)
@@ -2897,7 +2897,7 @@ function stick(p){
 }
 const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft',crouch:'KeyZ',resetBuild:'WheelDown',slot1:'Digit1',slot2:'Digit2',slot3:'Digit3',slot4:'Digit4',slot5:'Digit5'}
 const pieces=['','wall','stairs','floor','cone','edit']
-const factory={mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
+const factory={downLimit:'90',mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
 let prefs=copySettings(),capture='',bus,blastBus,mouseAim
 function copySettings(){return {...factory,keys:{...baseKeys}}}
 try{
@@ -2927,7 +2927,7 @@ function commitPrefs(){
  duelKey=''
 }
 const settingsLink='<button class="settingsLink" onclick="settings()">Settings</button>'
-function shortKey(k){return k.replace('WheelDown','Scroll down').replace('WheelUp','Scroll up').replace(/^Key|^Digit/,'').replace('Mouse0','LMB').replace('Mouse2','RMB').replace('Mouse1','MMB').replace('ShiftLeft','Shift')}
+function shortKey(k){return k.replace('ControlLeft','Left Ctrl').replace('ControlRight','Right Ctrl').replace('WheelDown','Scroll down').replace('WheelUp','Scroll up').replace(/^Key|^Digit/,'').replace('Mouse0','LMB').replace('Mouse2','RMB').replace('Mouse1','MMB').replace('ShiftLeft','Shift')}
 function releaseKeys(){
  keyMap={}
  for(const u of pad)if(u)Object.assign(u,{placing:0,duck:0,x:0,y:0,fire:0,jump:0,build:0,held:0,tap:0,ads:0})
@@ -2939,8 +2939,8 @@ function settings(page='Aim'){freeMouse();
  const toggle=(k,label)=>'<label>'+label+'<input type="checkbox" data-setting="'+k+'" '+(prefs[k]?'checked':'')+'></label>'
  const select=(k,label,values)=>'<label>'+label+'<select data-setting="'+k+'">'+values.map(v=>'<option value="'+v+'" '+(prefs[k]===v?'selected':'')+'>'+v+(k==='res'?'%':'')+'</option>').join('')+'</select></label>'
  const pages={
- Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your equipped item. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
- Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen. Hold crouch to duck. Aim at your build and scroll down to restore it with the default Reset Build binding. Right-click clears a selection in edit mode.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+(k==='resetBuild'?'Reset Build':k.startsWith('slot')?gear[+k.slice(-1)].label:k)+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
+ Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+select('downLimit','Look-down limit (degrees)',['55','75','90'])+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your equipped item. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
+ Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen. Hold crouch to duck. You can bind Left Ctrl or Right Ctrl. Browsers may reserve Ctrl+W, so start moving before holding Ctrl. Aim at your build and scroll down to restore it with the default Reset Build binding. Right-click clears a selection in edit mode.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+(k==='resetBuild'?'Reset Build':k.startsWith('slot')?gear[+k.slice(-1)].label:k)+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
  Graphics:select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+'<p>Lower resolution reduces GPU load. High adds window reflections and extra surface detail.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
  }
@@ -2966,7 +2966,7 @@ function settings(page='Aim'){freeMouse();
 }
 function bindKey(code){
  if(code==='Escape'){settings('Keys');return}
- if(!(capture==='resetBuild'&&['WheelUp','WheelDown'].includes(code))&&!/^(Key[A-Z]|Digit[0-9]|Mouse[0-4]|Space|ShiftLeft|ShiftRight|Enter|Tab|Backquote|CapsLock)$/.test(code)||['KeyW','KeyA','KeyS','KeyD'].includes(code)){$('settingStatus').textContent='Choose a letter outside WASD, a number or a mouse button.';return}
+ if(!(capture==='resetBuild'&&['WheelUp','WheelDown'].includes(code))&&!/^(Key[A-Z]|Digit[0-9]|Mouse[0-4]|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight|Enter|Tab|Backquote|CapsLock)$/.test(code)||['KeyW','KeyA','KeyS','KeyD'].includes(code)){$('settingStatus').textContent='Choose a letter outside WASD, a number or a mouse button.';return}
  const other=Object.keys(prefs.keys).find(k=>prefs.keys[k]===code)
  if(other&&other!==capture&&prefs.keys[capture].startsWith('Wheel')){$('settingStatus').textContent='That key is in use. Rebind it first.';return}
  if(other)prefs.keys[other]=prefs.keys[capture]
@@ -3119,7 +3119,7 @@ function controlTick(dt){
  const u=stick(p),key=c=>+!!keyMap[c],down=name=>key(prefs.keys[name])
  let x=u.x+key(k?'ArrowRight':'KeyD')-key(k?'ArrowLeft':'KeyA'),y=u.y+key(k?'ArrowUp':'KeyW')-key(k?'ArrowDown':'KeyS')
  u.a+=dt*2.7*(key(k?'KeyL':'ArrowRight')-key(k?'KeyJ':'ArrowLeft'))*(k||myFighters().length===1?1:0)
- if(k)u.b=clamp(u.b+dt*1.55*(key('KeyI')-key('KeyK')),-.95,.95)
+ u.b=limitPitch(u.b+(k?dt*1.55*(key('KeyI')-key('KeyK')):0))
  if(lastTx>=(hostConn?.relay?.07:.033)){
  const slot=u.slot||p.slot||2
  if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,0,k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
@@ -3136,7 +3136,11 @@ window.onmouseup=e=>keyMap['Mouse'+e.button]=false
 window.onkeydown=e=>{
  if($('options').open||$('partyDialog').open||$('profile').open)return
  if(e.key==='Escape'){freeMouse();for(const u of pad)if(u){u.cancel?.();if(u.selected)choosePiece(u,0)}drag=null;sideDrag=null;return}
- if(!viewingSide()||side.mode!=='city'||!myFighters().length||e.ctrlKey||e.metaKey||e.altKey)return
+ if(!viewingSide()||side.mode!=='city'||!myFighters().length||e.metaKey||e.altKey)return
+ const bound=Object.values(prefs.keys)
+ const gameplay=bound.includes(e.code)||['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)||e.code.startsWith('Arrow')
+ if(e.ctrlKey&&!(gameplay&&(bound.includes(e.code)&&e.code.startsWith('Control')||playingWithCtrl())))return
+ if(e.ctrlKey&&gameplay)e.preventDefault()
  if(['BracketLeft','BracketRight'].includes(e.code)){
  prefs.mouse=clamp(mouseAim+(e.code==='BracketLeft'?-10:10),20,100);commitPrefs();return
  }
@@ -3168,6 +3172,13 @@ document.addEventListener('pointerlockchange',()=>{
  if(el?.dataset?.tilted){const btn=el.querySelector('[data-cmd=capture]');if(btn)btn.hidden=true}
  capturedPad=el?.dataset?.tilted?el:null
 })
+function playingWithCtrl(){
+ return ['ControlLeft','ControlRight'].some(code=>keyMap[code]&&Object.values(prefs.keys).includes(code))
+}
+function limitPitch(b){
+ const degrees=['55','75','90'].includes(prefs.downLimit)?Number(prefs.downLimit):90
+ return clamp(b,-degrees*PI/180,.95)
+}
 function rotatePad(u,dx,dy,mouse){
  if(mouse&&u.editing?.stair&&document.pointerLockElement===u.area){
   const ed=u.editing,h=u.area.clientHeight
@@ -3176,7 +3187,7 @@ function rotatePad(u,dx,dy,mouse){
  }
  const gain=(mouse?mouseAim:prefs.touch)/100*(u.ads||keyMap[prefs.keys.aim]? .5:1)
  u.a=(u.a+dx*.006*gain)%(2*PI)
- u.b=clamp(u.b-dy*.004*gain*(mouse&&prefs.invert?-1:1),-.95,.95)
+ u.b=limitPitch(u.b-dy*.004*gain*(mouse&&prefs.invert?-1:1))
 }
 document.addEventListener('mousemove',e=>{
  const el=document.pointerLockElement
@@ -3189,7 +3200,8 @@ function attachPad(el,p){
  el.oncontextmenu=e=>e.preventDefault()
  el.onmousedown=e=>e.preventDefault()
  el.onwheel=e=>{
-  if(!e.deltaY||e.ctrlKey||e.metaKey||!side||side.mode!=='city'||paused)return
+  if(!e.deltaY||e.metaKey||!side||side.mode!=='city'||paused)return
+  if(e.ctrlKey){if(!playingWithCtrl())return;e.preventDefault()}
   if((e.deltaY>0?'WheelDown':'WheelUp')===prefs.keys.resetBuild){
    e.preventDefault()
    const live=side.pair.find(q=>q.i===p.i)
