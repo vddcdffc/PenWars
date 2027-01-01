@@ -152,7 +152,7 @@ dialog::backdrop{background:#041322b5}
 @media(max-height:460px) and (orientation:landscape){.pw header{display:flex;height:38px;gap:6px}.pw header button{flex-direction:row}.pw{--nav:38px}.pwmodes button{padding:0 8px;font-size:11px}.pwmain{gap:1vh}}
 @media(max-height:725px) and (orientation:portrait){.pwmain{top:39%;gap:6px}.pwart{top:11%;height:30%}.pw{--rail:100px}.pwlogo{font-size:6vh}.pwseason{margin:4px}.pwextra button{font-size:10px}.pwon button{font-size:12px}.pwmain .pwplay{padding:6px!important}}
 @media(prefers-reduced-motion:no-preference){.pwfloat{animation:bob08 3.2s ease-in-out infinite alternate}.pwskins article>svg:hover{transform:rotate(-12deg);transition:transform .3s}}@keyframes bob08{to{transform:translate(6px,-10px)}}
-</style>
+.partyMode{margin:12px 0;padding:12px;border-radius:13px;background:#112e58;color:#fff}.partyMode label{margin:0;font-weight:900}.partyMode select,.partyMode b{background:#ffda48;color:#0c2352;font-size:15px;padding:8px;border-radius:8px;border:none;width:55%}.partyMode p,.partyMode strong,.cupScore{display:block;font-size:13px;margin:7px 0 0;line-height:1.4;color:#e3efff}.partyMode strong{color:#ffde72}.cupScore{color:#7cffe8}.panel:has(.partyMode){width:min(470px,95vw);padding:16px}.panel:has(.partyMode) button.go:disabled{opacity:.55;cursor:default}.panel:has(.partyMode) .partyList{max-height:20vh;overflow:auto}</style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
@@ -868,7 +868,7 @@ p.reboots--;p.armed=false;fx.guards.push(p);tone(1000,.19)}
 function checkDefenses(){
 if(fx.checked)return
 fx.checked=true;fx.guards=[];fx.waiting=[]
-for(let p of live())if(p!==fx.caster&&p.reboots>0){
+for(let p of live())if(p!==fx.caster&&(arcade!==2||p.i%2!==fx.caster.i%2)&&p.reboots>0){
 if(p.armed||p.i>=humans)protect(p)
 else fx.waiting.push(p)}
 defensePrompt()}
@@ -902,7 +902,7 @@ function impact(){
 if(fx.hit)return
 fx.hit=true;ruined=true
 fx.victims=0
-for(let q of live())if(q!==fx.caster&&!fx.guards.includes(q)){q.live=false;q.outs=(q.outs||0)+1;if(!online&&!previewing)awardHunter(pit,fx.caster,q);enterPit(q);fx.victims++}
+for(let q of live())if(q!==fx.caster&&(arcade!==2||q.i%2!==fx.caster.i%2)&&!fx.guards.includes(q)){q.live=false;q.outs=(q.outs||0)+1;if(!online&&!previewing)awardHunter(pit,fx.caster,q);enterPit(q);fx.victims++}
 soundBlast()}
 function finishEvent(){
 let fired=fx.caster;fx=null
@@ -1335,7 +1335,7 @@ for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
 notice=''
 if(msg.length&&!offers.length)announce(msg.join(' · '))
 if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:pit.arriving?1.85:.8;hud()}
-function next(){pit.arriving=false;
+function next(){pit.arriving=false;if(online){phase="sync";return}
 if(arcade===2&&new Set(live().map(p=>p.i%2)).size<=1)return finish08(live()[0]?.i??-1);
 if(arcade===1&&turn>=live().at(-1)?.i)twist=(twist+1+Math.floor(Math.random()*(twists.length-1)))%twists.length;if(schedule()){if(!online)hud();return}if(live().length<=1){return finish08(live()[0]?.i??-1)}
 do{turn=(turn+1)%count}while(!current().live);ready()}
@@ -1488,7 +1488,7 @@ p.reboots--;p.armed=false;fx.guards.push(p);tone(1000,.19)}
 function checkDefenses(){
 if(fx.checked)return
 fx.checked=true;fx.guards=[];fx.waiting=[]
-for(let p of live())if(p!==fx.caster&&p.reboots>0){
+for(let p of live())if(p!==fx.caster&&(arcade!==2||p.i%2!==fx.caster.i%2)&&p.reboots>0){
 if(p.armed||p.i>=humans)protect(p)
 else fx.waiting.push(p)}
 defensePrompt()}
@@ -1509,7 +1509,7 @@ function impact(){
 if(fx.hit)return
 fx.hit=true;ruined=true
 fx.victims=0
-for(let q of live())if(q!==fx.caster&&!fx.guards.includes(q)){q.live=false;q.outs=(q.outs||0)+1;awardHunter(pit,fx.caster,q);enterPit(q);fx.victims++}
+for(let q of live())if(q!==fx.caster&&(arcade!==2||q.i%2!==fx.caster.i%2)&&!fx.guards.includes(q)){q.live=false;q.outs=(q.outs||0)+1;awardHunter(pit,fx.caster,q);enterPit(q);fx.victims++}
 soundBlast()}
 function finishEvent(){
 let fired=fx.caster;fx=null
@@ -1525,7 +1525,7 @@ if(!offers.length){turn=resumeTurn;return next()}
 turn=offers.shift();phase='offer';hud();if(turn>=humans)timer=.9}
 
 let pit
-function enterPit(p){
+function enterPit(p){if(arcade===2)return false;
  if(count<4||p.live||p.served||pit.finalist!=null||pit.line.includes(p.i))return false
  p.served=true;pit.line.push(p.i);return true
 }
@@ -1580,7 +1580,7 @@ function clutchLimit(n,p){let base=n<=2?.45:n===3?.40:n<=5?.33:.42/1.74
 return min(p?.veteran?.80:.65,base+(p?.veteran?.15:0)+(p?.bonusPoints||0)/100)}
 function remaining(p,n=live().length){let q=poly(p)
 for(let j of [0,1])for(let k of [1,-1]){let out=[]
-q.forEach((a,i)=>{let b=q[(i+1)%q.length],d=edge-k*a[j],e=edge-k*b[j]
+q.forEach((a,i)=>{let b=q[(i+1)%q.length],d=(mod08(p)===7?5.65:edge)-k*a[j],e=(mod08(p)===7?5.65:edge)-k*b[j]
 if(d>=0)out.push(a)
 if((d>=0)!=(e>=0))out.push(a.map((v,m)=>v+(b[m]-v)*d/(d-e)))})
 q=out}
@@ -1618,12 +1618,12 @@ if(enter<=exit&&enter<nearest){nearest=enter;target=q}}
 return !!target?.fresh}
 function shotScale(u=drag?.u||0,v=drag?.v||0){
 if(pit.active)return fighter().fired?1:.5
-if(opening())return .6
+if(arcade===3)return 10/max(.01,hypot(u,v));if(opening())return .6
 return protectedAim(u,v)?min(1,6/hypot(u,v)):1}
 
 function step(dt){let list=pit.active?pit.pair:live()
 for(let p of list){p.x+=p.u*dt;p.y+=p.v*dt;p.a+=p.w*dt
-let f=max(0,1-5.3*dt/(hypot(p.u,p.v)||1));p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*dt)}
+drift08(p,dt,contactTime);let f=max(0,1-slow08(p)*dt/(hypot(p.u,p.v)||1));p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*dt)}
 contactTime+=dt
 for(let p of list)for(let q of list)if(p.i<q.i){
  const impactSpeed=collide(p,q)
@@ -1652,7 +1652,7 @@ for(let p of list)if(!remaining(p)){
 if(protect&&live().length===1){
  Object.assign(p,{x:max(-edge+.12,min(edge-.12,p.x)),y:max(-edge+.12,min(edge-.12,p.y)),u:0,v:0,w:0});break
 }
-p.live=false;p.outs=(p.outs||0)+1;if(p!==current()){
+p.live=false;p.outs=(p.outs||0)+1;if(p!==current()&&(arcade!==2||p.i%2!==turn%2)){
 let shooter=current();shooter.reboots++;shooter.kos++;shooter.bonusPoints+=rates.limit;shooter.power=min(100,shooter.power+rates.ko);awardHunter(pit,shooter,p)
 }
 pending.push(p);tone(145,.22)}
@@ -1660,7 +1660,7 @@ if(protect&&live().length===1){Object.assign(live()[0],{u:0,v:0,w:0});return fal
 return live().some(p=>abs(p.u)+abs(p.v)+abs(p.w)>.001)}
 
 let shotContacts=new Map(),contactTime=0
-function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
+function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y)*(mod08(p)===5?1.25:1);p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 
 let pending=[],reports=[],saved=null
 function respawn(p){
@@ -1695,6 +1695,7 @@ p.lastPose={x:p.x,y:p.y,a:p.a}
 if(moved&&r>1&&r>p.close){if(!saved||r===3)saved=p;if(p!==current())forced++;let amt=r===3?rates.nib:rates.clutch;p.power=min(100,p.power+amt+(p.veteran?15:0));tone(1300,.2)}
 if(moved)p.close=r}
 current().forced+=forced;current().bonusPoints+=rates.limit*forced
+if(arcade===2)pending=pending.filter(p=>{const mate=live().find(q=>q.i%2===p.i%2&&q.reboots>0);if(mate&&!p.rescued){p.reboots++;if(respawn(p)){mate.reboots--;p.rescued=true;return false}p.reboots--}return true})
 pit.arriving=false;pending=pending.filter(p=>{if(enterPit(p)){pit.arriving=true;return false}return p.reboots>0});rebootPrompt()}
 function afterReboots(){rates=rewardRates(live().length);
 const survivors=live(),msg=reports;reports=[]
@@ -1704,7 +1705,10 @@ for(let i of offers){players[i].charged=true;events.push({owner:players[i]})}
 notice=''
 if(msg.length&&!offers.length)announce(msg.join(' · '))
 if(events.length)return showEvent();phase='rest';timer=saved||msg.length?2.45:pit.arriving?1.85:.8;hud()}
-function next(){pit.arriving=false;if(schedule())return;if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
+function next(){pit.arriving=false;
+if(arcade===2&&new Set(live().map(p=>p.i%2)).size<=1){phase='end';return}
+if(arcade===1&&turn>=live().at(-1)?.i)pit.rotateTwist=true
+if(schedule())return;if(live().length<=1){phase='end';panel(`<small>FINAL BELL • ${shots} FLICKS</small><h2>${live().length?live()[0].name+' wins!':'Draw — empty tile!'}</h2><button class=go onclick="begin()">REMATCH</button><button class=go onclick="online?leaveRoom():menu()">CHANGE PLAYERS</button>`);return}
 do{turn=(turn+1)%count}while(!current().live);ready()}
 
 
@@ -1890,7 +1894,7 @@ function openRoom(join,code,name){
  if(id!==attempt||online)return
  removed.clear()
  const data=restoreHost;restoreHost=null
- matchRoom=data?.room||{code,bots:0,names:[name],rev:0,game:null,last:null,mode:'city'}
+ matchRoom=data?.room||{code,partyMode:choice08,bots:0,names:[name],rev:0,game:null,last:null,mode:'city'}
  matchRoom.skins??=[];matchRoom.canopies??=[];matchRoom.skins[0]=book.skin;matchRoom.canopies[0]=book.glider;matchRoom.last=null;online={rev:0};seatTokens=data?.tokens||[null]
  peers=matchRoom.names.map((n,i)=>i?{open:false,removed:!seatTokens[i]}:null)
  publishRoom()
@@ -1988,7 +1992,7 @@ function chooseBots(value){
  let n=Number(value)
  if(Number.isInteger(n)&&n>=0&&n<=8-peers.length){matchRoom.game=null;matchRoom.last=null;matchRoom.bots=n;publishRoom()}
 }
-function publishRoom(){
+function publishRoom(){scoreParty(matchRoom);
 clearTimeout(alarm)
 if(!matchRoom.game||matchRoom.last?.action!=='reserve')hostUntil=0
 matchRoom.rev++
@@ -2025,8 +2029,8 @@ if(op==='start'||op==='rematch'){
 if(matchRoom&&(!matchRoom.game||matchRoom.game.phase==='end')){
  for(let i=peers.length-1;i>0;i--)if(peers[i].removed){peers.splice(i,1);matchRoom.names.splice(i,1);matchRoom.skins?.splice(i,1);matchRoom.canopies?.splice(i,1);seatTokens.splice(i,1);matchRoom.bots++}
 }
-if(!matchRoom||peers.length+matchRoom.bots<2||matchRoom.game&&matchRoom.game.phase!=='end')return
-clearSecret();matchRoom.round=(matchRoom.round||0)+1;matchRoom.game=engine(rosterNames());matchRoom.last=null;publishRoom();return}
+if(!matchRoom||matchRoom.game&&matchRoom.game.phase!=='end')return
+partyRound(matchRoom);return}
 let msg={op,action,args,rev:online.rev}
 if(matchRoom)processAction(0,msg)
 else if(hostConn?.open){processing=true;hostConn.send(msg)}
@@ -2072,7 +2076,7 @@ function closeParty(){if($('options')?.open===true)$('options').close();
 }
 function partyRoster(r){
  const real=r.names.length-(r.bots||0)
- return '<div class="partyList">'+r.names.map((name,i)=>'<div style="border-left:5px solid '+colors[i]+'"><b>'+esc(name)+(i===r.seat?' (you)':'')+'</b><small>'+(i===0?'HOST':i>=real?'BOT':'PLAYER')+'</small>'+(matchRoom&&i>0&&i<real&&!peers[i]?.removed?'<button style="padding:4px;color:#9f2833" onclick="dropMember('+i+',true)">Kick</button>':'')+'</div>').join('')+'</div>'
+ return '<div class="partyList">'+r.names.map((name,i)=>'<div style="border-left:5px solid '+colors[i]+'"><b>'+esc(name)+(i===r.seat?' (you)':'')+(partyPick(r)===2?(i%2?' · Even':' · Odd'):'')+'</b><small>'+(i===0?'HOST':i>=real?'BOT':'PLAYER')+'</small>'+(matchRoom&&i>0&&i<real&&!peers[i]?.removed?'<button style="padding:4px;color:#9f2833" onclick="dropMember('+i+',true)">Kick</button>':'')+'</div>').join('')+'</div>'
 }
 function quitParty(){
  if(!online)return
@@ -2088,16 +2092,16 @@ function openParty(){freeMouse();
  if(!online?.game||online.game.phase==='end')return
  drag=null;releaseKeys()
  const d=$('partyDialog')
- d.innerHTML='<small>PARTY &middot; MATCH '+(online.round||1)+'</small><h2>'+online.code+'</h2>'+partyRoster(online)+'<p>The match clock keeps running.</p><button class=go onclick="closeParty()">Resume</button><button class=settingsLink onclick="settings()">Settings</button>'+(online.seat===0?'<button class=partyExit onclick="endToParty()">End match &amp; keep party</button>':'<button class=partyExit onclick="quitParty()">Leave party</button>')
+ d.innerHTML='<small>PARTY &middot; MATCH '+(online.round||1)+'</small><h2>'+online.code+'</h2><b>'+games[partyPick(online)]+'</b>'+partyRoster(online)+'<p>The match clock keeps running.</p><button class=go onclick="closeParty()">Resume</button><button class=settingsLink onclick="settings()">Settings</button>'+(online.seat===0?'<button class=partyExit onclick="endToParty()">End match &amp; keep party</button>':'<button class=partyExit onclick="quitParty()">Leave party</button>')
  if(!d.open)d.showModal()
 }
 function lobby(result=''){
  const r=online,n=r.bots||0,real=r.names.length-n,host=r.seat===0
  const options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
  const selector=host?'<label class=partyBots>Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
- const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(r.names.length<2?'disabled':'')+'>'+(r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
+ const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(partyProblem(partyPick(r),r.names.length)?'disabled':'')+'>'+(partyPick(r)===5&&r.cup?.n===3?'Start new cup':r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
  const banner=result?'<div class=partyResult><small>MATCH '+(r.round||1)+' &middot; FINAL BELL</small><h2>'+result+'</h2></div>':''
- panel(banner+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partyRoster(r)+(host?'<button class=settingsLink onclick="manageParty()">Manage party</button>':'')+selector+start+settingsLink+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
+ panel(banner+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partySelector(r)+partyRoster(r)+(host?'<button class=settingsLink onclick="manageParty()">Manage party</button>':'')+selector+start+settingsLink+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
 }
 function drawResult(){
  resetSide();clearSecret();following=null;fx=drag=null;phase='end'
@@ -2107,26 +2111,27 @@ function drawResult(){
  const again='<button class=go onclick="begin()">Rematch</button>'
  panel('<small>50 CLASSROOM HITS</small><h2>Draw!</h2><p>The classroom hit limit was reached.</p>'+again+'<button class=go onclick="online?leaveRoom():menu()">Leave</button>')
 }
-function restore(g){
+function restore(g){twist=online.twist??-1;
 if(g.pit.hunter==null){if(hunterShown)resetHunter()}
 else if(g.pit.hunter===online.seat)showHunter(g.players[online.seat])
 names=online.names;count=humans=names.length;setup();home=false;paused=false;drag=null;fx=null;events=[];saved=null;reports=[];offers=g.offers;resumeTurn=g.resumeTurn;shots=g.shots;turn=g.turn;ruined=g.ruined;pit=g.pit;players=g.players;phase=g.phase;pending=g.pending.map(i=>players[i]);until=0;rates=rewardRates(live().length)
 if(g.pit.draw)return drawResult()
 if(g.waiting){fx={caster:current(),target:{x:0,y:0},t:2.12,checked:true,waiting:g.waiting.map(i=>players[i]),guards:g.guards.map(i=>players[i])};defensePrompt()}
 else if(phase==='reboot')rebootPrompt()
-else if(phase==='end')next()
+else if(phase==='end'){freeMouse();lobby(partyResult(online));armRoomClock();return}
 else hud()
 watchTurn();armRoomClock()}
 function watchTurn(){
 if(!online?.game)return
 let r=online,g=r.game
+if(g.phase==='hold'&&direct){ui.innerHTML='<div class="bar">Joining '+games[arcade]+'… <button onclick="openParty()">Party</button></div>';return}
 if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Waiting for the Showdown winner… <button onclick="pause()">Menu</button></div>';return}
- if(g.phase==='end')return lobby(live().length?live()[0].name+' wins!':'Draw!')
-if(r.seat!==g.actor)ui.innerHTML='<div class=bar>Room '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="openParty()">Party</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
+ if(g.phase==='end')return lobby(partyResult(r))
+if(r.seat!==g.actor)ui.innerHTML=cheerBar()+'<div class=bar>'+(arcade===1?twists[twist]:games[arcade])+' · '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="openParty()">Party</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
 function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
 function receive(r){if(r.rev>online.rev&&secretScene&&r.game)hideSecret();
 if(!online||r.same||r.rev<=online.rev)return
-let prev=online;online=r;roomDress(r);roomEarn(r)
+let prev=online;online=r;arcade=partyPick(r);direct=!!r.game&&arcade>=6;twist=r.last&&prev.game?prev.twist??-1:r.twist??-1;roomDress(r);roomEarn(r)
 rememberParty();if(!r.game)return lobby();if(r.game.phase==='end')resetSide()
 if(r.last?.action==='launch'||!r.game.waiting?.includes(r.seat))shieldQueued=false
 if(prev.game&&r.last&&r.rev===prev.rev+1){
@@ -2185,7 +2190,7 @@ function armRoomClock(){if(secretScene)return;
  hostRevision=matchRoom.rev
  if(['end','hold'].includes(g.phase)){hostUntil=0;return}
  const now=performance.now()
- if(!hostUntil||matchRoom.last?.action!=='reserve')hostUntil=now+TURN_MS
+ if(!hostUntil||matchRoom.last?.action!=='reserve')hostUntil=now+(arcade===1&&twist===2&&g.phase==='aim'?5000:TURN_MS)
  const ms=Math.max(0,hostUntil-now)
  for(let c of peers.slice(1))if(c.open)c.send({op:'clock',rev:hostRevision,ms})
  if(typeof setTimeout==='function')alarm=setTimeout(hostExpire,Math.ceil(ms)+1)
@@ -2285,6 +2290,7 @@ function startSide(g){
  sendSide()
 }
 function completeSide(g){if(secretScene)return;
+if(online&&direct)return finishPartyCity(g);
 if(direct){const id=side.winner,kos=side.pair[0].kills||0;freeMouse();resetSide();ui.style.visibility='';finish08(id,kos);return}
  if(online&&(online.sync||online.rev!==matchRoom.rev)||!['hold','aim','bot','pass'].includes(g.phase)||!online&&fx)return
  const line=g.pit.line.filter(i=>i===side.winner&&!g.players[i].live&&i!==g.pit.finalist),bonus=side.pair.map(p=>[p.i,p.bonus])
@@ -3118,7 +3124,7 @@ function climb(p,dt){
  if(t>=1){p.z=m.top;p.mantle=null}
 }
 function cityTick(s,dt){
- const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?59:max(0,52-max(0,elapsed-20)*.69)
+ const waiting=arcade===7||s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?59:max(0,52-max(0,elapsed-20)*.69)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
  const survivors=()=>s.pair.filter(o=>o.hp>0)
  if(!waiting&&survivors().length<2)return
@@ -3492,7 +3498,7 @@ function cityView(s,p,index,n){
  g.font='bold 14px Arial';g.fillStyle='#a9ffe8';let label=players[pit.finalist].displayName+' stays in class · '+s.pair.length+' in Showdown'
  g.strokeText(label,W/2,h*.35,W*.8);g.fillText(label,W/2,h*.35,W*.8)
  }
- let msg=p.mantle?'MANTLING':editing?'':pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?(arcade===7?'PLAYGROUND • UNLIMITED BUILDS':'WAITING FOR A RIVAL'):p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
+ let msg=p.mantle?'MANTLING':editing?'':pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':(arcade===7||s.pair.length===1)?(arcade===7?'PLAYGROUND • UNLIMITED BUILDS':'WAITING FOR A RIVAL'):p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
  if(msg)for(let m of ['strokeText','fillText'])g[m](msg,W/2,84,W*.92)
  g.restore()
 }
@@ -4108,7 +4114,7 @@ function closeStory(victim){
  else if(phase!=='pass')hud()
  }
 }
-function tickSecret(){
+function tickSecret(){if(online&&arcade===2)return;
  if(home||paused||previewing||online?.sync)return
  if(secretQueue&&secretQueue.rev<=online.rev){let m=secretQueue;secretQueue=null;receiveSecret(m)}
  if(online&&!matchRoom)return
@@ -4502,7 +4508,7 @@ function extra08(){
  if(tab<3)return skinPanel()+(tab===1?extrasLocker():'')
  if(tab===3)return quests08().map(([title,n,goal,value],i)=>`<div class="pwitem"><div>${title}<progress value="${n}" max="${goal}"></progress>${min(goal,n)} / ${goal}</div><button onclick="claim08(${i})" ${n<goal||(i===0?book.daily:i===1?book.weekly:book.claimed)[i]?'disabled':''}>${(i===0?book.daily:i===1?book.weekly:book.claimed)[i]?'Claimed':coin+' '+value+' • Claim'}</button></div>`).join('')
  if(tab===4)return `<h2>${ranks[min(7,Math.floor(book.rp/100))]} • ${book.rp} RP</h2><p>${book.plays} matches &nbsp; / &nbsp; ${book.wins} wins &nbsp; / &nbsp; ${book.kos} knockouts &nbsp; / &nbsp; ${book.xp} XP</p><h3>Local leaderboard</h3>${Object.entries(book.board||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,w],i)=>'<div class="pwitem">#'+(i+1)+' '+esc(n)+'<b>'+w+' wins</b></div>').join('')||'Finish a match to start your standings.'}<h3>Recent matches</h3>${book.history.map(h=>'<div class="pwitem">'+esc(h)+'</div>').join('')}`
- return `<h2>Bring your crew</h2><p>Start a Classic room and share its code with your friends. Stay together for rematches.</p><button class="pwplay" onclick="openRoomScreen()">Create Party</button><button onclick="openRoomScreen(true)">Join Game</button> <button onclick="accountMenu()">Local profile</button>`
+ return `<h2>Bring your crew</h2><p>Choose a game mode and share its code with your friends. Stay together for rematches.</p><button class="pwplay" onclick="openRoomScreen()">Create Party</button><button onclick="openRoomScreen(true)">Join Game</button> <button onclick="accountMenu()">Local profile</button>`
 }
 function showHub(t=0){
  tab=t;if(t===1&&!book.own.includes(focusPen))focusPen=book.skin
@@ -4516,10 +4522,10 @@ const twists=['Frozen floor','Magnetic center','School bell • 5 seconds','Ligh
 function student(p){return !online&&arcade!==4&&p?.i===0?spec:0}
 function mod08(p){return arcade===1&&student(p)!==5?twist:-1}
 function slow08(p){return (student(p)===2?1.26:1)*([3.4,5.3,5.3,5.3,7.4][mod08(p)]||5.3)}
-function drift08(p,dt){
+function drift08(p,dt,elapsed=contactTime){
  const m=mod08(p)
  if(m===1&&hypot(p.u,p.v)>.3){p.u-=p.x*.5*dt;p.v-=p.y*.5*dt}
- if(m===6&&contactTime>.65)p.u=p.v=p.w=0
+ if(m===6&&elapsed>.65)p.u=p.v=p.w=0
  if(m===8&&hypot(p.x,p.y)<.87&&p.u*p.x+p.v*p.y<0){p.u*=-.85;p.v*=-.85}
 }
 function start08(){sparks08=[];
@@ -4567,16 +4573,17 @@ function roomDress(r){
  for(let k=0;k<8;k++)equip08(k,r.skins?.[k],r.canopies?.[k])
 }
 function roomEarn(r){
- if(r.game?.phase!=='end')return
+ if(r.game?.phase!=='end'||partyPick(r)===7)return
  const id=r.code+'_'+r.round;book.rooms??=[]
  if(book.rooms.includes(id))return
  const p=r.game.players[r.seat];if(!p)return
  book.rooms=[id,...book.rooms].slice(0,64)
- const winner=r.game.players.filter(p=>p.live),won=winner.length===1&&!!p.live
+ const m=partyPick(r),win=partyWinner(r.game,m),won=win>=0&&(m===2?win%2===r.seat%2:win===r.seat)
+ if(m===4)book.rp=max(0,book.rp+(won?40:win<0?0:-10))
  const k=clamp(Math.floor(+p.kos||0),0,50)
  book.plays++;book.daily.n++;book.kos+=k;book.coins+=25+5*min(k,10)+(won?35:0);book.xp+=50+15*k+(won?75:0)
  if(won){book.wins++;book.weekly.n++}
- book.history=['Party · '+(winner.length===1?winner[0].displayName+' won':'Draw')+' · '+k+' KO',...book.history].slice(0,12);writeBook()
+ book.history=[games[m]+' party · '+(win<0?'Draw':m===2?(win%2?'Even won':'Odd won'):(r.names?.[win]||r.game.players[win].displayName)+' won')+' · '+k+' KO',...book.history].slice(0,12);writeBook()
 }
 const cheers=['🔥 Nice shot!','😅 So close!','⚡ Clutch!','🤝 GG!']
 let cheerUntil=0
@@ -4632,6 +4639,90 @@ function venue08(){
  if(k===4)for(let s of [-1,1]){add('#303d52',0,s*11,3,.4,.4,6);add('#ffffff',0,s*11,6,4,.22,2.6);add('#ee4626',0,s*10.5,5,1.5,1,.12);for(let j of [-1,1])add('#fff',s*9,j*6,.025,.15,12,.03)}
  const r=furnish(items);r.wreck=bigRoom.wreck;return rooms08[k]=r
 }
+
+const partyInfo=[
+ 'Flick rivals off the tiles. Last pen standing wins.',
+ 'A different classroom event each round, shared by everyone.',
+ 'Two teams of two. Odd seats vs even seats. A spare credit can save your teammate once.',
+ 'Every flick fires at maximum power.',
+ 'Classic rules. Win +40 RP, loss −10 RP. Rating stays on this browser.',
+ 'Three matches. Most wins takes the cup. Keep the same roster to continue.',
+ 'Drop straight into the city. Last pen standing wins.',
+ 'Build and edit together. Unlimited materials, no damage or storm. The host ends practice.'
+]
+const partyPick=r=>Number.isInteger(r?.partyMode)&&games[r.partyMode]?r.partyMode:0
+function partyProblem(m,n){
+ if(m===2&&n!==4)return n<4?'Duos needs four seats. Invite friends or add '+(4-n)+' more bot'+(n===3?'':'s')+'.':'Duos needs exactly four seats.'
+ if(m!==7&&n<2)return 'Invite a friend or add a bot to start.'
+ return ''
+}
+function choosePartyMode(v){
+ const m=Number(v)
+ if(!matchRoom||online?.seat!==0||matchRoom.game&&matchRoom.game.phase!=='end'||!Number.isInteger(m)||!games[m]||m===partyPick(matchRoom))return
+ matchRoom.game=matchRoom.last=null;matchRoom.partyMode=m;matchRoom.cup=null
+ publishRoom()
+}
+function partySelector(r){
+ const m=partyPick(r),warning=partyProblem(m,r.names.length),cup=r.cup
+ let scores=''
+ if(m===5&&cup&&cup.roster===JSON.stringify(r.names)){
+ const lead=Math.max(...cup.wins)
+ const leaders=r.names.filter((_,i)=>cup.wins[i]===lead)
+ scores='<div class="cupScore">'+(cup.n===3?(leaders.length===1?esc(leaders[0])+' wins the cup!':'Cup tied'):'Cup • '+cup.n+' / 3 completed')+'<br>'+r.names.map((n,i)=>esc(n)+' '+cup.wins[i]).join(' · ')+'</div>'
+ }
+ return `<div class="partyMode"><label for="partyPick">Game mode ${r.seat===0?'<select id="partyPick" onchange="choosePartyMode(this.value)">'+games.map((g,i)=>'<option value="'+i+'" '+(i===m?'selected':'')+'>'+g+'</option>').join('')+'</select>':'<b>'+games[m]+'</b>'}</label><p>${partyInfo[m]}</p>${scores}${warning?'<strong>'+warning+'</strong>':''}</div>`
+}
+function partyWinner(g,m){
+ const alive=g.players.filter(p=>p.live)
+ if(g.pit?.draw||!alive.length)return -1
+ if(m===2&&alive.every(p=>p.i%2===alive[0].i%2))return alive[0].i
+ return alive.length===1?g.players.indexOf(alive[0]):-1
+}
+function partyResult(r){
+ const m=partyPick(r),id=partyWinner(r.game,m)
+ return id<0?'Draw!':(m===2?(id%2?'Even team':'Odd team'):esc(r.names[id]))+' wins!'
+}
+function partyRound(r){
+ const m=partyPick(r),names=rosterNames()
+ if(partyProblem(m,names.length))return
+ clearSecret();resetSide()
+ r.round=(r.round||0)+1
+ r.twist=m===1?Math.floor(Math.random()*twists.length):-1
+ if(m===5){
+ const roster=JSON.stringify(names)
+ if(!r.cup||r.cup.roster!==roster||r.cup.n>=3)r.cup={roster,n:0,wins:names.map(()=>0)}
+ }
+ r.game=engine(names);r.last=null
+ if(m>=6){
+ const g=r.game
+ g.phase='hold';g.actor=-1;g.pit.line=g.players.map(p=>p.i)
+ g.players.forEach(p=>p.live=false)
+ }
+ publishRoom()
+}
+function scoreParty(r){
+ const g=r.game
+ if(!g)return
+ if(partyPick(r)===1&&g.phase==='aim'&&g.pit.rotateTwist){
+ r.twist=(r.twist+1+Math.floor(Math.random()*(twists.length-1)))%twists.length
+ delete g.pit.rotateTwist
+ }
+ if(g.phase==='end'&&partyPick(r)===5&&r.cup&&r.cup.last!==r.round){
+ r.cup.last=r.round;r.cup.n++
+ const i=partyWinner(g,5);if(i>=0)r.cup.wins[i]++
+ }
+}
+function finishPartyCity(g){
+ if(!matchRoom||g.phase!=='hold'||arcade!==6)return
+ for(const p of g.players){
+ p.live=p.i===side.winner;p.kos=side.pair.find(o=>o.i===p.i)?.kills||0
+ }
+ g.pit.line=[];g.phase='end';g.actor=g.turn=side.winner
+ freeMouse();resetSide();matchRoom.last=null;publishRoom()
+}
+
+
+
 
 function entry(){
 menu()
