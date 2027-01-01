@@ -152,7 +152,28 @@ dialog::backdrop{background:#041322b5}
 @media(max-height:460px) and (orientation:landscape){.pw header{display:flex;height:38px;gap:6px}.pw header button{flex-direction:row}.pw{--nav:38px}.pwmodes button{padding:0 8px;font-size:11px}.pwmain{gap:1vh}}
 @media(max-height:725px) and (orientation:portrait){.pwmain{top:39%;gap:6px}.pwart{top:11%;height:30%}.pw{--rail:100px}.pwlogo{font-size:6vh}.pwseason{margin:4px}.pwextra button{font-size:10px}.pwon button{font-size:12px}.pwmain .pwplay{padding:6px!important}}
 @media(prefers-reduced-motion:no-preference){.pwfloat{animation:bob08 3.2s ease-in-out infinite alternate}.pwskins article>svg:hover{transform:rotate(-12deg);transition:transform .3s}}@keyframes bob08{to{transform:translate(6px,-10px)}}
-.partyMode{margin:12px 0;padding:12px;border-radius:13px;background:#112e58;color:#fff}.partyMode label{margin:0;font-weight:900}.partyMode select,.partyMode b{background:#ffda48;color:#0c2352;font-size:15px;padding:8px;border-radius:8px;border:none;width:55%}.partyMode p,.partyMode strong,.cupScore{display:block;font-size:13px;margin:7px 0 0;line-height:1.4;color:#e3efff}.partyMode strong{color:#ffde72}.cupScore{color:#7cffe8}.panel:has(.partyMode){width:min(470px,95vw);padding:16px}.panel:has(.partyMode) button.go:disabled{opacity:.55;cursor:default}.panel:has(.partyMode) .partyList{max-height:20vh;overflow:auto}</style>
+.partyMode{margin:12px 0;padding:12px;border-radius:13px;background:#112e58;color:#fff}.partyMode label{margin:0;font-weight:900}.partyMode select,.partyMode b{background:#ffda48;color:#0c2352;font-size:15px;padding:8px;border-radius:8px;border:none;width:55%}.partyMode p,.partyMode strong,.cupScore{display:block;font-size:13px;margin:7px 0 0;line-height:1.4;color:#e3efff}.partyMode strong{color:#ffde72}.cupScore{color:#7cffe8}.panel:has(.partyMode){width:min(470px,95vw);padding:16px}.panel:has(.partyMode) button.go:disabled{opacity:.55;cursor:default}.panel:has(.partyMode) .partyList{max-height:20vh;overflow:auto}.pw{--rail:0px}.pwmain{gap:clamp(8px,1.55vh,20px)}.pw .pwart{height:calc(100% - var(--nav));width:61%;right:1.5%}.pw .pwscene{height:100%}.pw .pwmain .pwplay{padding:1.5vh 8px;font-size:clamp(16px,min(2vw,3.1vh),34px)}
+.pw .pwmain .sky08{background:linear-gradient(#6cfcff,#20c5ff);box-shadow:inset 0 3px #afffff,0 5px #0d2255}
+.pw .pwmain .modeTrigger{font-size:clamp(13px,1.19vw,21px);letter-spacing:-.025em;justify-content:space-between;background:#102e67;border:2px solid #90c3ff;box-shadow:0 4px #081c42;padding:1.35vh 12px;gap:5px}
+.pw .modeTrigger b{margin-left:auto;color:#ffdf41}.pw .pwextra{margin-top:4px}.pw .pwextra button{font-size:clamp(11px,.97vw,17px)}
+.partyMode #partyPick{display:flex;align-items:center;justify-content:space-between;background:#ffda48;border:none;color:#102651;font-weight:900;min-width:52%;padding:9px 12px}
+.deck08{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;pointer-events:auto;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#2888ec,#164aa1 55%,#091c48);color:white;user-select:none;font-family:Arial,sans-serif;--cw:min(45vw,64vh,580px)}
+.deck08[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh}
+.deck08:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff2 1.5px,transparent 2px) 0 0/16px 16px;mask-image:linear-gradient(120deg,black,transparent,black);pointer-events:none}
+.deckHeading{text-align:center}.deckHeading small{color:#9be7ff;font-size:clamp(10px,1.7vh,18px);letter-spacing:3px}.deckHeading h2{font:italic 1000 clamp(24px,min(5vw,6vh),70px)/1.15 'Arial Black',Arial;letter-spacing:-.045em;text-transform:uppercase;margin:6px 0;text-shadow:0 4px #091b4a}
+.deck08 button{font-weight:900;touch-action:manipulation}.deck08 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.track08{width:100%;height:calc(var(--cw)*.5625 + clamp(135px,20vh,195px));position:relative;touch-action:pan-y;overflow:visible}
+.deck08 .card08{position:absolute;top:0;left:50%;width:var(--cw);height:100%;background:#f8fbff;color:#122952;border:5px solid #ffffffaa;box-shadow:0 9px #071c49,0 13px 25px #09173466;overflow:hidden;padding:0;border-radius:24px;transform:translateX(calc(-50% + var(--d)*100%)) scale(.86);transition:transform .28s ease,filter .25s,opacity .22s;filter:brightness(.75);display:flex;flex-direction:column;touch-action:pan-y}
+.card08>*{pointer-events:none}.card08[data-dist="0"]{z-index:2;transform:translateX(-50%);filter:none;border-color:#ffde33;box-shadow:0 7px #fe9224,0 12px #091d46,0 18px 40px #08153680}.card08[data-dist="1"]{z-index:1}.card08[data-dist="1"]:hover{filter:brightness(.95)}.card08:not([data-dist="1"]):not([data-dist="0"]){opacity:0;pointer-events:none;visibility:hidden}
+.art08{background:linear-gradient(160deg,var(--tone),#132f69 152%);position:relative;width:100%;border-bottom:4px solid #0b2455;overflow:hidden;flex:none}.art08 svg{width:100%;display:block}.art08 b,.art08 em{position:absolute;top:10px;left:10px;font:900 clamp(10px,1.55vh,17px) Arial;background:#081e47df;color:white;padding:6px 9px;border-radius:8px;letter-spacing:.04em}.art08 em{left:auto;right:10px;color:#17213d;background:#ffdf3b}
+.caption08{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:.7vh;padding:5px 6%}.caption08 small{color:#285ca4;text-transform:uppercase;letter-spacing:2px}.caption08 strong{font:italic 1000 clamp(23px,4.3vh,50px)/1 'Arial Black',Arial;text-transform:uppercase;letter-spacing:-.04em}.caption08 span{font-weight:600;font-size:clamp(13px,1.95vh,19px);color:#40587c;line-height:1.32}
+.deck08 .deckClose,.deck08 .deckPrev,.deck08 .deckNext{position:absolute;background:#f9ffff;border:3px solid #0b2151;border-radius:50%;display:grid;place-items:center;color:#09255d;z-index:4;box-shadow:0 4px #091e49;width:clamp(38px,7vh,68px);height:clamp(38px,7vh,68px);padding:0;font:900 clamp(30px,6vh,61px)/.8 Arial;top:43%}.deck08 .deckPrev{right:calc(50% + var(--cw)*.5 - 2vh)}.deck08 .deckNext{left:calc(50% + var(--cw)*.5 - 2vh)}.deck08 .deckClose{right:3vw;top:3vh;background:#10306b;color:#fff;border-color:#719add;font-size:clamp(22px,4vh,34px)}
+.deckDots{display:flex;margin-top:1vh}.deckDots button{padding:6px;border:0;background:transparent}.deckDots button:before{content:"";display:block;height:10px;width:10px;background:#bedbff88;border-radius:12px}.deckDots button.active:before{background:#ffdf36;width:26px}.deck08 .deckSelect{background:linear-gradient(#ffed70,#ffb80b);color:#0b2253;border:3px solid #091f49;border-radius:14px;box-shadow:0 5px #091f49,inset 0 3px #fff7aa;font:italic 1000 clamp(18px,3vh,34px) Arial;text-transform:uppercase;padding:1.6vh 30px;min-width:min(74vw,330px)}.deck08 button:hover:not(.card08){filter:brightness(1.12)}
+@media(max-width:950px){.pw .pwmain{width:40%}.pw .modeTrigger svg{display:none}.pw .pwextra button{font-size:10px}}
+@media(max-aspect-ratio:4/5){.pw .pwmain{width:86%;top:42%;bottom:2%;gap:1.6vh}.pw .pwart{width:98%;height:34%;top:10%}.pw .pwscene{height:65%}.pw .pwmain .modeTrigger{padding:1.55vh 10px;font-size:14px}.pw .pwextra button{font-size:11px}.deck08{--cw:min(78vw,55vh)}.track08{height:calc(var(--cw)*.5625 + 172px)}.deckHeading h2{font-size:7.3vw}.deck08 .deckPrev{right:auto;left:1vw}.deck08 .deckNext{left:auto;right:1vw}.deck08 .deckNext,.deck08 .deckPrev{width:40px;height:40px;font-size:33px}.caption08 span{font-size:14px}.deck08 .deckClose{width:38px;height:38px}.deck08[open]{gap:3vh}.caption08 strong{font-size:7vw}}
+@media(orientation:landscape) and (max-height:560px){.pw .pwmain{gap:1.8vh}.pw .pwmain .pwplay,.pw .pwmain .modeTrigger{padding:1vh 7px;font-size:13px}.pw .pwextra button{font-size:9px}.pw .pwseason{margin:0}.deck08{--cw:min(43vw,72vh)}.deck08[open]{gap:1.5vh}.deckHeading small,.caption08 small{display:none}.deckHeading h2{font-size:5.6vh;margin:0}.deck08 .deckSelect{font-size:4.3vh;padding:1vh 10px;min-width:42vw}.track08{height:64vh}.caption08 strong{font-size:4.8vh}.caption08 span{font-size:clamp(9px,2.7vh,14px)}.caption08{padding:0 2%}.deckDots button{padding:3px 7px}.deckDots button:before{height:7px;width:7px}.art08 b,.art08 em{padding:3px 6px;top:4px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.deck08 .card08{transition:none}}
+</style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
@@ -1254,7 +1275,7 @@ let audio,lastSound=0
 function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
 let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audioBus());o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
-function menu(){$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
+function menu(){document.querySelector?.('.deck08')?.remove();$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
 arcade=0;direct=false;series=[];twist=-1;readBook();focusPen=book.skin;dress();showHub()}
 function localOptions(){
 arcade=choice08
@@ -2051,7 +2072,7 @@ async function invite(codeOnly=false){
  }catch{prompt(label,data)}
 }
 function openRoomScreen(join=false,code=''){undress();arcade=0;direct=false;lastConnection=null;
-panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Game':'Host Game'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%" id=pin placeholder="Code or invite link" autocapitalize=characters spellcheck=false autocomplete=off></label>':'<p>Invite friends or add bots in the lobby. Up to eight pens can play.</p>'}<p style="font-size:12px">Uses PeerJS and an encrypted EMQX backup. The relay can see connection metadata. Use a nickname. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE ROOM'}</button><button class=go onclick="leaveRoom()">Back</button>`)
+panel(`<small>ROOM 08 • ONLINE</small><h2>${join?'Join Party':'Create Party'}</h2><label>Your name<input id=nick maxlength=12 placeholder="Player name" style="width:61%"></label>${join?'<label>Room code<input style="width:61%" id=pin placeholder="Code or invite link" autocapitalize=characters spellcheck=false autocomplete=off></label>':'<p><b>'+games[choice08]+'</b> · Change modes or add bots in the lobby.</p>'}<p style="font-size:12px">Uses PeerJS and an encrypted EMQX backup. The relay can see connection metadata. Use a nickname. Only play with people you trust. Other players may see your IP address.</p><p id=msg></p><button class=go id=connect>${join?'Submit':'CREATE PARTY'}</button><button class=go onclick="leaveRoom();online08()">Back</button>`)
 if(signed)$('nick').value=signed.name
 if(join){
  const field=$('pin')
@@ -2111,7 +2132,7 @@ function drawResult(){
  const again='<button class=go onclick="begin()">Rematch</button>'
  panel('<small>50 CLASSROOM HITS</small><h2>Draw!</h2><p>The classroom hit limit was reached.</p>'+again+'<button class=go onclick="online?leaveRoom():menu()">Leave</button>')
 }
-function restore(g){twist=online.twist??-1;
+function restore(g){document.querySelector?.('.deck08')?.remove();twist=online.twist??-1;
 if(g.pit.hunter==null){if(hunterShown)resetHunter()}
 else if(g.pit.hunter===online.seat)showHunter(g.players[online.seat])
 names=online.names;count=humans=names.length;setup();home=false;paused=false;drag=null;fx=null;events=[];saved=null;reports=[];offers=g.offers;resumeTurn=g.resumeTurn;shots=g.shots;turn=g.turn;ruined=g.ruined;pit=g.pit;players=g.players;phase=g.phase;pending=g.pending.map(i=>players[i]);until=0;rates=rewardRates(live().length)
@@ -4478,13 +4499,85 @@ function pwIcon(k){
  return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
 }
 const coin='<b class="pwcoin">₵</b>'
+const modeColors=['#1399ed','#9346f7','#00b697','#ff5933','#3251c9','#f3a52b','#df4073','#269ec1']
+const modeLabels=['Flick battle','Wild events','Team battle','Max power','Rank points','Three rounds','City battle','Free build']
+function modeTrigger(){return `<button class="modeTrigger" onclick="pickMode08()">${pwIcon(15)}<span>Choose Game Mode</span><b>${games[choice08]}</b>›</button>`}
+function online08(){
+ showHub()
+ document.querySelector('.pwmain').innerHTML=`<div class="pwlogo"><span>PEN</span><span>WARS</span></div><div class="pwseason">ONLINE &nbsp; / &nbsp; PARTY PLAY</div>
+ <button class="pwplay" onclick="openRoomScreen()">${pwIcon(7)} Create Party</button>
+ <button class="pwplay sky08" onclick="openRoomScreen(true)">${pwIcon(8)} Join Party</button>
+ ${modeTrigger()}<div class="pwextra"><button onclick="showHub()">‹ Back to play</button><button onclick="continueGame()">Continue Game</button></div>`
+}
+function modeArt08(i){
+ const pen=(k,x,y,a,s,flip=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s*flip} ${s})">${penArt(k,'deck'+i+'z'+x)}</g>`
+ const trophy=`<g transform="translate(240 135)" stroke="#74391b" stroke-width="7"><path d="M-57 -55H-111Q-106 26 -38 17M57 -55H111Q106 26 38 17" fill="none" stroke="#ffdf56" stroke-width="18"/><path d="M-72 -75H72Q70 14 13 31V62H48L56 83H-56L-48 62H-13V31Q-70 14 -72 -75Z" fill="#ffbd17"/><path d="M-55 -62Q-53 -4 -20 8" stroke="#fff68a" stroke-width="12" fill="none"/><path d="M0 -56L9 -35 33 -34 14 -17 20 6 0 -7 -20 6 -14 -17 -33 -34 -9 -35Z" fill="#fffbc9" stroke-width="3"/></g>`
+ const city=Array.from({length:9},(_,j)=>`<g transform="translate(${j*58-15} ${80+(j*67)%113})"><rect width="55" height="200" fill="#243b75"/><path stroke="#ffdb80" stroke-width="9" stroke-dasharray="9 9" d="M8 16h43M8 36h43M8 56h43M8 76h43M8 96h43"/></g>`).join('')
+ const sun=`<circle cx="242" cy="135" r="85" fill="#fff7b9"/>`
+ const burst='<path fill="#ffe235" d="M228 113L212 17L258 93L349 40L288 128L391 149L278 158L285 254L231 181L125 237L189 157L71 121Z"/>'
+ const tile='<path d="M-55 211L239 114L535 211L239 326Z" fill="#fff2ce" stroke="#163369" stroke-width="9"/><path d="M82 166L387 267M396 166L94 267" stroke="#c09364" stroke-width="5"/>'
+ const parts=[
+ tile+burst+pen(1,351,148,-19,.58,-1)+pen(0,143,143,19,.62),
+ '<path fill="#331b78" d="M0 46Q80 -4 120 52Q209 -44 282 39Q366 -19 420 41L480 13V0H0Z"/>'+burst+'<path fill="#ffffa1" d="M133 19L49 145H112L82 234L192 104H136L183 19ZM368 38L313 144H357L328 248L427 103H369L404 38Z"/>'+pen(5,234,138,-17,.61),
+ tile+pen(1,386,138,-6,.4,-1)+pen(4,302,167,-20,.46,-1)+pen(2,89,130,6,.43)+pen(0,161,162,18,.5),
+ '<g fill="none" stroke="#fff7bd" stroke-width="12"><circle cx="368" cy="145" r="85"/><circle cx="368" cy="145" r="50"/><circle cx="368" cy="145" r="14"/></g><path stroke="white" stroke-width="7" d="M15 165L188 132M35 204L141 181M80 96H225"/>'+pen(4,222,143,-78,.62),
+ '<path fill="#172968" stroke="#ffda47" stroke-width="10" d="M240 22L366 61L343 180L240 245L137 180L114 61Z"/><path d="M135 118L240 43L345 118M122 176L240 99L358 176" stroke="#ffc324" stroke-width="20" fill="none"/>'+pen(9,243,130,8,.51),
+ trophy+pen(0,85,158,17,.42)+pen(1,395,158,-17,.42,-1),
+ sun+city+'<path fill="#69326a" d="M0 238L480 196V272H0Z"/><g stroke="#1c2e50" stroke-width="5"><path fill="#fff1c6" d="M308 210V70H385V210Z"/><path fill="#af344a" d="M293 70L347 16L397 70Z"/><circle fill="white" cx="347" cy="113" r="29"/><path d="M347 92V113L365 120"/></g>'+pen(8,183,140,18,.64),
+ sun+'<path d="M0 174L480 140V270H0Z" fill="#82cf83"/><path fill="#ffb052" stroke="#74391b" stroke-width="6" d="M75 66H220V216H75Z M75 66L220 216M75 216L220 66"/><path fill="#ffc676" stroke="#74391b" stroke-width="6" d="M210 226L409 85L463 98L267 247Z M257 193L310 213M302 162L355 180M353 125L403 144"/>'+pen(6,201,134,11,.59)]
+ return `<svg aria-hidden="true" viewBox="0 0 480 270"><g transform="translate(240 132)" fill="white" opacity=".17">${Array.from({length:15},(_,j)=>'<path transform="rotate('+j*24+')" d="M0 0L-36 -310H36Z"/>').join('')}</g>${parts[i]}</svg>`
+}
+function pickMode08(party=false){
+ if(party&&(!matchRoom||online?.seat!==0))return
+ const dlg=document.createElement('dialog'),initial=party?partyPick(online):choice08
+ let active=initial,start=null
+ dlg.className='deck08';dlg.setAttribute('aria-label','Choose Game Mode')
+ dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':'PEN WARS'} &nbsp; / &nbsp; ${'08'} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
+ <div class="track08">${games.map((g,i)=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${g}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?'1–8':'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${modeLabels[i]}</small><strong>${g}</strong><span>${partyInfo[i]}</span></div></button>`).join('')}
+ <button class="deckPrev" aria-label="Previous mode">‹</button><button class="deckNext" aria-label="Next mode">›</button></div>
+ <div class="deckDots">${games.map((g,i)=>`<button data-dot="${i}" aria-label="Preview ${g}"></button>`).join('')}</div>
+ <button class="deckSelect" aria-live="polite"></button>`
+ const cards=dlg.querySelectorAll('[data-i]'),dots=dlg.querySelectorAll('[data-dot]'),confirm=dlg.querySelector('.deckSelect'),track=dlg.querySelector('.track08')
+ function move(i){
+ active=(i+games.length)%games.length
+ cards.forEach((card,k)=>{
+ let d=(k-active+12)%8-4
+ card.style.setProperty('--d',d);card.dataset.dist=Math.abs(d);card.tabIndex=d===0?0:-1
+ card.setAttribute('aria-pressed',String(!d));dots[k].classList.toggle('active',!d)
+ })
+ confirm.textContent='Select '+games[active]
+ }
+ function select(){
+ dlg.close()
+ if(party){choosePartyMode(active);return}
+ choice08=active
+ document.querySelector('.modeTrigger b').textContent=games[active]
+ }
+ cards.forEach((card,i)=>card.onclick=()=>i===active?select():move(i))
+ dots.forEach((dot,i)=>dot.onclick=()=>move(i))
+ dlg.querySelector('.deckPrev').onclick=()=>move(active-1)
+ dlg.querySelector('.deckNext').onclick=()=>move(active+1)
+ dlg.querySelector('.deckClose').onclick=()=>dlg.close()
+ confirm.onclick=select
+ dlg.onkeydown=e=>{e.stopPropagation();if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(active+(e.key==='ArrowRight'?1:-1));confirm.focus()}}
+ track.onpointerdown=e=>{if(!e.isPrimary||e.button!==0||!e.target.closest('.card08'))return;start=e.clientX;e.target.closest('.card08').setPointerCapture(e.pointerId)}
+ track.onpointercancel=()=>start=null
+ track.onpointerup=e=>{if(start===null)return;let dx=e.clientX-start;start=null;if(Math.abs(dx)<30)return
+ move(active+(dx<0?1:-1))
+ const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
+ track.addEventListener('click',stop,{once:true,capture:true});setTimeout(()=>track.removeEventListener('click',stop,true),250)}
+ dlg.onclose=()=>dlg.remove()
+ document.body.append(dlg);move(initial);dlg.showModal();confirm.focus()
+}
+
 function homePlay(){return `${sceneArt()}<main class="pwmain">
 <div class="pwlogo" aria-label="Pen Wars"><span>PEN</span><span>WARS</span></div>
 <div class="pwseason">★ &nbsp; SEASON 01 &nbsp; / &nbsp; RECESS LEAGUE</div>
-<button class="pwplay" onclick="localOptions()">${pwIcon(0)} Play local <i>›</i></button>
-<div class="pwon"><button onclick="openRoomScreen()">${pwIcon(7)} Host Game</button><button onclick="openRoomScreen(true)">${pwIcon(8)} Join Game</button></div>
+<button class="pwplay" onclick="localOptions()">${pwIcon(0)} Play Local <i>›</i></button>
+<button class="pwplay sky08" onclick="online08()">${pwIcon(5)} Play Online <i>›</i></button>
+${modeTrigger()}
 <div class="pwextra"><button onclick="continueGame()">Continue Game</button> • <button onclick="rules()">How to play</button> • <button onclick="demo()">Preview ULT</button></div></main>
-<footer class="pwrail"><div><b>LOCAL MODES</b> &nbsp; ${blurbs[choice08]}</div><div class="pwmodes">${games.map((g,i)=>`<button style="--t:${['#1e98ef','#8c42fc','#05a595','#ef6343','#1e66cc','#c88928','#d5427c','#317db4'][i]}" class="${i===choice08?'on':''}" onclick="choice08=${i};showHub();this.blur()">${pwIcon([9,10,5,12,14,4,13,15][i])}${g}</button>`).join('')}</div></footer>`}
+`}
 function skinPanel(){
  let i=focusPen,[name,c,m,d,price]=drops[i],owned=book.own.includes(i)
  return `<div class="pwskins"><div class="pwgrid">${drops.map(([n,a,b,c,pr],j)=>tab===1&&!book.own.includes(j)?'':`<button style="--a:${b};--b:${c}" class="${j===i?'on':''}" onclick="focusPen=${j};showHub(tab)">${portrait(j,'s'+j)}<span>${n}<br><small>${book.skin===j?'✓ EQUIPPED':book.own.includes(j)?'OWNED':coin+' '+pr}</small></span></button>`).join('')}</div>
@@ -4508,14 +4601,13 @@ function extra08(){
  if(tab<3)return skinPanel()+(tab===1?extrasLocker():'')
  if(tab===3)return quests08().map(([title,n,goal,value],i)=>`<div class="pwitem"><div>${title}<progress value="${n}" max="${goal}"></progress>${min(goal,n)} / ${goal}</div><button onclick="claim08(${i})" ${n<goal||(i===0?book.daily:i===1?book.weekly:book.claimed)[i]?'disabled':''}>${(i===0?book.daily:i===1?book.weekly:book.claimed)[i]?'Claimed':coin+' '+value+' • Claim'}</button></div>`).join('')
  if(tab===4)return `<h2>${ranks[min(7,Math.floor(book.rp/100))]} • ${book.rp} RP</h2><p>${book.plays} matches &nbsp; / &nbsp; ${book.wins} wins &nbsp; / &nbsp; ${book.kos} knockouts &nbsp; / &nbsp; ${book.xp} XP</p><h3>Local leaderboard</h3>${Object.entries(book.board||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,w],i)=>'<div class="pwitem">#'+(i+1)+' '+esc(n)+'<b>'+w+' wins</b></div>').join('')||'Finish a match to start your standings.'}<h3>Recent matches</h3>${book.history.map(h=>'<div class="pwitem">'+esc(h)+'</div>').join('')}`
- return `<h2>Bring your crew</h2><p>Choose a game mode and share its code with your friends. Stay together for rematches.</p><button class="pwplay" onclick="openRoomScreen()">Create Party</button><button onclick="openRoomScreen(true)">Join Game</button> <button onclick="accountMenu()">Local profile</button>`
+ return `<h2>Bring your crew</h2><p>Choose a game mode and share its code with your friends. Stay together for rematches.</p><button class="pwplay" onclick="openRoomScreen()">Create Party</button><button onclick="openRoomScreen(true)">Join Party</button> <button onclick="accountMenu()">Local profile</button>`
 }
 function showHub(t=0){
  tab=t;if(t===1&&!book.own.includes(focusPen))focusPen=book.skin
  const tabs=['Play','Locker','Store','Quests','Leaderboard','Friends']
  ui.innerHTML=`<section class="pw"><header><b class="pwbadge">${pwIcon(9)}</b>${tabs.map((n,i)=>`<button class="${tab===i?'on':''}" onclick="showHub(${i})">${pwIcon(i)}${n}</button>`).join('')}<aside></aside><button onclick="showHub(2)">${coin}${book.coins}</button><button onclick="accountMenu()">${pwIcon(11)}${signed?esc(signed.name):'Log in'} <small>LV ${1+Math.floor(book.xp/250)}</small></button><button title="Settings" aria-label="Settings" onclick="settings()">${pwIcon(6)}</button></header>
  ${!tab?homePlay():`<div class="pwpage"><button style="float:right" onclick="showHub()">‹ Play</button><h2>${tabs[t]}</h2>${extra08()}${storeFault?'<p>Storage unavailable. Changes only last this session.</p>':''}</div>`}</section>`
- if(!tab&&choice08)document.querySelector?.('.pwmodes .on')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
 }
 
 const twists=['Frozen floor','Magnetic center','School bell • 5 seconds','Lights out','Heavy gravity','Ink rush','Teacher • freeze mid-shot','Lava border','Book drop']
@@ -4670,7 +4762,7 @@ function partySelector(r){
  const leaders=r.names.filter((_,i)=>cup.wins[i]===lead)
  scores='<div class="cupScore">'+(cup.n===3?(leaders.length===1?esc(leaders[0])+' wins the cup!':'Cup tied'):'Cup • '+cup.n+' / 3 completed')+'<br>'+r.names.map((n,i)=>esc(n)+' '+cup.wins[i]).join(' · ')+'</div>'
  }
- return `<div class="partyMode"><label for="partyPick">Game mode ${r.seat===0?'<select id="partyPick" onchange="choosePartyMode(this.value)">'+games.map((g,i)=>'<option value="'+i+'" '+(i===m?'selected':'')+'>'+g+'</option>').join('')+'</select>':'<b>'+games[m]+'</b>'}</label><p>${partyInfo[m]}</p>${scores}${warning?'<strong>'+warning+'</strong>':''}</div>`
+ return `<div class="partyMode"><label for="partyPick">Game mode ${r.seat===0?'<button id="partyPick" aria-label="Choose Game Mode" onclick="pickMode08(true)">'+games[m]+' <span>↔</span></button>':'<b>'+games[m]+'</b>'}</label><p>${partyInfo[m]}</p>${scores}${warning?'<strong>'+warning+'</strong>':''}</div>`
 }
 function partyWinner(g,m){
  const alive=g.players.filter(p=>p.live)
