@@ -746,7 +746,7 @@ function playerView(){
 }
 let closeView=false
 function phoneCamera(){
- closeView=false;if(playingDM())return
+ closeView=false;if(playingDM()||arcade===9)return
  if(home||fx||inside()||phase==='end'||overhead||min(W,H)>600)return
  const mine=cameraSeat()??turn,p=players[mine]
  if(!p?.live)return
@@ -4491,7 +4491,8 @@ function drawZone(){
  g.beginPath();square(6);square(e);g.fillStyle='#68155b77';g.fill('evenodd')
  g.beginPath();square(e);g.shadowBlur=11;g.shadowColor='#fc008f';g.strokeStyle='#c3006b';g.lineWidth=5;g.stroke();g.shadowBlur=0;g.strokeStyle='#ffebbe';g.lineWidth=2;g.stroke()
  if(e>2.25){g.beginPath();square(e-.75);g.setLineDash([5,6]);g.strokeStyle=n===1?'#ef1255':'#bd47896b';g.stroke();g.setLineDash([])}
- let [x,y]=project(0,6);y=max(92,y-14)
+ let x=W/2,y=min(...[[-6,-6],[-6,6],[6,-6],[6,6]].map(([u,v])=>project(u,v)[1]))-F/D-23
+ if(y<126){if(W>=610){x=W-100;y=32}else{y=125;x=W/2}}
  g.fillStyle='#190f37';g.beginPath();g.roundRect(x-83,y-12,166,24,10);g.fill()
  g.font='bold 11px Arial';g.fillStyle='#ffdcfa';g.textAlign='center';g.fillText(e===2.25?'FINAL SQUARE':'SHRINK IN '+n+(n===1?' HIT':' HITS')+'   •   '+(2*e)+' m',x,y+4)
  g.restore()
@@ -4718,7 +4719,7 @@ ${modeTrigger()}
 `}
 function skinPanel(){
  let i=focusPen,[name,c,m,d,price]=drops[i],owned=book.own.includes(i)
- return `<div class="pwskins"><div class="pwgrid">${drops.map(([n,a,b,c,pr],j)=>tab===1&&!book.own.includes(j)?'':`<button style="--a:${b};--b:${c}" class="${j===i?'on':''}" onclick="focusPen=${j};showHub(tab)">${portrait(j,'s'+j)}<span>${n}<br><small>${book.skin===j?'✓ EQUIPPED':book.own.includes(j)?'OWNED':coin+' '+pr}</small></span></button>`).join('')}</div>
+ return `<div class="pwskins"><div class="pwgrid">${drops.map(([n,a,b,c,pr],j)=>tab===1&&!book.own.includes(j)?'':`<button style="order:${j>=10?-1:0};--a:${b};--b:${c}" class="${j===i?'on':''}" onclick="focusPen=${j};showHub(tab)">${portrait(j,'s'+j)}<span>${n}<br><small>${book.skin===j?'✓ EQUIPPED':book.own.includes(j)?'OWNED':coin+' '+pr}</small></span></button>`).join('')}</div>
  <article style="--a:${m};--b:${d}">${portrait(i,'preview')}<h2>${name}</h2><p>${['The original classroom champion.','A fuse with a temper.','Fresh from the chemistry lab.','Half candy, half trouble.','Sunset trapped in a cartridge.','Haunts the back row.','Cool under pressure.','Black ink. Neon pulse.','A wild splash of pink.','The principal’s prized pen.',"Slipped out of breakfast. Still wearing half his peel.","Grill marks, extra mustard and a very short fuse.","Protects the principal. Never takes off the shades."][i]}</p>
 <button class="pwplay" onclick="pickSkin()" ${book.skin===i||!owned&&price>book.coins?'disabled':''}>${book.skin===i?'Equipped':owned?'Equip':price>book.coins?'Need '+(price-book.coins)+' more':'Unlock & equip '+coin+price}</button></article></div><p>Local pen 1 and online parties • Earn coins from matches and quests.</p>`
 }
@@ -4742,7 +4743,7 @@ function extra08(){
  return `<h2>Bring your crew</h2><p>Choose a game mode and share its code with your friends. Stay together for rematches.</p><button class="pwplay" onclick="openRoomScreen()">Create Party</button><button onclick="openRoomScreen(true)">Join Party</button> <button onclick="accountMenu()">Local profile</button>`
 }
 function showHub(t=0){
- tab=t;if(t===1&&!book.own.includes(focusPen))focusPen=book.skin
+ if(t===2&&tab!==2)focusPen=10;tab=t;if(t===1&&!book.own.includes(focusPen))focusPen=book.skin
  const tabs=['Play','Locker','Store','Quests','Leaderboard','Friends']
  ui.innerHTML=`<section class="pw"><header><b class="pwbadge">${pwIcon(9)}</b>${tabs.map((n,i)=>`<button class="${tab===i?'on':''}" onclick="showHub(${i})">${pwIcon(i)}${n}</button>`).join('')}<aside></aside><button onclick="showHub(2)">${coin}${book.coins}</button><button onclick="accountMenu()">${pwIcon(11)}${signed?esc(signed.name):'Log in'} <small>LV ${1+Math.floor(book.xp/250)}</small></button><button title="Settings" aria-label="Settings" onclick="settings()">${pwIcon(6)}</button></header>
  ${!tab?homePlay():`<div class="pwpage"><button style="float:right" onclick="showHub()">‹ Play</button><h2>${tabs[t]}</h2>${extra08()}${storeFault?'<p>Storage unavailable. Changes only last this session.</p>':''}</div>`}</section>`
