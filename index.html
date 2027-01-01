@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Pen Wars • Room 08</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#173843;color:#173843;font:600 16px Arial,sans-serif;overflow:hidden;user-select:none}canvas,#layer{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#layer{pointer-events:none}button,input,select,.panel{pointer-events:auto;font:inherit;color:inherit}button,select,input{background:#fffdf6;border:2px solid #193641;border-radius:10px;padding:10px;cursor:pointer;min-width:0}button:hover{background:#ffe792}button:active{transform:translateY(2px)}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff9e9;border:3px solid;border-radius:20px;padding:clamp(14px,3vh,28px);width:min(390px,93vw);max-height:95dvh;overflow:auto;box-shadow:6px 7px #153844}h1{font:italic 1000 clamp(42px,7vh,66px)/.93 Arial;letter-spacing:-4px;margin:13px 0 18px}em{color:#ee5529}small{font-size:11px;letter-spacing:2px;font-weight:900}p{font-weight:500;line-height:1.45;font-size:15px}label{display:flex;align-items:center;justify-content:space-between;margin:8px 0}select{width:52%}.go{display:block;width:100%;background:#ffca31;box-shadow:0 4px #173843;font-weight:900;padding:13px;margin:14px 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.row input{width:100%;border-left:10px solid}.bar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#173843;color:white;padding:8px 14px;border-radius:14px;white-space:nowrap;font-size:14px}.bar button{padding:6px;color:#173843}.bottom{top:auto;bottom:14px;white-space:normal;text-align:center;width:max-content;max-width:96vw}.tag{border-radius:7px;padding:6px 9px;background:white;color:#173843}#toast{position:absolute;top:16%;left:50%;transform:translateX(-50%) rotate(-3deg);background:#ffce3a;padding:10px 16px;border:2px solid;border-radius:9px;font-weight:1000;text-align:center}progress{accent-color:#9149ff;width:100%} @media(min-width:850px){.home{left:6%;transform:translateY(-50%)}}@media(max-width:520px){.bar{font-size:12px;gap:6px;padding:7px}.bar button{font-size:12px}} 
+*{box-sizing:border-box}body{margin:0;background:#173843;color:#173843;font:600 16px Arial,sans-serif;overflow:hidden;user-select:none}#g,#h,#layer{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#layer{pointer-events:none}button,input,select,.panel{pointer-events:auto;font:inherit;color:inherit}button,select,input{background:#fffdf6;border:2px solid #193641;border-radius:10px;padding:10px;cursor:pointer;min-width:0}button:hover{background:#ffe792}button:active{transform:translateY(2px)}.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff9e9;border:3px solid;border-radius:20px;padding:clamp(14px,3vh,28px);width:min(390px,93vw);max-height:95dvh;overflow:auto;box-shadow:6px 7px #153844}h1{font:italic 1000 clamp(42px,7vh,66px)/.93 Arial;letter-spacing:-4px;margin:13px 0 18px}em{color:#ee5529}small{font-size:11px;letter-spacing:2px;font-weight:900}p{font-weight:500;line-height:1.45;font-size:15px}label{display:flex;align-items:center;justify-content:space-between;margin:8px 0}select{width:52%}.go{display:block;width:100%;background:#ffca31;box-shadow:0 4px #173843;font-weight:900;padding:13px;margin:14px 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.row input{width:100%;border-left:10px solid}.bar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#173843;color:white;padding:8px 14px;border-radius:14px;white-space:nowrap;font-size:14px}.bar button{padding:6px;color:#173843}.bottom{top:auto;bottom:14px;white-space:normal;text-align:center;width:max-content;max-width:96vw}.tag{border-radius:7px;padding:6px 9px;background:white;color:#173843}#toast{position:absolute;top:16%;left:50%;transform:translateX(-50%) rotate(-3deg);background:#ffce3a;padding:10px 16px;border:2px solid;border-radius:9px;font-weight:1000;text-align:center}progress{accent-color:#9149ff;width:100%} @media(min-width:850px){.home{left:6%;transform:translateY(-50%)}}@media(max-width:520px){.bar{font-size:12px;gap:6px;padding:7px}.bar button{font-size:12px}} 
 .bar.defenses{top:65px;gap:7px;font-size:12px;padding:5px 10px}.defenses button{font-size:13px;padding:6px 10px}.defenses button:disabled{cursor:default}#toast{top:max(116px,17%)}@media(max-width:420px){.bar.defenses{font-size:10px;gap:4px;top:56px}.defenses button{padding:6px}.bar .tag{max-width:26vw;overflow:hidden;text-overflow:ellipsis}}@media(max-height:540px){.bar.defenses{top:51px;padding:2px 6px}.bar:not(.bottom):not(.defenses){top:4px}}
 .ability-icon{vertical-align:middle;flex:none}
 .bar.defenses{max-width:98vw;border:1px solid #ffffff24;box-shadow:0 3px 9px #0a203330}
@@ -514,10 +514,10 @@ function outfitMesh(i){
  }
 }
 const turnMeshes=new Map(),penFrames=new Map()
-function penRender(look,color,angle=0,hi=false){
- const id=look+'|'+color,k=id+'|'+angle+'|'+hi
+function penRender(look,color,angle=0,hi=false,ult=false){
+ const id=look+'|'+color+'|'+ult,k=id+'|'+angle+'|'+hi
  if(penFrames.has(k))return penFrames.get(k)
- if(!turnMeshes.has(id))turnMeshes.set(id,recordMesh(()=>modelPen(color,24,look?[drops[look][1],drops[look][3]]:null,look)))
+ if(!turnMeshes.has(id))turnMeshes.set(id,recordMesh(()=>modelPen(color,24,look?[drops[look][1],drops[look][3]]:null,look,ult)))
  const c=document.createElement('canvas'),scale=hi?352:110
  c.width=scale*2;c.height=Math.ceil(scale*.8)
  raster10(c,turnMeshes.get(id),([x,y,z])=>[scale*(1+x),scale*(.4-y*cos(angle)+(z-.112)*sin(angle)),-z*cos(angle)-y*sin(angle)])
@@ -778,7 +778,7 @@ function furnish(room){
 
 const smallRoom=furnish(room),bigRoom=furnish(expanded)
 let edge=3,starts=poses
-function modelPen(ink,segments,accent,look){
+function modelPen(ink,segments,accent,look,ult=false){
  const step=PI*2/segments
 for(let [a,b,r,R,k] of pen){material=k==="silver"?7:k==="ink"?6:8;let color={ink,dark:'#233449',silver:'#d2dce0'}[k],pt=(x,t,i)=>[x,t*cos(i*step),.112+t*sin(i*step)]
 for(let i=0;i<segments;i++){let l=collecting?.79+.24*sin(step*i)-.13*cos(step*i)+.21*Math.pow(max(0,sin(i*step-.59)),12):1
@@ -805,7 +805,7 @@ if(segments>20){
  material=6
  lathe(ink,[[-.881,.054],[-.884,.05],[-.886,.03],[-.886,0]])
 }
-if(look>=2)outfitMesh(look);penMask08();material=7
+if(look>=2)outfitMesh(look);penMask08(ult);material=7
 if(!(look>=10)){box('#eef5fa',-.41,-.09,.133,.46,.042,.028);box('#354655',-.623,-.09,.133,.05,.05,.05)}
 material=0;return mesh()}
 const models=colors.map(ink=>{
@@ -1129,9 +1129,16 @@ g.restore()}
 if(front&&t>1.48&&t<1.88){g.globalAlpha=(reduced?.14:.54)*(1-smooth((t-1.48)/.4));g.fillStyle='#eccaff';g.fillRect(0,0,W,H)}
 g.restore()}
 
+const casting10=new Map()
 function flyingPen(){
 let {x,y,z,pitch,a}=fx.pose
-gl.uniform2f(loc('fly'),z,pitch);models[fx.caster.i](x,y,a);gl.uniform2f(loc('fly'),0,0)}
+gl.uniform2f(loc('fly'),z,pitch);const i=styleOf(fx.caster),color=colors[fx.caster.i],id=i+'|'+color
+if(fx.t<1.18)models[fx.caster.i](x,y,a)
+else{
+ if(!casting10.has(id))casting10.set(id,modelPen(color,32,i?[drops[i][1],drops[i][3]]:null,i,true))
+ casting10.get(id)(x,y,a)
+}
+gl.uniform2f(loc('fly'),0,0)}
 function inferno(){
 let t=fx.t,{x,y,z,pitch,a,focus}=fx.pose,g=ctx,s=min(W,H)
 let charge=smooth((t-1.98)/2.74),fire=smooth((t-4.72)/.73)
@@ -1164,7 +1171,7 @@ if(gpu){flyingPen();g.drawImage(gl.canvas,0,0,W,H)}
 else{
  const p=fx.caster
  g.save();g.translate(cx,cy);g.rotate(PI/2+(1-smooth(t/1.18))*(-p.a-PI/2+(reduced?0:2*PI)))
- g.drawImage(penRender(styleOf(p),colors[p.i],0,true),-scale,-scale*.4,2*scale,.8*scale);g.restore()
+ g.drawImage(penRender(styleOf(p),colors[p.i],0,true,t>=1.18),-scale,-scale*.4,2*scale,.8*scale);g.restore()
 }
 claimAura(true);spirit10(cx,cy,scale,u,v,r,t,charge,fire)
 if(t<1.91)return
@@ -4632,7 +4639,7 @@ function faceAct(p,x,y,r,a){
  g.restore()
 }
 function spirit10(cx,cy,scale,u,v,r,t,charge,fire){
- const g=ctx,appear=smooth((t-.56)/.58)
+ const g=ctx,appear=smooth((t-1.12)/.065)
  if(appear<=0)return
  g.save();g.globalAlpha=appear;g.translate(cx,cy);g.scale(scale,scale)
  const path=(d,c,w=0)=>{let p=new Path2D(d);g.fillStyle=c;g.fill(p);if(w){g.lineWidth=w;g.strokeStyle='#140429';g.stroke(p)}}
@@ -5440,9 +5447,9 @@ function evilLaugh(){
  }
  }catch{}
 }
-function penMask08(){
+function penMask08(ult){
  material=0
- for(let j of [-1,1]){
+ if(!ult)for(let j of [-1,1]){
  oval10('#101935',-.363,j*.065,.207,.094,.081,.051,16)
  oval10('#fffde9',-.362,j*.065,.222,.081,.071,.048,16)
  oval10('#101935',-.353,j*.039,.264,.041,.026,.016,12)
