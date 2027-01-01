@@ -2356,7 +2356,12 @@ function sideTick(dt){
  else if(s.mode==='city'){syncCity(s,g);cityTick(s,dt)}
  if(duel.tx>=.05){duel.tx%=.05;sendSide()}
 }
-const gridLimit=11,cityLimit=gridLimit*3.4+1.7
+// Dimensions in centimetres converted to the classroom engine scale.
+const unitsPerCm=2.7/384
+const tileSpan=512*unitsPerCm,halfTile=tileSpan/2,wallRise=384*unitsPerCm
+const standHeight=192*unitsPerCm,coneRise=standHeight,deckThickness=32*unitsPerCm
+const deckInset=deckThickness-.005
+const gridLimit=11,cityLimit=gridLimit*tileSpan+halfTile
 // Meridian Square. Floor heights align with the construction grid.
 const district=[
  [-30,-29,9,7,3],[-15,-30,6,9,2],[0,-30,10,6,4],[17,-30,9,6,1],[30,-29,7,9,2],
@@ -2364,7 +2369,7 @@ const district=[
  [-30,1,8,8,4],[-16,0,6,6,2],[16,0,7,6,1],[30,1,6,10,4],
  [-30,15,7,6,2],[-15,15,9,6,1],[0,15,5,5,6,'clock'],[15,15,6,9,3],[30,16,8,7,2],
  [-30,30,8,8,3],[-16,30,7,7,4],[0,30,10,6,1],[14,30,7,8,2],[30,30,9,7,4]
-].map(([x,y,w,d,n,style])=>({x,y,w,d,h:n*2.7,style}))
+].map(([x,y,w,d,n,style])=>({x,y,w,d,h:n*wallRise,style}))
 
 const blocks=[],vaults=[],gateWidth=1.72
 for(const [id,b] of district.entries()){
@@ -2590,7 +2595,7 @@ function drawKit(g,p,u,h,s){
  g.fillStyle='#091831df';g.fillRect(W-146,12,134,48)
  g.font='italic 900 14px Arial';g.fillStyle='#fff';g.textAlign='right'
  g.fillText(slot===5&&p.shield>=50?'SHIELD LIMIT':p.drink>0?'MINI  '+p.drink.toFixed(1)+' s':p.load>0?'RELOADING':item.label+'   '+amt,W-21,26,117)
- g.fillStyle='#bce4fc';g.font='bold 12px Arial';g.fillText('BUILD  '+p.stock+'   •   '+Math.ceil(s.zone)+' m',W-21,46)
+ g.fillStyle='#bce4fc';g.font='bold 12px Arial';g.fillText('BUILD  '+p.stock+'   •   '+Math.ceil(s.zone/(100*unitsPerCm))+' m',W-21,46)
  if(p.drink>0||p.load>0){
   g.beginPath();g.arc(W/2,h/2,25,-PI/2,PI*(1.5-2*(p.drink>0?p.drink/2:p.load/(item.reload||2))))
   g.lineWidth=4;g.strokeStyle='#74edff';g.stroke()
@@ -2663,15 +2668,15 @@ function stairShape(m){
  }
  if(!route.length){
   const d=m.mask||0
-  run(0,0,[0,1,0,-1][d],[-1,0,1,0][d],3.4,3.4,0,2.7,8)
+  run(0,0,[0,1,0,-1][d],[-1,0,1,0][d],tileSpan,tileSpan,0,wallRise,8)
  }else{
-  const pts=route.map(i=>[(i%3-1)*.85,(Math.floor(i/3)-1)*.85])
-  const flight=(i,k,z)=>{const [x,y]=pts[i],[a,b]=pts[k],dx=(a-x)/1.7,dy=(b-y)/1.7
-   run(x,y,dx,dy,1.7,1.7,z,1.35,4)}
+  const pts=route.map(i=>[(i%3-1)*(halfTile/2),(Math.floor(i/3)-1)*(halfTile/2)])
+  const flight=(i,k,z)=>{const [x,y]=pts[i],[a,b]=pts[k],dx=(a-x)/halfTile,dy=(b-y)/halfTile
+   run(x,y,dx,dy,halfTile,halfTile,z,(wallRise/2),4)}
   flight(0,1,0)
-  for(let i=1;i<pts.length-1;i++)run(...pts[i],0,1,1.7,1.7,1.35,0,1)
+  for(let i=1;i<pts.length-1;i++)run(...pts[i],0,1,halfTile,halfTile,(wallRise/2),0,1)
   const last=pts.length-1,[x,y]=pts[last],[a,b]=pts[last-1]
-  run(x,y,(x-a)/1.7,(y-b)/1.7,1.7,1.7,1.35,1.35,4)
+  run(x,y,(x-a)/halfTile,(y-b)/halfTile,halfTile,halfTile,(wallRise/2),(wallRise/2),4)
  }
  return cells
 }
@@ -2681,18 +2686,18 @@ function shape(m){
  function part(a,b,z,w,d,h){
   cells.push({x:m.x+(m.axis?b:a),y:m.y+(m.axis?a:b),z:m.z+z,w:m.axis?d:w,d:m.axis?w:d,h,id:m.id,owner:m.owner,kind:m.kind,edit:!!mask,hp:m.hp})
  }
- const n=editSize(m),size=3.4/n,mirror=(m.axis?-1:1)*m.sign
+ const n=editSize(m),size=tileSpan/n,mirror=(m.axis?-1:1)*m.sign
  // Three corner cells form a diagonal cut. Each slice participates in collision and support.
  if(m.kind===1&&[11,38,200,416].includes(mask)){
   const top=mask===11||mask===38,left=mask===11||mask===200
   for(let j=0;j<12;j++){
-   const h=(j+1)*2.7/12
-   part((j-5.5)*3.4/12*mirror*(left?1:-1),0,top?0:2.7-h,3.4/12,.09,h)
+   const h=(j+1)*wallRise/12
+   part((j-5.5)*tileSpan/12*mirror*(left?1:-1),0,top?0:wallRise-h,tileSpan/12,.09,h)
   }
  }
- else if(!mask&&m.kind===1)part(0,0,0,3.4,.09,2.7)
- else if(!mask&&m.kind===3)part(0,0,0,3.4,3.4,.085)
- else if(!mask&&m.kind===4)for(let j=0;j<5;j++)part(0,0,j*.31,3.4-j*.65,3.4-j*.65,.31)
+ else if(!mask&&m.kind===1)part(0,0,0,tileSpan,.09,wallRise)
+ else if(!mask&&m.kind===3)part(0,0,0,tileSpan,tileSpan,deckThickness)
+ else if(!mask&&m.kind===4)for(let j=0;j<5;j++)part(0,0,j*coneRise/5,tileSpan*(5-j)/5,tileSpan*(5-j)/5,coneRise/5)
  else for(let i=0;i<n*n;i++){
   if(mask&(1<<i))continue
   const col=i%n,row=Math.floor(i/n),a=(col-(n-1)/2)*size*mirror,b=(.5-row)*size*m.sign
@@ -2701,11 +2706,11 @@ function shape(m){
    // Set the jambs back only beside a full two-cell door.
    const gap=j=>row>0&&j>=0&&j<3&&(mask&(8<<j))&&(mask&(64<<j))?.095:0
    const left=gap(col-1),right=gap(col+1)
-   part(a+mirror*(left-right)/2,0,(2-row)*.9+(door?.12:0),size-left-right,.09,door?.78:.9)
+   part(a+mirror*(left-right)/2,0,(2-row)*(wallRise/3)+(door?.12:0),size-left-right,.09,door?.78:.9)
   }
-  if(m.kind===3)part(a,b,0,size,size,.085)
+  if(m.kind===3)part(a,b,0,size,size,deckThickness)
 
-  if(m.kind===4)for(let j=0;j<5;j++){const l=1.7-j*.325;part(Math.sign(a)*l/2,Math.sign(b)*l/2,j*.31,l,l,.31)}
+  if(m.kind===4)for(let j=0;j<5;j++){const l=halfTile*(5-j)/5;part(Math.sign(a)*l/2,Math.sign(b)*l/2,j*coneRise/5,l,l,coneRise/5)}
  }
  return cells
 }
@@ -2714,9 +2719,13 @@ function joins(a,b){
  const x=(a.w+b.w)/2-abs(a.x-b.x),y=(a.d+b.d)/2-abs(a.y-b.y),z=min(a.z+a.h,b.z+b.h)-max(a.z,b.z)
  return min(x,y,z)>=-.012&&+(x>.02)+ +(y>.02)+ +(z>.02)>=2
 }
+function roofContact(w,b){
+ const base=w.z+(w.kind===3?deckInset:0)
+ return abs(base-b.h)<.095&&abs(w.x-b.x)<(w.w+b.w)/2-.02&&abs(w.y-b.y)<(w.d+b.d)/2-.02
+}
 function supported(s,skip){
  const pile=s.walls.filter(w=>w.id!==skip)
- const queue=pile.filter(w=>w.z<=.012||district.some(b=>abs(w.z-b.h)<.095&&abs(w.x-b.x)<(w.w+b.w)/2-.02&&abs(w.y-b.y)<(w.d+b.d)/2-.02))
+ const queue=pile.filter(w=>w.z<=.012||district.some(b=>roofContact(w,b)))
  const seen=new Set(queue)
  for(const w of queue)for(const b of pile)if(!seen.has(b)&&joins(w,b)){seen.add(b);queue.push(b)}
  return seen
@@ -2805,11 +2814,11 @@ function buildPlan(s,p,type){
  let dx=sin(p.a),dy=cos(p.a),axis=abs(dx)>.707,sign=Math.sign(axis?dx:dy)
 
  // Keep a pen standing on the outer lip anchored to the last legal tile.
- let x=clamp(Math.round(p.x/3.4),-gridLimit,gridLimit)*3.4,y=clamp(Math.round(p.y/3.4),-gridLimit,gridLimit)*3.4
- let delta=type===1?1.7:type===3&&p.b<-.42?0:3.4
+ let x=clamp(Math.round(p.x/tileSpan),-gridLimit,gridLimit)*tileSpan,y=clamp(Math.round(p.y/tileSpan),-gridLimit,gridLimit)*tileSpan
+ let delta=type===1?halfTile:type===3&&p.b<-.42?0:tileSpan
  if(axis)x+=sign*delta;else y+=sign*delta
- let z=max(0,Math.round(p.z/2.7)*2.7)
- if(type===3)z-=.08
+ let z=max(0,Math.round(p.z/wallRise)*wallRise)
+ if(type===3)z-=deckInset
  const downRamp=type===2&&p.b<-.42
  if(downRamp){
   // Use the nearest deck under the aim ray, including someone else's floor.
@@ -2822,12 +2831,12 @@ function buildPlan(s,p,type){
   }
   if(hit){
    const deck=s.blueprints?.[hit.id]||hit
-   x=Math.round(deck.x/3.4)*3.4;y=Math.round(deck.y/3.4)*3.4
-   z=max(0,Math.round((hit.z+hit.h)/2.7)*2.7)
+   x=Math.round(deck.x/tileSpan)*tileSpan;y=Math.round(deck.y/tileSpan)*tileSpan
+   z=max(0,Math.round((hit.z+hit.h)/wallRise)*wallRise)
   }else if(p.b<-.73){
    const reach=eyeHeight(p)*c/-v
-   x=Math.round((p.x+dx*reach)/3.4)*3.4
-   y=Math.round((p.y+dy*reach)/3.4)*3.4
+   x=Math.round((p.x+dx*reach)/tileSpan)*tileSpan
+   y=Math.round((p.y+dy*reach)/tileSpan)*tileSpan
   }
  }
  const m={id:s.counter+1,x,y,z,sign,axis,kind:type,edit:false,hp:140,maxHP:140,owner:p.i}
@@ -2836,13 +2845,13 @@ function buildPlan(s,p,type){
  if(!p.stock)return reject('Out of materials')
  if(s.walls.length+cells.length>220)return reject('Build limit reached')
  // Grid steps to the outer tile center plus half a tile to its wall.
- const limit=gridLimit*3.4+(type===1?1.7:0)+.001
+ const limit=gridLimit*tileSpan+(type===1?halfTile:0)+.001
  if(abs(x)>limit||abs(y)>limit)return reject('Map edge')
  if(Object.values(s.blueprints||{}).some(b=>abs(b.x-x)<.1&&abs(b.y-y)<.1&&abs(b.z-z)<.2&&(b.kind===type||type!==3&&b.kind!==3)))return reject('Already built')
- if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&(b.z||0)+b.h>z+.15&&(b.z||0)<w.z+w.h)))return reject('Building in the way')
+ if(cells.some(w=>blocks.some(b=>overlap(b,w.x,w.y,min(w.w,w.d)*.45)&&(b.z||0)+b.h>z+(type===3?deckInset:0)+.15&&(b.z||0)<w.z+w.h)))return reject('Building in the way')
  if(z>.012){
   // Existing pieces have already passed collapse(). Only flood-fill the new cells.
-  const held=new Set(cells.filter(o=>s.walls.some(w=>joins(o,w))||district.some(b=>abs(o.z-b.h)<.095&&overlap(b,o.x,o.y))))
+  const held=new Set(cells.filter(o=>s.walls.some(w=>joins(o,w))||district.some(b=>roofContact(o,b))))
   for(const w of held)for(const c of cells)if(!held.has(c)&&joins(w,c))held.add(c)
   if(!cells.every(o=>held.has(o)))return reject('Needs support')
  }
@@ -2882,17 +2891,17 @@ function timberBeam(a,b,width,depth,color){
 function timberCone(mask){
  for(let i=0;i<4;i++){
   if(mask&(1<<i))continue
-  const x=i%2?1.7:-1.7,y=i<2?1.7:-1.7
+  const x=i%2?halfTile:-halfTile,y=i<2?halfTile:-halfTile
   for(const [a,b] of [[[x,0,0],[x,y,0]],[[x,y,0],[0,y,0]]]){
-   const top=[0,0,1.55],point=(p,f)=>p.map((v,k)=>v+(top[k]-v)*f)
+   const top=[0,0,coneRise],point=(p,f)=>p.map((v,k)=>v+(top[k]-v)*f)
    for(let j=0;j<7;j++){
-    const l=j/7,r=(j+1)/7-.004
+    const l=j/7,r=j===6?1:(j+1)/7-.004
     face(timber[(j+i)%5],.98,point(a,l),point(b,l),point(b,r),point(a,r))
    }
    timberBeam(a,b,.095,.1,'#79462f')
    timberBeam(a,top,.105,.105,'#995834')
   }
-  timberBeam([x,y,0],[0,0,1.55],.12,.12,'#e8ae72')
+  timberBeam([x,y,0],[0,0,coneRise],.12,.12,'#e8ae72')
  }
 }
 function drawTimber(m,age){
@@ -2900,11 +2909,19 @@ function drawTimber(m,age){
  let draw=buildMeshes.get(key)
  if(!draw){
   material=12
-  if(m.kind===4)timberCone(m.mask||0)
+  if(m.kind===4){
+   const start=verts.length
+   timberCone(m.mask||0)
+   for(let i=start;i<verts.length;i+=7){
+    verts[i]=clamp(verts[i],-halfTile,halfTile)
+    verts[i+1]=clamp(verts[i+1],-halfTile,halfTile)
+    verts[i+2]=clamp(verts[i+2],0,coneRise)
+   }
+  }
   else for(const o of shape({...m,x:0,y:0,z:0})){
    const start=verts.length
    appendTimber(o)
-   for(let i=start;i<verts.length;i+=7){verts[i]+=o.x;verts[i+1]+=o.y;verts[i+2]+=o.z}
+   for(let i=start;i<verts.length;i+=7){if(o.kind===3)verts[i+2]=clamp(verts[i+2],0,deckThickness);verts[i]+=o.x;verts[i+1]+=o.y;verts[i+2]+=o.z}
   }
   material=0
   draw=mesh();buildMeshes.set(key,draw)
@@ -2958,11 +2975,11 @@ function appendTimber(o){
   if(L>2)for(let k of [-1,1])board('#935433',k*L*.19,0,h/2,.085,D+.044,h-.24)
  }else if(!wall){
   for(const j of [-1,1]){
-   board('#8d5133',j*(L-.065)/2,0,h-.03,.075,D,.073)
-   board('#955536',0,j*(D-.11)/2,-.04,L,.11,.13)
-   for(const k of [-1,1])board('#41444c',j*(L-.22)/2,k*(D-.22)/2,h,.043,.043,.015)
+   board('#8d5133',j*(L-.065)/2,0,h-.037,.075,D,.073)
+   board('#955536',0,j*(D-.11)/2,.065,L,.11,.13)
+   for(const k of [-1,1])board('#41444c',j*(L-.22)/2,k*(D-.22)/2,h-.008,.043,.043,.015)
   }
-  timberBeam(point(-L*.46,-D*.46,-.058),point(L*.46,D*.46,-.058),.115,.09,'#a46946')
+  timberBeam(point(-L*.46,-D*.46,.055),point(L*.46,D*.46,.055),.115,.09,'#a46946')
  }
 }
 
@@ -2982,7 +2999,7 @@ function legs(q,yaw,base,s){
  }
 }
 function radar(s,p,g,h,projectPoint){
- const size=min(136,W*.26,h*.24),ox=W-size-12,oy=68,scale=size/82
+ const size=min(136,W*.26,h*.24),ox=W-size-12,oy=68,scale=size/(2*cityLimit+4)
  g.save();g.translate(ox,oy)
  g.fillStyle='#08192cee';g.fillRect(0,0,size,size)
  g.save();g.beginPath();g.rect(0,0,size,size);g.clip();g.translate(size/2,size/2);g.scale(scale,-scale)
@@ -3015,11 +3032,11 @@ function rayBox(x,y,z,dx,dy,dz,o){
  }
  return start
 }
-const penRadius=.21,standHeight=2.7/2,duckHeight=standHeight*.64
+const penRadius=.21,duckHeight=standHeight*.64
 function bodyHeight(p){return p.crouch?duckHeight:standHeight}
 function eyeHeight(p){return p.crouch?.69:1.075}
 function cityTick(s,dt){
- const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?57:max(0,52-max(0,elapsed-20)*.69)
+ const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?59:max(0,52-max(0,elapsed-20)*.69)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
  const survivors=()=>s.pair.filter(o=>o.hp>0)
  if(!waiting&&survivors().length<2)return
@@ -3089,7 +3106,7 @@ function cityTick(s,dt){
 }
 let chestClosed,chestOpen,skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
- material=9;box('#4a5369',0,0,-.12,84,84,.2);material=0
+ material=9;box('#4a5369',0,0,-.12,90,90,.2);material=0
  for(let k=-39;k<=39;k+=3)for(let j of [-36,-22.5,-7.5,7.5,22.5,36]){
  box('#f7ca7d',k,j,0,1.3,.09,.02);box('#f7ca7d',j,k,0,.09,1.3,.02)
  }
@@ -3170,9 +3187,9 @@ function buildCity(){
   }
  }
  for(let j of [-1,1])for(let k of [0,1]){
- box('#f4766c',k?j*39.6:0,k?0:j*39.6,.48,k?.4:79,k?79:.4,.95)
+ box('#f4766c',k?j*(cityLimit+.5):0,k?0:j*(cityLimit+.5),.48,k?.4:cityLimit*2+1,k?cityLimit*2+1:.4,.95)
  for(let l of [-13,-8,8,13]){
- let x=k?j*39.3:l,y=k?l:j*39.3
+ let x=k?j*(cityLimit+.2):l,y=k?l:j*(cityLimit+.2)
  box('#774d40',x,y,1,.34,.34,2);box('#38a795',x,y,2.5,1.66,1.66,1.94);box('#6ec78b',x,y,3.5,1.22,1.22,1)
  }
  }
@@ -3225,8 +3242,8 @@ function buildCity(){
  return {grip,rifle,sleeve:mesh(),...equipmentMeshes(glove,ink)}
  })
  combatMeshes=[false,true].map(r=>{
- let w=r?.59:.22,h=r?.38:2.65
- box(r?'#cc8256':'#98603f',0,0,h/2,3.4,w,h)
+ let w=r?.59:.22,h=r?.38:wallRise
+ box(r?'#cc8256':'#98603f',0,0,h/2,tileSpan,w,h)
  for(let k=0;k<(r?1:6);k++)box('#ffc17a',0,0,h-k*.44,3.44,w+.04,.055)
  if(!r)for(let j of [-1,0,1])box('#563f46',j*1.46,0,h/2,.12,.31,h)
  return mesh()
@@ -3278,7 +3295,7 @@ function cityView(s,p,index,n){
  b=wall?-.055:-1.15
  dx=sin(a);dy=cos(a);c=cos(b);z=sin(b)
  back=wall?4.6:6.4;off=0;lift=0
- const focus=m.kind===3?.085:m.kind===4?.65:1.35
+ const focus=m.kind===3?deckThickness:m.kind===4?coneRise/2:wallRise/2
  eye=[m.x-dx*back*c,m.y-dy*back*c,m.z+focus-back*z]
  f=back*min(W*.25,h*(wall?.255:.17))
  }
@@ -3533,9 +3550,9 @@ function editPanel(p,area){
  area.append(box)
 }
 function editPoint(m,col,row){
- const lateral=(col-.5)*3.4*(m.axis?-1:1)*m.sign
- const forward=m.kind===1?0:(.5-row)*3.4*m.sign
- const height=m.kind===1?(1-row)*2.7:m.kind===2?.045:m.kind===3?.085:1.55*(1-2*max(abs(col-.5),abs(row-.5)))
+ const lateral=(col-.5)*tileSpan*(m.axis?-1:1)*m.sign
+ const forward=m.kind===1?0:(.5-row)*tileSpan*m.sign
+ const height=m.kind===1?(1-row)*wallRise:m.kind===2?.045:m.kind===3?deckThickness:coneRise*(1-2*max(abs(col-.5),abs(row-.5)))
  return [m.x+(m.axis?forward:lateral),m.y+(m.axis?lateral:forward),m.z+height]
 }
 function buildHUD(s,p,u,g,screen,h,x,y){
