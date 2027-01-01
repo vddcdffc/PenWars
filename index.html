@@ -2614,7 +2614,7 @@ function spawnPen(s,p){
  if(d>best){best=d;spot=[x,y]}
  }
  const [x,y]=spot||[0,0]
- Object.assign(p,{x,y,z:17,a:Math.atan2(-x,-y),b:-.22,vz:0,vx:0,vy:0,hp:100,kills:0,stock:35,cd:0,load:0,buildCD:0,air:true})
+ Object.assign(p,{x,y,z:17,a:Math.atan2(-x,-y),b:-.22,vz:0,vx:0,vy:0,hp:100,kills:0,stock:35,cd:0,load:0,buildCD:0,air:true,mantle:null,grabUntil:-1})
 }
 function dropCity(s){
  s.zone=52;s.out=[];s.damage=[];s.counter=0;s.opened=0
@@ -3046,6 +3046,40 @@ function rayBox(x,y,z,dx,dy,dz,o){
 const penRadius=.21,duckHeight=standHeight*.64
 function bodyHeight(p){return p.crouch?duckHeight:standHeight}
 function eyeHeight(p){return p.crouch?.69:1.075}
+// Test the vertical pull and the move over the lip independently.
+function catchLedge(p,near,dx,dy){
+ let best=1.06,goal
+ for(const o of near){
+  if(o.kind===2||o.kind===4||o.style==='step')continue
+  const top=(o.z||0)+o.h,rise=top-p.z
+  if(rise<.64||rise>wallRise+.02)continue
+  const t=rayBox(p.x,p.y,top-.045,dx,dy,0,o)
+  if(t<=.01||t>=best)continue
+  const dist=t+min(.34,min(o.w,o.d)*.5)
+  const x=p.x+dist*dx,y=p.y+dist*dy
+  if(abs(x)>cityLimit||abs(y)>cityLimit||!overlap(o,x,y))continue
+  const ceiling=top+standHeight
+  const blocked=near.some(b=>{
+   const z=b.z||0,end=z+b.h
+   if(z>=ceiling-.001)return false
+   if(overlap(b,p.x,p.y,penRadius)&&end>p.z+.43)return true
+   if(end<=top+.002)return false
+   for(let i=1;i<=6;i++)if(overlap(b,p.x+dx*dist*i/6,p.y+dy*dist*i/6,penRadius))return true
+   return false
+  })
+  if(!blocked){best=t;goal={x,y,top,fromX:p.x,fromY:p.y,base:p.z,t:0,duration:.19+.078*rise}}
+ }
+ return goal
+}
+function climb(p,dt){
+ const m=p.mantle
+ m.t+=dt
+ const t=min(1,m.t/m.duration),up=smooth(min(1,t/.66)),over=smooth(clamp((t-.66)/.34,0,1))
+ p.z=m.base+(m.top-m.base)*up
+ p.x=m.fromX+(m.x-m.fromX)*over;p.y=m.fromY+(m.y-m.fromY)*over
+ p.vx=p.vy=p.vz=0;p.walking=false;p.leanx=p.leany=0;p.jumpUntil=-1
+ if(t>=1){p.z=m.top;p.mantle=null}
+}
 function cityTick(s,dt){
  const waiting=s.staging||s.pair.length===1;if(waiting)s.warmup=s.t;const elapsed=s.t-(s.warmup||0);s.zone=waiting?59:max(0,52-max(0,elapsed-20)*.69)
  s.damage=s.damage.filter(hit=>s.t-hit.t<1)
@@ -3073,21 +3107,26 @@ function cityTick(s,dt){
  p.a=u.a;p.b=u.b;p.aim=!!u.aim
  const lowCeiling=obs.some(o=>overlap(o,p.x,p.y,penRadius)&&(o.z||0)<p.z+standHeight&&(o.z||0)>=p.z+duckHeight-.001)
  p.crouch=!p.air&&(!!u.crouch||!!p.crouch&&lowCeiling)
- const dx=sin(p.a),dy=cos(p.a),speed=(p.air?5.5:p.crouch?2.65:u.aim?4.35:u.sprint?12:8.2)/max(1,hypot(u.x,u.y))
+ const dx=sin(p.a),dy=cos(p.a),speed=(p.air?4.7:p.crouch?2.15:u.aim?3.1:u.sprint?6.65:4.35)/max(1,hypot(u.x,u.y))
  const mix=1-Math.exp(-dt*(p.air?10:abs(p.vz)>.3?14:p.crouch?18:36))
  p.vx+=(speed*(dx*u.y+dy*u.x)-p.vx)*mix
  p.vy+=(speed*(dy*u.y-dx*u.x)-p.vy)*mix
- const response=1-Math.exp(-dt*13),factor=p.air?0:p.crouch?.009:.013
+ const response=1-Math.exp(-dt*13),factor=p.air?0:p.crouch?.012:.021
  for(const k of ['x','y']){
   const last=p['lean'+k]||0
   p['lean'+k]=last+response*(clamp(p['v'+k],-12,12)*factor-last)
  }
  p.stride=(p.stride||0)+dt*hypot(p.vx,p.vy)*1.55
- const near=obs.filter(o=>overlap(o,p.x,p.y,1.05))
+ const near=obs.filter(o=>overlap(o,p.x,p.y,1.75))
  const increments=max(1,Math.ceil(dt*100)),partTime=dt/increments
- if(u.jump&&!p.jumpDown)p.jumpUntil=s.t+.105
+ if(u.jump&&!p.jumpDown){p.jumpUntil=s.t+.105;p.grabUntil=s.t+.24}
  p.jumpDown=!!u.jump
- for(let slice=0;slice<increments;slice++){
+ if(!p.mantle&&!p.air&&!p.crouch&&u.y>.32&&p.grabUntil>=s.t){
+  p.mantle=catchLedge(p,near,dx,dy)
+  if(p.mantle){p.grabUntil=-1;p.nextPiece=0}
+ }
+ if(p.mantle)climb(p,dt)
+ else for(let slice=0;slice<increments;slice++){
  for(let k of ['x','y']){
  let old=p[k];p[k]=clamp(old+partTime*p['v'+k],-cityLimit,cityLimit)
  if(near.some(o=>overlap(o,p.x,p.y,penRadius)&&(o.z||0)<p.z+bodyHeight(p)&&(o.z||0)+o.h>p.z+.43))p[k]=old
@@ -3095,7 +3134,7 @@ function cityTick(s,dt){
  p.walking=hypot(u.x,u.y)>.1;let ground=0
  for(let o of near)if(overlap(o,p.x,p.y,penRadius)&&(o.z||0)+o.h<=p.z+.43)ground=max(ground,(o.z||0)+o.h)
  if(!p.air&&p.z<=ground+.01)p.grounded=s.t
- if(p.jumpUntil>=s.t&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=8.8;p.grounded=-1;p.jumpUntil=-1;u.jump=0}
+ if(p.jumpUntil>=s.t&&!p.air&&!p.crouch&&s.t-p.grounded<.11){p.vz=7.25;p.grounded=-1;p.jumpUntil=-1;u.jump=0}
  p.vz=p.air?-6.6:p.vz-21*partTime;p.z+=p.vz*partTime
  if(p.vz>0)for(const o of near)if(overlap(o,p.x,p.y,penRadius)&&o.z>=p.z+bodyHeight(p)-p.vz*partTime&&o.z<p.z+bodyHeight(p)){p.z=o.z-bodyHeight(p);p.vz=0}
  if(p.z<=ground){p.z=ground;p.vz=0;p.air=false}
@@ -3104,6 +3143,7 @@ function cityTick(s,dt){
  claimLoot(s,p)
  if(!waiting&&(hypot(p.x,p.y)>s.zone||elapsed>96))p.hp-=dt*12;if(p.hp<=0)continue
  p.cd-=dt;p.buildCD-=dt
+ if(p.mantle){u.build=0;continue}
  if(u.build){p.nextPiece=u.build;p.queueUntil=s.t+.08;u.build=0}
  if(u.slot>0)p.nextPiece=0
  if(p.nextPiece&&p.buildCD<=0&&s.t<=p.queueUntil){cityBuild(s,p,p.nextPiece);p.nextPiece=0}
@@ -3347,7 +3387,7 @@ function cityView(s,p,index,n){
  models[q.i](q.x,q.y,-PI/2-yaw)
  gl.uniform2f(loc('fly'),base,0)
  kit.grip(q.x,q.y,-yaw)
- const tilt=editing&&self?0:q.aim?0:smooth((age-.28)/.24)
+ const tilt=q.mantle?1:editing&&self?0:q.aim?0:smooth((age-.28)/.24)
  const pitch=q.slot===1?1.12-1.72*sin(PI*clamp(age/.4,0,1)):q.slot===5?(q.drink>0?.76:.14):(1-tilt)*((self?b:q.b)+.095*max(0,1-age*9))+tilt*PI/2
  // Bend the little support arm to keep both mitts on the rifle as it swings.
  const reach=.053+.365*cos(pitch)-.038*sin(pitch)
@@ -3410,7 +3450,7 @@ function cityView(s,p,index,n){
  g.font='bold 14px Arial';g.fillStyle='#a9ffe8';let label=players[pit.finalist].displayName+' stays in class · '+s.pair.length+' in Showdown'
  g.strokeText(label,W/2,h*.35,W*.8);g.fillText(label,W/2,h*.35,W*.8)
  }
- let msg=editing?'':pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
+ let msg=p.mantle?'MANTLING':editing?'':pad[p.i]?.hint>performance.now()?'Face one of your builds':s.t-p.lastEdit<1.15?p.buildNote:s.staging?'WARM-UP  ·  '+live().length+' IN CLASSROOM':s.pair.length===1?'WAITING FOR A RIVAL':p.air?'TILTED SHOWDOWN   /   STEER YOUR DROP':outside?'RETURN TO THE ZONE  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round((Math.atan2(-p.x,-p.y)-a)*4/PI)%8+8)%8]:''
  if(msg)for(let m of ['strokeText','fillText'])g[m](msg,W/2,84,W*.92)
  g.restore()
 }
@@ -3648,9 +3688,9 @@ function controlTick(dt){
  u.b=limitPitch(u.b+(k?dt*1.55*(key('KeyI')-key('KeyK')):0))
  if(lastTx>=interval||u.build||u.jump||u.fire||u.reload){
  const slot=u.slot||p.slot||2
- if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,+(!!u.editing?.keepAim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
+ if(u.editor?.isConnected){postInput(p.i,[x,y,u.a,u.b,0,u.jump||key(k?'KeyU':prefs.keys.jump),0,0,+(!!u.editing?.keepAim),+(u.sprinting||(k?key('ShiftRight'):down('sprint'))),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),-slot]);u.jump=0;continue}
  const build=u.selected?(u.build||(u.placing&&prefs.turbo?u.selected:0)):0
- postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),k?0:down('sprint'),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),u.selected?-slot:slot])
+ postInput(p.i,[x,y,u.a,u.b,u.selected?0:u.fire||u.tap||key(k?'Enter':prefs.keys.fire),u.jump||key(k?'KeyU':prefs.keys.jump),build,u.reload,u.ads||key(k?'KeyY':prefs.keys.aim),+(u.sprinting||(k?key('ShiftRight'):down('sprint'))),+(!!u.duck||!!(k?key('KeyB'):down('crouch'))),u.selected?-slot:slot])
  u.jump=u.build=u.reload=u.fire=0
  }
  }
@@ -3756,6 +3796,12 @@ function attachPad(el,p){
  if(mode==='place'){startPlacement(u);e.preventDefault()}
  if(mode==='fire')u.tap=u.fire=1
  if(mode==='ads')u.ads=1
+ if(mode==='sprint'){
+  u.sprinting=!u.sprinting
+  e.target.setAttribute('aria-pressed',String(u.sprinting))
+  e.target.style.background=u.sprinting?'#087a80':'#142849aa'
+  e.preventDefault();return
+ }
  if(mode==='duck')u.duck=1
  if(mode==='jump'||mode==='reload')u[mode]=1
  
@@ -3820,7 +3866,7 @@ function controls(s,views){
  area.style.cssText='position:fixed;left:0;width:100%;height:'+100/views.length+'%;top:'+100*k/views.length+'%;touch-action:none;z-index:10;cursor:crosshair'
  let style='position:absolute;border-radius:50%;color:white;background:#142849aa;border:2px solid #fff9;font:900 12px Arial;padding:0;touch-action:none;'
  area.innerHTML='<button aria-label="Move" data-cmd="move" style="'+style+'left:5%;bottom:12%;width:90px;height:90px"><i style="display:inline-block;width:34px;height:34px;background:#fffc;border-radius:50%;pointer-events:none"></i></button>'+
- [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['duck','Duck',142,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
+ [['fire','FIRE',12,62,64],['jump','Jump',86,68,48],['duck','Duck',142,68,48],['reload','R',15,136,43],['ads','Aim',67,132,45],['sprint','Sprint',120,130,50]].map(([cmd,title,x,y,w])=>'<button data-cmd="'+cmd+'" style="'+style+'right:'+x+'px;bottom:'+y+'px;width:'+w+'px;height:'+w+'px;'+(cmd==='fire'?'background:#f35431ce':'')+'">'+title+'</button>').join('')+
  buildBar(k)
  area.dataset.second=k?'1':'0';area.dataset.key=k?'H':shortKey(prefs.keys.edit)
  if(matchMedia('(any-pointer:fine)').matches){
