@@ -2467,7 +2467,7 @@ function combat(s,p,u,obs,dt,active){
     hits.set(key,(hits.get(key)||0)+(target.enemy?Math.round((bot?12:item.damage)*fall):item.wood))
    }
   }
-  if(k!==1&&j%2===0)s.rays.push({i:p.i,t:s.t,start:[p.x-.224*cos(p.a)+.49*v[0],p.y+.224*sin(p.a)+.49*v[1],p.z+(p.crouch?.49:.81)+.49*v[2]],end:origin.map((a,i)=>a+dist*v[i])})
+  if(k!==1&&j%2===0)s.rays.push({i:p.i,t:s.t,start:[p.x+.224*cos(p.a)+.49*v[0],p.y-.224*sin(p.a)+.49*v[1],p.z+(p.crouch?.49:.81)+.49*v[2]],end:origin.map((a,i)=>a+dist*v[i])})
  }
  for(const [victim,damage] of hits){
   if(victim.kind){
@@ -2522,7 +2522,7 @@ function heldModel(name,glove){
  for(let i=0;i<buf.length;i+=21){
   for(let j=i;j<i+18;j+=6)verts.push(view.getInt16(j,true)/10000,view.getInt16(j+2,true)/10000,view.getInt16(j+4,true)/10000,buf[i+18]/255,buf[i+19]/255,buf[i+20]/255,0)
  }
- glove(.365,-.058,.15)
+ glove(.365,.058,.15)
  return sharedGear[name]=mesh()
 }
 function equipmentMeshes(glove,ink){
@@ -2531,7 +2531,7 @@ function equipmentMeshes(glove,ink){
  box(gold,.7,0,.112,.09,.1,.12)
  box(steel,.79,0,.112,.15,.125,.42)
  for(let j of [-1,1])for(let i=0;i<5;i++)box(i===4?silver:'#39b9e5',.78-i*i*.009,0,.112+j*(.22+i*.05),.13-i*.018,.115,.055)
- glove(.365,-.058,.15)
+ glove(.365,.058,.15)
  const axe=mesh()
  const pump=heldModel('pump',glove),smg=heldModel('smg',glove)
  // Fluted glass, a bright liquid line, metal collar and cork.
@@ -2545,7 +2545,7 @@ function equipmentMeshes(glove,ink){
   box('#ffffff',.18,side*.167,.143,.135,.009,.044)
   box('#ffffff',.18,side*.167,.143,.044,.01,.134)
  }
- glove(.365,-.058,.15)
+ glove(.365,.058,.15)
  return {axe,pump,smg,mini:mesh()}
 }
 const icons=[
@@ -2819,8 +2819,17 @@ function buildPlan(s,p,type){
  if(axis)x+=sign*delta;else y+=sign*delta
  let z=max(0,Math.round(p.z/wallRise)*wallRise)
  if(type===3)z-=deckInset
- const downRamp=type===2&&p.b<-.42
- if(downRamp){
+ // A wall on the forward grid edge takes priority over the ground beyond it.
+ const homeX=Math.round((axis?x-sign*delta:x)/tileSpan)*tileSpan,homeY=Math.round((axis?y:y-sign*delta)/tileSpan)*tileSpan
+ const nearWall=type===2&&p.b<.12&&s.walls.some(o=>{
+  if(o.kind!==1||o.z>=z+wallRise-.01||o.z+o.h<=z+.01)return false
+  const normal=axis?o.x-homeX:o.y-homeY,side=axis?o.y-homeY:o.x-homeX
+  return abs(normal-sign*halfTile)<.06&&abs(side)<halfTile-.01&&(axis?o.w:o.d)<.2
+ })
+ const downRamp=type===2&&(nearWall||p.b<-.42)
+ if(nearWall){
+  x=homeX;y=homeY
+ }else if(downRamp){
   // Use the nearest deck under the aim ray, including someone else's floor.
   const eye=p.z+eyeHeight(p),c=cos(p.b),v=sin(p.b)
   let hit=null,range=7
@@ -2833,7 +2842,7 @@ function buildPlan(s,p,type){
    const deck=s.blueprints?.[hit.id]||hit
    x=Math.round(deck.x/tileSpan)*tileSpan;y=Math.round(deck.y/tileSpan)*tileSpan
    z=max(0,Math.round((hit.z+hit.h)/wallRise)*wallRise)
-  }else if(p.b<-.73){
+  }else{
    const reach=eyeHeight(p)*c/-v
    x=Math.round((p.x+dx*reach)/tileSpan)*tileSpan
    y=Math.round((p.y+dy*reach)/tileSpan)*tileSpan
@@ -2857,7 +2866,9 @@ function buildPlan(s,p,type){
  }
  let setback=null,lift=null
  for(const q of s.pair){
-  if(q.hp<=0||!cells.some(w=>overlap(w,q.x,q.y,penRadius)&&w.z<q.z+bodyHeight(q)&&w.z+w.h>q.z+.43))continue
+  if(q.hp<=0)continue
+  const standOnRamp=downRamp&&q.i===p.i&&abs(p.z-z)<.12
+  if(!cells.some(w=>overlap(w,q.x,q.y,penRadius)&&(standOnRamp||w.z<q.z+bodyHeight(q))&&w.z+w.h>q.z+.43))continue
   if(downRamp&&q.i===p.i&&p.z>=z-.1){
    // Match the walking collision footprint, and never lift through a ceiling.
    const top=max(...cells.filter(w=>overlap(w,p.x,p.y,penRadius)).map(w=>w.z+w.h))
@@ -3233,9 +3244,9 @@ function buildCity(){
  box('#ffdeb2',x-.02,y-.055,z+.052,.08,.064,.07)
  for(let j of [-1,0,1])box('#ffffff',x+.047,y+j*.043,z+.003,.064,.035,.11)
  }
- box(ink,-.17,.044,1.02,.26,.079,.08)
- box('#252943',-.275,.044,1.02,.063,.11,.113)
- glove(-.345,.053,1.02)
+ box(ink,.17,.044,1.02,.26,.079,.08)
+ box('#252943',.275,.044,1.02,.063,.11,.113)
+ glove(.345,.053,1.02)
  const grip=mesh()
  const rifle=heldModel('rifle',glove)
  box(ink,0,0,0,.083,.083,.083)
@@ -3274,7 +3285,7 @@ function cityView(s,p,index,n){
  const view=stickCamera(p,s)
  const center=[view.x,view.y,view.z+eyeHeight(p)],obs=blocks.concat(s.walls)
  // Swing the whole shoulder boom up and right in camera space.
- let back=p.air?6:p.aim?2.12:3.32,off=min(p.aim?.435:.62,back*.24*W/h),lift=p.air?.45:p.aim?.32:.38
+ let back=p.air?6:p.aim?1.82:2.42,off=min(p.aim?.52:.69,back*.44*W/h),lift=p.air?.45:p.aim?.235:.315
  const bx=-back*dx*c+off*dy-lift*dx*z,by=-back*dy*c-off*dx-lift*dy*z,bz=-back*z+lift*c
  const length=hypot(bx,by,bz)
  let travel=bz<0?min(1,(center[2]-.18)/-bz):1
@@ -3341,7 +3352,7 @@ function cityView(s,p,index,n){
  // Bend the little support arm to keep both mitts on the rifle as it swings.
  const reach=.053+.365*cos(pitch)-.038*sin(pitch)
  for(let j=1;j<10;j++){
- const t=j/10,x=-.287*t,y=reach*t-.07*sin(t*PI)
+ const t=j/10,x=.287*t,y=reach*t-.07*sin(t*PI)
  gl.uniform2f(loc('fly'),base+1.25+t*(.365*sin(pitch)+.038*cos(pitch)-.23)-.062*sin(t*PI),0)
  kit.sleeve(q.x+x*cos(yaw)+y*sin(yaw),q.y-x*sin(yaw)+y*cos(yaw),-yaw)
  }
@@ -3353,8 +3364,8 @@ function cityView(s,p,index,n){
  planModel=mesh()}
  gl.uniform2f(loc('fly'),base+1.16,-.32);planModel(q.x+.4*sin(yaw),q.y+.4*cos(yaw),-yaw)
   }else {
- gl.uniform1f(loc('gearRoll'),q.slot>=2&&q.slot<=4?-.79*tilt:0)
- kit[[null,"axe","rifle","pump","smg","mini"][q.slot||2]](q.x-.345*cos(yaw)+.053*sin(yaw),q.y+.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
+ gl.uniform1f(loc('gearRoll'),q.slot>=2&&q.slot<=4?.79*tilt:0)
+ kit[[null,"axe","rifle","pump","smg","mini"][q.slot||2]](q.x+.345*cos(yaw)+.053*sin(yaw),q.y-.345*sin(yaw)+.053*cos(yaw),PI/2-yaw)
  gl.uniform1f(loc('gearRoll'),0)
  }
  gl.uniform2f(loc('duckPose'),0,0)
