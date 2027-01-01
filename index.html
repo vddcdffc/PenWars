@@ -173,6 +173,7 @@ dialog::backdrop{background:#041322b5}
 @media(max-aspect-ratio:4/5){.pw .pwmain{width:86%;top:42%;bottom:2%;gap:1.6vh}.pw .pwart{width:98%;height:34%;top:10%}.pw .pwscene{height:65%}.pw .pwmain .modeTrigger{padding:1.55vh 10px;font-size:14px}.pw .pwextra button{font-size:11px}.deck08{--cw:min(78vw,55vh)}.track08{height:calc(var(--cw)*.5625 + 172px)}.deckHeading h2{font-size:7.3vw}.deck08 .deckPrev{right:auto;left:1vw}.deck08 .deckNext{left:auto;right:1vw}.deck08 .deckNext,.deck08 .deckPrev{width:40px;height:40px;font-size:33px}.caption08 span{font-size:14px}.deck08 .deckClose{width:38px;height:38px}.deck08[open]{gap:3vh}.caption08 strong{font-size:7vw}}
 @media(orientation:landscape) and (max-height:560px){.pw .pwmain{gap:1.8vh}.pw .pwmain .pwplay,.pw .pwmain .modeTrigger{padding:1vh 7px;font-size:13px}.pw .pwextra button{font-size:9px}.pw .pwseason{margin:0}.deck08{--cw:min(43vw,72vh)}.deck08[open]{gap:1.5vh}.deckHeading small,.caption08 small{display:none}.deckHeading h2{font-size:5.6vh;margin:0}.deck08 .deckSelect{font-size:4.3vh;padding:1vh 10px;min-width:42vw}.track08{height:64vh}.caption08 strong{font-size:4.8vh}.caption08 span{font-size:clamp(9px,2.7vh,14px)}.caption08{padding:0 2%}.deckDots button{padding:3px 7px}.deckDots button:before{height:7px;width:7px}.art08 b,.art08 em{padding:3px 6px;top:4px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.deck08 .card08{transition:none}}
+.panel.local08{width:min(425px,94vw);padding:clamp(14px,2.6vh,24px)}.local08 .localMode08{width:100%;display:flex;align-items:center;background:linear-gradient(110deg,var(--tone),#0d2758 75%);border:2px solid #142c54;box-shadow:0 4px #112754;padding:0;overflow:hidden;color:white;margin:10px 0 4px;gap:5px;text-align:left}.local08 .localMode08:hover{filter:brightness(1.1)}.localArt08{width:42%;display:flex;align-self:stretch}.localArt08 svg{width:100%;display:block}.local08 .localName08{flex:1;display:grid;gap:6px;padding:9px 4px 9px 0}.localName08 strong{font:italic 1000 clamp(17px,5vw,24px)/1 Arial;letter-spacing:-.6px}.localName08 span{color:#ffe055;font-size:clamp(11px,3.2vw,14px);font-weight:900}.local08 p{margin:10px 0;font-size:14px}.local08 #names{flex-wrap:wrap}.local08 #names input{flex:1 1 42%}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -790,12 +791,12 @@ let players=[],turn=0,count=4,humans=1,names=[],phase='',drag=null,shots=0,timer
 const live=()=>players.filter(p=>p.live),current=()=>players[turn],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let fx=null,events=[],ruined=false,previewing=false
 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-function powerControl(){return '<span style="white-space:nowrap"><span id="shotLabel">'+(pit.active?(fighter().fired?'Gulag · full':'First · max 50%'):opening()?'First · max 60%':'Shot')+'</span> <b id="amount">0%</b><br><progress id="force" style="width:min(34vw,150px);height:10px;accent-color:#ffbe24" max="100" value="0"></progress></span>'}
+function powerControl(){return '<span style="white-space:nowrap"><span id="shotLabel">'+(pit.active?(fighter().fired?'Gulag · full':'First · max 50%'):arcade===3?'One Shot · fixed':opening()?'First · max 60%':'Shot')+'</span> <b id="amount">0%</b><br><progress id="force" style="width:min(34vw,150px);height:10px;accent-color:#ffbe24" max="100" value="0"></progress></span>'}
 function displayPower(){
 if(phase!=='aim'||paused||(online&&online.seat!==turn))return
-let label=pit.active?(fighter().fired?'Gulag · full':'First · max 50%'):opening()?'First · max 60%':drag&&protectedAim(drag.u,drag.v)?'Reboot · max 60%':'Shot'
+let label=pit.active?(fighter().fired?'Gulag · full':'First · max 50%'):arcade===3?'One Shot · fixed':opening()?'First · max 60%':drag&&protectedAim(drag.u,drag.v)?'Reboot · max 60%':'Shot'
 if($('shotLabel')&&$('shotLabel').textContent!==label)$('shotLabel').textContent=label
-let n=drag?Math.round(hypot(drag.u,drag.v)*10*shotScale()):0
+let n=arcade===3&&!pit.active?100:drag?Math.round(hypot(drag.u,drag.v)*10*shotScale()):0
 if($('force')&&$('force').value!==n){$('force').value=n;$('amount').textContent=n+'%';$('force').style.accentColor=n>85?'#ff6938':'#ffbe24'}}
 function breakRoom(room){
 let seed=231
@@ -1275,16 +1276,29 @@ let audio,lastSound=0
 function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
 let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audioBus());o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
-function menu(){document.querySelector?.('.deck08')?.remove();$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
+function menu(){localRoster08=null;document.querySelector?.('.deck08')?.remove();$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
 arcade=0;direct=false;series=[];twist=-1;readBook();focusPen=book.skin;dress();showHub()}
+let localRoster08=null
+function switchLocal08(i){
+ if(![2,7].includes(arcade))localRoster08.count=count
+ if(![4,6,7].includes(arcade))localRoster08.humans=humans
+ choice08=i
+ count=localRoster08.count
+ humans=localRoster08.humans
+ localOptions()
+}
 function localOptions(){
+ localRoster08??={count:max(2,count),humans}
 arcade=choice08
 if(arcade===2)count=4
 if(arcade===7)count=1
 else count=max(2,count)
 if(arcade>=6||arcade===4)humans=1
 humans=min(count,humans)
-ui.innerHTML=`<section class="panel"><small>ON THIS DEVICE</small><h2>${games[choice08]}</h2><p>${blurbs[choice08]}</p><div style="display:${[2,7].includes(arcade)?'none':'block'}"><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label></div><label style="display:${arcade>=6||arcade===4?'none':'flex'}">Friends + you<select id=hum></select></label>${arcade<6?'<label>Venue<select onchange="arena08=+this.value">'+maps08.map((n,i)=>'<option value="'+i+'" '+(arena08===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':''}<div id=names class=row></div>${arcade<4||arcade===5?'<label>Pen 1 class<select onchange="spec=+this.value;localOptions()">'+specs.map((n,i)=>'<option value="'+i+'" '+(i===spec?'selected':'')+'>'+n+'</option>').join('')+'</select></label><small>'+boosts[spec]+'</small>':''}<button class=go id=start>Play local &nbsp; &rarr;</button><button style="width:100%" onclick="menu()">Back</button></section>`
+ui.innerHTML=`<section class="panel local08"><small>PLAY LOCAL &nbsp; / &nbsp; ON THIS DEVICE</small>
+<button class="localMode08" style="--tone:${modeColors[arcade]}" onclick="pickMode08(false,true)" aria-label="Choose Game Mode, ${games[arcade]}">
+<span class="localArt08">${modeArt08(arcade).replaceAll('deck'+arcade+'z','hero'+arcade+'z')}</span><span class="localName08"><strong>${games[arcade]}</strong><span>Choose Game Mode ↔</span></span></button>
+<p>${blurbs[arcade]}</p><div style="display:${[2,7].includes(arcade)?'none':'block'}"><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label></div><label style="display:${arcade>=6||arcade===4?'none':'flex'}">Friends + you<select id=hum></select></label>${arcade<6?'<label>Venue<select onchange="arena08=+this.value">'+maps08.map((n,i)=>'<option value="'+i+'" '+(arena08===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':''}<div id=names class=row></div>${arcade<4||arcade===5?'<label>Pen 1 class<select onchange="spec=+this.value;localOptions()">'+specs.map((n,i)=>'<option value="'+i+'" '+(i===spec?'selected':'')+'>'+n+'</option>').join('')+'</select></label><small>'+boosts[spec]+'</small>':''}<button class=go id=start>Start ${games[arcade]} &nbsp; &rarr;</button><button style="width:100%" onclick="menu()">Back</button></section>`
 $('num').onchange=()=>{let all=humans===count;count=+$('num').value;humans=all?count:min(count,humans);localOptions()}
 $('hum').innerHTML=Array.from({length:count},(_,i)=>'<option '+(i+1===humans?'selected':'')+'>'+(i+1)+'</option>').join('')
 $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
@@ -4527,13 +4541,13 @@ function modeArt08(i){
  sun+'<path d="M0 174L480 140V270H0Z" fill="#82cf83"/><path fill="#ffb052" stroke="#74391b" stroke-width="6" d="M75 66H220V216H75Z M75 66L220 216M75 216L220 66"/><path fill="#ffc676" stroke="#74391b" stroke-width="6" d="M210 226L409 85L463 98L267 247Z M257 193L310 213M302 162L355 180M353 125L403 144"/>'+pen(6,201,134,11,.59)]
  return `<svg aria-hidden="true" viewBox="0 0 480 270"><g transform="translate(240 132)" fill="white" opacity=".17">${Array.from({length:15},(_,j)=>'<path transform="rotate('+j*24+')" d="M0 0L-36 -310H36Z"/>').join('')}</g>${parts[i]}</svg>`
 }
-function pickMode08(party=false){
+function pickMode08(party=false,local=false){
  if(party&&(!matchRoom||online?.seat!==0))return
  const dlg=document.createElement('dialog'),initial=party?partyPick(online):choice08
  let active=initial,start=null
  dlg.className='deck08';dlg.setAttribute('aria-label','Choose Game Mode')
- dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':'PEN WARS'} &nbsp; / &nbsp; ${'08'} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
- <div class="track08">${games.map((g,i)=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${g}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?'1–8':'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${modeLabels[i]}</small><strong>${g}</strong><span>${partyInfo[i]}</span></div></button>`).join('')}
+ dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':local?'PLAY LOCAL':'PEN WARS'} &nbsp; / &nbsp; ${'08'} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
+ <div class="track08">${games.map((g,i)=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${g}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?(local?'1':'1–8'):'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${modeLabels[i]}</small><strong>${g}</strong><span>${local?blurbs[i]:partyInfo[i]}</span></div></button>`).join('')}
  <button class="deckPrev" aria-label="Previous mode">‹</button><button class="deckNext" aria-label="Next mode">›</button></div>
  <div class="deckDots">${games.map((g,i)=>`<button data-dot="${i}" aria-label="Preview ${g}"></button>`).join('')}</div>
  <button class="deckSelect" aria-live="polite"></button>`
@@ -4550,6 +4564,7 @@ function pickMode08(party=false){
  function select(){
  dlg.close()
  if(party){choosePartyMode(active);return}
+ if(local){switchLocal08(active);return}
  choice08=active
  document.querySelector('.modeTrigger b').textContent=games[active]
  }
