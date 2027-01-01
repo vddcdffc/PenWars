@@ -182,6 +182,23 @@ dialog::backdrop{background:#041322b5}
 @media(max-height:500px){.dmTop{top:2px;font-size:11px}.dmTop button{padding:3px 8px}#dmScores{top:42px}#dmTip{bottom:4px;font-size:11px;padding:6px}}
 @media(max-width:560px){#dmScores span{font-size:10px;padding:4px}}
 @media(prefers-reduced-motion:no-preference){.pwart .evilGrin{transform-origin:5px -33px;animation:cackle08 5s infinite}.pwart .villainEye{transform-origin:0 -55px;animation:blink08 4s infinite}.pwart .pwfloat .evilGrin{animation-delay:-2s}@keyframes cackle08{0%,58%,66%,74%,82%,100%{transform:scaleY(.76)}62%,70%,78%{transform:scaleY(1.48)}}@keyframes blink08{0%,51%,55%,100%{transform:scaleY(1)}53%{transform:scaleY(.1)}}}
+#coach11{position:fixed;inset:0;z-index:3000;overflow:hidden;touch-action:none;user-select:none;font:700 15px system-ui;color:white;pointer-events:auto}
+#coach11>*{position:absolute}
+#coach11 button{pointer-events:auto;cursor:pointer;border:1px solid #badaff59;border-radius:11px;color:white;background:#0b1d39;padding:10px 16px;box-shadow:0 3px 0 #06112c;font:800 14px system-ui}
+#coach11 .exit11{right:12px;top:max(10px,env(safe-area-inset-top));z-index:6}
+#coach11 .spot11{border:2px solid #ffe164;box-shadow:0 0 0 240vmax #031027a6,0 0 22px #ffcd48;border-radius:20px;pointer-events:none}
+#coach11 .hand11{width:clamp(46px,7vmin,78px);filter:drop-shadow(0 4px 5px #0007);pointer-events:none;animation:show11 1.65s infinite ease-in-out;z-index:4}
+@keyframes show11{0%{opacity:0;transform:translate(6px,10px)}18%{opacity:1;transform:translate(0,0)}32%{transform:scale(.91)}75%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+#coach11 .note11{box-sizing:border-box;left:50%;transform:translateX(-50%);width:min(370px,92vw);padding:14px 18px;background:linear-gradient(120deg,#123565,#081935);border:1px solid #699bdd;border-radius:18px;box-shadow:0 10px 30px #0005;pointer-events:none;z-index:3}
+#coach11 .note11 small{font:900 11px system-ui;letter-spacing:1.4px;color:#70efe7}
+#coach11 .note11 strong{display:block;font:italic 950 clamp(18px,3vmin,24px) system-ui;color:#ffdc4b;margin:3px 0}
+#coach11 .note11 p{font:600 clamp(13px,2vmin,16px)/1.4 system-ui;margin:0;color:#edf7ff}
+#coach11 .note11 button{margin:12px 5px 0 0}
+#coach11 .note11 button:first-of-type{background:#ffda40;color:#101937}
+#coach11 .path11{width:5px;transform-origin:50% 0;background:repeating-linear-gradient(white 0 8px,transparent 8px 15px);filter:drop-shadow(0 2px 3px #0f254d);pointer-events:none}
+#coach11 .path11:after{content:'';position:absolute;bottom:0;left:-7px;width:14px;height:14px;transform:rotate(45deg);border:solid #fff;border-width:0 5px 5px 0}
+#coach11.busy11>*:not(.exit11){display:none}
+@media(max-height:520px){#coach11 .note11{padding:8px 12px;width:min(340px,75vw)}#coach11 .note11 strong{font-size:16px}#coach11 .note11 p{font-size:12px}#coach11 .exit11{padding:6px 9px;font-size:12px}}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -289,7 +306,7 @@ function simpleCity(s,p,g,screen,h){
  g.save();g.translate(...a);g.scale(size,size);g.lineCap='round'
  const stroke=(x,y,X,Y,w,color='#142539')=>{g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
  for(let j of [-1,1]){stroke(0,-.24,j*(.1+(q.walking?.07*sin(s.t*12):0)),0,.04);stroke(0,-.6,j*.17,-.45,.04)}
- g.save();g.translate(0,-.62);g.rotate(PI/2);g.drawImage(penRender(styleOf(q),colors[q.i]),-.49,-.196,.98,.392);g.restore();stroke(-.17,-.45,-.29,-.74,.075)
+ g.save();g.translate(0,-.62);g.rotate(PI/2);g.drawImage(penRender(styleOf(q),colors[q.i],cos(q.a-p.a)>=0?PI:0),-.49,-.196,.98,.392);g.restore();stroke(-.17,-.45,-.29,-.74,.075)
  if(q.air){stroke(-.42,-1.25,.42,-1.25,.21,colors[q.i]);for(let j of [-1,1])stroke(.42*j,-1.25,0,-.99,.016)}
  g.restore()
  }})
@@ -485,13 +502,42 @@ function outfitMesh(i){
  }else if(i===7||i===9){
  for(let j=0;j<10;j++){let a=j*PI/5,b=a+.628,v=(x,r,t)=>[x,r*cos(t),.112+r*sin(t)],c=i===9?'#ffce34':'#38f8f0';face(c,.88+.2*sin(a),v(-.54,.126,a),v(-.54,.126,b),v(-.71,.163,a+.314));oval10(i===9?'#cd2c42':'#203347',...v(-.704,.16,a+.314),.022,.022,.022,8)}
  }else if(i===10){
- oval10('#fff2b0',-.72,0,.13,.229,.103,.111,22)
- for(let j of [-1,1]){
- ribbon10('#ffbf0a',t=>[-.81+.74*t,j*(.09+.024*sin(t*PI)),.13,.04*sin(t*PI),.079*sin(t*PI)])
- ribbon10('#ffcc21',t=>[-.51-.195*sin(PI*t)+.135*t,j*(.064+.232*t),.192+.038*sin(PI*t),.046*(1-t)+.006,.036*(1-t)+.006])
- oval10('#794323',-.375,j*.295,.194,.021,.014,.016)
- for(let k=0;k<3;k++)oval10('#995121',.13+k*.035,j*.047,.194,.009,.008,.008,6)
+ // Bent fruit and separate folded skins. Coordinates run from crown to nib.
+ const bend=x=>.24*(x+.3)**2-.015
+ const fruit=(lo,hi,start,end,n,colors,shape)=>{
+  function point(j,k){
+   const t=j/n,x=lo+(hi-lo)*t,a=start+(end-start)*k/24,r=shape(t)
+   return [x,bend(x)+r*cos(a),.112+r*.78*sin(a)]
+  }
+  for(let j=0;j<n;j++)for(let k=0;k<24;k++){
+   let a=start+(end-start)*(k+.5)/24
+   face(colors[Math.floor(k*colors.length/24)],.83+.23*sin(a)-.1*cos(a),point(j,k),point(j+1,k),point(j+1,k+1),point(j,k+1))
+  }
  }
+ fruit(-.92,-.466,0,2*PI,22,['#fff1ac','#fffad5','#ffe691','#fff5b4'],t=>.15*Math.sqrt(max(0,1-Math.pow(1-t,5))))
+ fruit(-.555,.62,0,2*PI,30,['#ffb800','#ffe228','#fff04b','#ffc207','#ffac08','#ffd51c'],t=>.166+.041*sin(PI*t)-.112*t**3)
+ for(let j of [-1,1]){
+  ribbon10('#ffba05',t=>[-.558+.52*t,j*(.132+.162*sin(1.78*t)),.142,.071*(1-t*t)+.009,.078*(1-t*t)+.014],26,16)
+  ribbon10('#ffef91',t=>[-.55+.504*t,j*(.129+.142*sin(1.87*t)),.187,.039*(1-t*t)+.003,.045*(1-t*t)+.004],22,12)
+  oval10('#824511',-.039,j*.291,.143,.023,.016,.02)
+  // Peel with a cream lining, raised seams and a brown tip.
+  const strip=(t,s,b)=>[-.48-.185*sin(PI*t)+.348*t+.045*s*s*(1-t)+b*(.061-.039*t),.008+j*(.104+.225*sin(1.91*t)+b*.037*(1-t)),.113+.165*s*(1-.92*t*t)+b*.026+.042*(1-s*s)]
+  for(let a=0;a<22;a++)for(let k=0;k<10;k++){
+   let t=a/22,u=(a+1)/22,l=k/5-1,r=l+.2
+   for(let b of [1,-1])face(a>19?'#8d4b0c':k===9||k===0?'#e58105':a<6?'#fff19e':b>0?'#ffcf10':'#ffad08',.93+.09*cos(l*3),strip(t,l,b),strip(u,l,b),strip(u,r,b),strip(t,r,b))
+   for(let v of [-1,1])if(k===0)face('#d98206',1,strip(t,v,1),strip(t,v,-1),strip(u,v,-1),strip(u,v,1))
+  }
+ }
+ ribbon10('#ffdc18',t=>[-.512-.2*sin(t*PI)+.54*t,.018,.03-.24*sin(t*1.86),.122*(1-t*t)+.012,.032],30,16)
+ oval10('#71431a',.028,.018,-.203,.026,.021,.031)
+ for(let j=0;j<11;j++){
+ let x=.08+j*.038
+ oval10('#925012',x,bend(x)+.055*sin(72*j),.112+(.166+.041*sin(PI*(x+.555)/1.175)-.112*((x+.555)/1.175)**3)*.78,.01+.005*cos(j),.008,.007,7)
+ }
+
+ ribbon10('#9eacbd',t=>[.60+.245*t,bend(.60)+.092*t,.112,.096-.086*t,.093-.081*t],16,20)
+ ribbon10('#412809',t=>[.58+.066*t,bend(.58)+.025*t,.112,.094-.006*t,.089-.005*t])
+ oval10('#473328',.85,bend(.6)+.094,.112,.022,.02,.02)
  }else if(i===11){
  oval10('#d73a1a',-.225,0,.117,.698,.113,.109,24)
  for(let j of [-1,1]){
@@ -780,7 +826,7 @@ const smallRoom=furnish(room),bigRoom=furnish(expanded)
 let edge=3,starts=poses
 function modelPen(ink,segments,accent,look,ult=false){
  const step=PI*2/segments
-for(let [a,b,r,R,k] of pen){material=k==="silver"?7:k==="ink"?6:8;let color={ink,dark:'#233449',silver:'#d2dce0'}[k],pt=(x,t,i)=>[x,t*cos(i*step),.112+t*sin(i*step)]
+for(let [a,b,r,R,k] of pen){if(look===10)continue;material=k==="silver"?7:k==="ink"?6:8;let color={ink,dark:'#233449',silver:'#d2dce0'}[k],pt=(x,t,i)=>[x,t*cos(i*step),.112+t*sin(i*step)]
 for(let i=0;i<segments;i++){let l=collecting?.79+.24*sin(step*i)-.13*cos(step*i)+.21*Math.pow(max(0,sin(i*step-.59)),12):1
 if(accent&&look<10&&k==='ink')color=(i+Math.floor(a*8))%8===0?accent[0]:i%8===4?accent[1]:ink;face(color,l,pt(a,r,i),pt(a,r,i+1),pt(b,R,i+1),pt(b,R,i))
 for(let [x,t] of [[a,r],[b,R]])face(color,.77,[x,0,.112],pt(x,t,i),pt(x,t,i+1))}}
@@ -794,18 +840,24 @@ if(segments>20){
  }
  material=7
  for(const [x,r] of [[-.65,.095],[-.59,.095],[.27,.092],[.31,.092],[.62,.083]]){
-  lathe('#ddeafd',Array.from({length:9},(_,j)=>[x+.006*cos(j*PI/8),r+.006*sin(j*PI/8)]))
+  if(look!==10)lathe('#ddeafd',Array.from({length:9},(_,j)=>[x+.006*cos(j*PI/8),r+.006*sin(j*PI/8)]))
  }
- lathe('#f6e1a3',Array.from({length:13},(_,i)=>[.857+.014*cos(i*PI/12),.014*sin(i*PI/12)]))
+ if(look!==10)lathe('#f6e1a3',Array.from({length:13},(_,i)=>[.857+.014*cos(i*PI/12),.014*sin(i*PI/12)]))
  material=8
- for(let j=0;j<11;j++){
+ if(look!==10)for(let j=0;j<11;j++){
   const x=.319+.026*j,r=.093-.0008*j
   lathe('#263a4d',[[x,r-.003],[x+.003,r+.001],[x+.007,r+.001],[x+.01,r-.003]])
  }
  material=6
- lathe(ink,[[-.881,.054],[-.884,.05],[-.886,.03],[-.886,0]])
+ if(look!==10)lathe(ink,[[-.881,.054],[-.884,.05],[-.886,.03],[-.886,0]])
 }
-if(look>=2)outfitMesh(look);penMask08(ult);material=7
+if(look>=2)outfitMesh(look)
+ const cut=collecting?collecting.length:verts.length
+ penMask08(ult)
+ if(look===10){
+ if(collecting){for(let [,,pts] of collecting.slice(cut))for(let pt of pts)pt[2]+=.067}
+ else for(let j=cut+2;j<verts.length;j+=7)verts[j]+=.067
+ }material=7
 if(!(look>=10)){box('#eef5fa',-.41,-.09,.133,.46,.042,.028);box('#354655',-.623,-.09,.133,.05,.05,.05)}
 material=0;return mesh()}
 const models=colors.map(ink=>{
@@ -870,7 +922,7 @@ function playerView(){
 }
 let closeView=false
 function phoneCamera(){
- closeView=false;if(playingDM()||arcade===9)return
+ closeView=false;if(lesson||playingDM()||arcade===9)return
  if(home||fx||inside()||phase==='end'||overhead||min(W,H)>600)return
  const mine=cameraSeat()??turn,p=players[mine]
  if(!p?.live)return
@@ -1059,6 +1111,7 @@ fx.victims=0
 for(let q of live())if(q!==fx.caster&&(arcade!==2||q.i%2!==fx.caster.i%2)&&!fx.guards.includes(q)){q.live=false;q.outs=(q.outs||0)+1;if(!online&&!previewing)awardHunter(pit,fx.caster,q);enterPit(q);fx.victims++}
 soundBlast()}
 function finishEvent(){
+if(lesson){fx=null;events=[];ruined=false;return coachStep(6)}
 let fired=fx.caster;fx=null
 if(events.length)return showEvent()
 if(previewing){previewing=false;ruined=false;return menu()}
@@ -1429,7 +1482,7 @@ let audio,lastSound=0
 function tone(freq,duration){if(!audio||audio.currentTime-lastSound<.03)return
 let t=lastSound=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.51,t+duration);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(audioBus());o.start();o.stop(t+duration)}
 function announce(s){notice=s;until=performance.now()+1600}
-function menu(){dmDrags.clear();localRoster08=null;document.querySelector?.('.deck08')?.remove();$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
+function menu(){if(lesson)return quit11();dmDrags.clear();localRoster08=null;document.querySelector?.('.deck08')?.remove();$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;sparks08=[];if(count<2)count=4;restoreHost=null;clearSecret();resetSide();following=null;fx=null;events=[];ruined=false;home=true;paused=false;phase='menu';drag=null;setup()
 arcade=0;direct=false;series=[];twist=-1;readBook();focusPen=book.skin;dress();showHub()}
 let localRoster08=null
 function switchLocal08(i){
@@ -1469,7 +1522,7 @@ function hud(){if(playingDM())return dmHud();let p=current();
 if(direct){ui.innerHTML='';return}if(phase==='hold'){ui.innerHTML='<div class="bar bottom">'+p.name+' holds the classroom · Waiting for the Showdown winner <button onclick="pause()">Menu</button></div>';return}
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=cheerBar()+defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${arcade===1?twists[twist]:arcade===2?(turn%2?'Even':'Odd')+' team':live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">${online?"Party":"Ⅱ"}</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
-function pause(){dmDrags.clear();freeMouse();if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
+function pause(){if(lesson)return;dmDrags.clear();freeMouse();if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
 let shotContacts=new Map(),contactTime=0
 function shoot(x,y,spin=0){shotContacts.clear();contactTime=0;if(pit.active)return duelShot(x,y,spin);rates=rewardRates(live().length);for(let q of live())q.lastPose={x:q.x,y:q.y,a:q.a};let p=current(),scale=shotScale(x,y)*(arcade===3?1:student(p)===4?1.14:student(p)===6?1.08:mod08(p)===5?1.25:1);pit.trail=[];p.fired=true;p.u=x*scale;p.v=y*scale;p.w=spin*scale;drag=null;phase='move';timer=0;tone(680,.075);hud()}
 function bot(shootAction=shoot,ultAction=launch){if(pit.active){let p=fighter(),q=pit.pair[1-pit.index],a=Math.atan2(q.y-p.y,q.x-p.x)+(Math.random()-.5)*.19;return shootAction(8.8*cos(a),8.8*sin(a))}let p=current(),others=live().filter(q=>q!==p&&(arcade!==2||p.i%2!==q.i%2))
@@ -2325,7 +2378,7 @@ if(action==='launch')closeParty();actions[action](...args)
 if(animating()){online.sync=true;return}}
 restore(r.game)}
 const actions={shoot,reserve,launch,offerNext,defend,rebootChoice}
-function act(name,...args){if(secretScene)return;
+function act(name,...args){if(lesson)return;if(secretScene)return;
 if(!online&&localExpiry()===-1)return
 if(!online)return actions[name](...args)
 if(online.seat===online.game?.actor&&!online.sync)sendRoom('action',name,args)}
@@ -3387,6 +3440,12 @@ function cityTick(s,dt){
  }
  if(!waiting&&survivors().length===1){s.winner=survivors()[0].i;endSide(s.out[s.out.length-1])}
 }
+let makeRig11
+function rig11(i){
+ const ink=colors[i]
+ if(!rifleKits.has(ink))rifleKits.set(ink,makeRig11(ink))
+ return rifleKits.get(ink)
+}
 let chestClosed,chestOpen,skyline,rifleKits,combatMeshes,ringMesh
 function buildCity(){
  material=9;box('#4a5369',0,0,-.12,90,90,.2);material=0
@@ -3510,10 +3569,11 @@ function buildCity(){
  }
  chestClosed=chest(false);chestOpen=chest(true)
  // The only body is the classroom mesh. The rifle pivots around its grip.
- rifleKits=colors.map(ink=>{
+ rifleKits=new Map()
+ makeRig11=ink=>{
  const glove=(x,y,z)=>{
- box('#fff7e8',x,y,z,.138,.136,.138)
- box('#ffdeb2',x-.02,y-.055,z+.052,.08,.064,.07)
+ oval10('#ffffff',x,y,z,.092,.094,.085)
+ oval10('#f2f6ff',x-.02,y-.055,z+.052,.049,.049,.05)
  for(let j of [-1,0,1])box('#ffffff',x+.047,y+j*.043,z+.003,.064,.035,.11)
  }
  box(ink,.17,.044,1.02,.26,.079,.08)
@@ -3523,7 +3583,7 @@ function buildCity(){
  const rifle=heldModel('rifle',glove)
  box(ink,0,0,0,.083,.083,.083)
  return {grip,rifle,sleeve:mesh(),...equipmentMeshes(glove,ink)}
- })
+ }
  combatMeshes=[false,true].map(r=>{
  let w=r?.59:.22,h=r?.38:wallRise
  box(r?'#cc8256':'#98603f',0,0,h/2,tileSpan,w,h)
@@ -3613,10 +3673,10 @@ function cityView(s,p,index,n){
  if(self)q={...p,x:view.x,y:view.y,z:view.z}
  const hop=q.walking&&!q.air&&!reduced?.047*abs(sin(q.stride||0)):0
  gl.uniform2f(loc('lean'),reduced?0:q.leanx||0,reduced?0:q.leany||0);gl.uniform2f(loc('actorCenter'),q.x,q.y);gl.uniform2f(loc('duckPose'),q.z,bodyHeight(q)/(1.23+.886))
- legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rifleKits[q.i]
- // Stand on the original writing tip and turn the silver clip toward the camera.
+ legs(q,yaw,q.z+hop*.15,s);const base=q.z+.37+hop*.6,kit=rig11(q.i)
+ // Stand on the original writing tip and face the aim direction.
  gl.uniform2f(loc('fly'),base+.748,-PI/2)
- models[q.i](q.x,q.y,-PI/2-yaw)
+ models[q.i](q.x,q.y,PI/2-yaw)
  gl.uniform2f(loc('fly'),base,0)
  kit.grip(q.x,q.y,-yaw)
  const tilt=q.mantle?1:editing&&self?0:q.aim?0:smooth((age-.28)/.24)
@@ -4455,7 +4515,129 @@ function shadowFilm(t,attacker,victim){
  g.restore()
 }
 
+let lesson=null
+const lessons11=[
+ ['Meet your pen','Tap the highlighted pen. The other player stays still while you learn.'],
+ ['Flick to hit','Drag upward from your pen toward the rival, then release. Your first shot is capped at 60%.'],
+ ['Save it by a tip','Even a sliver inside the border keeps you alive and earns ult charge. Tap the tip inside the line.'],
+ ['Knock them out','Drag farther up the arrow and release at full power. Send the rival past the outer line.'],
+ ['Spend a credit','That knockout earned a credit. Reboot can bring you back. Tap Shield to block an enemy ult instead.'],
+ ['Fire your ult','Your practice meter is full. Tap Use Ult to clear the arena. Shielded pens survive.'],
+ ['Ready for a match','In Classic, take turns and stay inside the square. The last pen standing wins.']
+]
+function teach11(){
+ if(online||lesson)return
+ const el=document.createElement('div');el.id='coach11'
+ lesson={el,restore:{count,humans,names,arena08,spec,overhead,choice08}}
+ document.body.append(el)
+ el.innerHTML='<div class="spot11"></div><div class="path11"></div><div class="note11" role="status" aria-live="polite"></div><svg class="hand11" viewBox="0 0 62 78"><path d="M18 39V8Q18 1 24 2Q30 2 30 9V29Q35 22 41 30Q47 26 51 35Q59 33 59 44L57 54Q55 60 49 66V74H22L21 66L4 45C-1 37 6 32 12 36Z" fill="#fff" stroke="#263c62" stroke-width="3" stroke-linejoin="round"/><path d="M30 29V39M41 30V40M51 35V43M22 65H49" fill="none" stroke="#b2ccea" stroke-width="3" stroke-linecap="round"/></svg><button class="exit11">Exit tutorial</button>'
+ el.querySelector('.exit11').onclick=()=>quit11()
+ el.onpointerdown=coachDown;el.onpointermove=coachMove;el.onpointerup=coachUp
+ el.onpointercancel=()=>{if(lesson){lesson.touch=null;drag=null;coachLayout()}}
+ count=2;humans=1;names=['You','Rival'];arena08=arcade=spec=0;overhead=true;direct=false;home=false;paused=false;previewing=true;ruined=false;turn=shots=acc=0;pending=[];offers=[];events=[];saved=fx=drag=null;until=0;localKey=''
+ $('turnClock').hidden=true;setup();coachStep(0)
+}
+function quit11(dest){
+ if(!lesson)return
+ const {el,restore:r}=lesson;lesson=null;el.remove()
+ count=r.count;humans=r.humans;names=r.names;arena08=r.arena08;spec=r.spec;overhead=r.overhead;choice08=r.choice08
+ previewing=false;fx=drag=saved=null;pending=[];offers=[];events=[];acc=until=0;localKey='';menu()
+ if(dest===1)teach11()
+ if(dest===2){choice08=0;localOptions()}
+ if(dest===3)rules()
+}
+function coachPose(p,x,y,a=0){Object.assign(p,{x,y,a,u:0,v:0,w:0,live:true})}
+function coachStep(n,retry=false){
+ const l=lesson,[p,q]=players;l.n=n;l.running=false;l.touch=null;drag=null;acc=0;phase='aim'
+ const el=l.el;el.classList.remove('busy11')
+ if(n<2){coachPose(p,0,-2.4);coachPose(q,0,-.63);p.fired=false}
+ if(n===2){coachPose(p,0,-6.67,PI/2);coachPose(q,2,2);p.power=25}
+ if(n===3){coachPose(p,0,-.8);coachPose(q,0,1.25);p.fired=true;p.reboots=0}
+ if(n===4){coachPose(p,0,-2);coachPose(q,1,3);p.power=56;p.armed=false}
+ if(n===5)p.power=100
+ const [title,copy]=lessons11[n]
+ hud();render()
+ el.querySelector('.note11').innerHTML='<small>TRAINING   /   '+(n+1)+' OF 7</small><strong>'+title+'</strong><p>'+(retry?'Try again. ':'')+copy+'</p>'+(n===6?'<button onclick="quit11(2)">Play Classic</button><button onclick="quit11(1)">Replay</button><button onclick="quit11(3)">Rules</button>':'')
+ coachLayout()
+}
+function coachLayout(){
+ const l=lesson,n=l.n,el=l.el,note=el.querySelector('.note11'),spot=el.querySelector('.spot11'),hand=el.querySelector('.hand11'),path=el.querySelector('.path11')
+ l.size=W+'x'+H
+ const [p,q]=players,swipe=n===1||n===3
+ let [x,y]=project(p.x,n===2?-5.89:p.y,.15),w=max(82,F/D*2.3),h=68,dy=0
+ if(n===2)w=72
+ if(n===4||n===5){
+ const b=ui.querySelector(n===4?'.ability.shield':'.bottom button').getBoundingClientRect()
+ x=b.x+b.width/2;y=b.y+b.height/2;w=b.width+12;h=b.height+10
+ }
+ if(swipe){
+ dy=-min(min(W,H)*(n===1?.245:.35),y-52)
+ const other=project(0,q.y)[1]
+ h=max(-dy,y-other)+78
+ }
+ l.target={x,y,w,h,dy}
+ Object.assign(spot.style,{left:x-w/2+'px',top:y-(swipe?h-39:h/2)+'px',width:w+'px',height:h+'px',borderRadius:swipe?'42px':'22px'})
+ hand.style.cssText='left:'+(x-min(30,max(18,min(W,H)*.027)))+'px;top:'+(y-3)+'px;--dx:0px;--dy:'+(dy||-8)+'px'
+ if(n===5||y>H-68)hand.style.transformOrigin='24px 4px'
+ path.style.cssText=swipe?'left:'+(x-2)+'px;top:'+y+'px;height:'+(-dy)+'px;transform:rotate(180deg)':'display:none'
+ let top=n===4||swipe&&H<510?H-note.offsetHeight-10:swipe?min(104,max(9,y-h-note.offsetHeight+26)):max(62,H*.17)
+ if(n===6){spot.style.top='-500px';hand.style.display='none';top=(H-note.offsetHeight)/2}
+ if(n===0||n===2)top=min(top,y-note.offsetHeight-36)
+ if(n===5)top=min(top,H-note.offsetHeight-106)
+ note.style.top=max(6,top)+'px'
+}
+function coachDown(e){
+ let l=lesson
+ if(!l||l.running||l.n===6||e.target.closest('button')||l.touch||e.button!==0)return
+ const {x,y,w}=l.target
+ if(abs(e.clientX-x)>w/2+10||abs(e.clientY-y)>43)return
+ if(l.n===1||l.n===3){
+ l.el.setPointerCapture(e.pointerId);l.touch={x:e.clientX,y:e.clientY,id:e.pointerId}
+ drag={u:0,v:0,w:0};l.el.querySelector('.hand11').style.visibility='hidden'
+ }else l.tap=e.pointerId
+}
+function coachMove(e){
+ const l=lesson,d=l?.touch
+ if(!d||d.id!==e.pointerId)return
+ let dx=e.clientX-d.x,dy=d.y-e.clientY
+ l.good=dy>=abs(l.target.dy)*.82&&abs(dx)<max(42,dy*.55)
+ drag.v=10*min(1,max(0,dy/abs(l.target.dy)));render()
+ l.el.querySelector('p').textContent=l.good?'Release now!':'Follow the arrow up to the point.'
+}
+function coachUp(e){
+ const l=lesson
+ if(!l||l.running||e.target.closest('button'))return
+ if(l.touch?.id===e.pointerId){
+ coachMove(e);l.touch=null;l.el.querySelector('.hand11').style.visibility=''
+ if(!l.good)return coachStep(l.n,true)
+ drag=null;shoot(0,10,0);l.running=true;l.el.classList.add('busy11');return
+ }
+ if(l.tap!==e.pointerId)return
+ l.tap=null
+ if(l.n===4){reserve(true);until=0}
+ if(l.n===5){l.running=true;l.el.classList.add('busy11');launch();ui.innerHTML="";return}
+ coachStep(l.n+1)
+}
+function coachFrame(dt){
+ const l=lesson
+ if(!l.running){
+ if(l.size!==innerWidth+'x'+innerHeight){drag=null;l.touch=null;render();coachLayout()}
+ return
+ }
+ if(fx){tickEvent(dt);if(lesson?.running)render();return}
+ acc+=dt
+ while(acc>=1/180){
+ acc-=1/180
+ if(!step(1/180)){
+ const ok=l.n===1?pit.hits>0:!players[1].live&&players[0].reboots>0
+ pending=[];coachStep(ok?l.n+1:l.n,!ok);return
+ }}
+ render()
+}
+window.addEventListener?.('keydown',e=>{if(lesson&&e.key==='Escape')quit11()})
+
 function frame(t){let dt=min(.05,(t-previous)/1000);previous=t
+if(lesson){coachFrame(dt);requestAnimationFrame(frame);return}
 if(playingDM()){dmFrame(dt);requestAnimationFrame(frame);return}
 sideTick(dt)
  if(!online&&side&&humans>1&&!paused&&!secretScene){checkpoint();if(localKey)localUntil+=dt*1000;render();requestAnimationFrame(frame);return}
@@ -4859,7 +5041,7 @@ function homePlay(){return `${sceneArt()}<main class="pwmain" style="z-index:1">
 <button class="pwplay" onclick="localOptions()">${pwIcon(0)} Play Local <i>›</i></button>
 <button class="pwplay sky08" onclick="online08()">${pwIcon(5)} Play Online <i>›</i></button>
 ${modeTrigger()}
-<div class="pwextra"><button onclick="continueGame()">Continue Game</button> • <button onclick="rules()">How to play</button> • <button onclick="demo()">Preview ULT</button></div></main>
+<div class="pwextra"><button onclick="continueGame()">Continue Game</button> • <button style="color:#ffe755;font-weight:1000;font-size:clamp(12px,1.15vw,17px)" onclick="teach11()">☞ Tutorial</button> • <button onclick="demo()">Preview ULT</button></div></main>
 `}
 function skinPanel(){
  let i=focusPen,[name,c,m,d,price]=drops[i],owned=book.own.includes(i)
