@@ -1662,7 +1662,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Match the color or its number. Tap the tile or move with WASD or arrows. On one device, drag each pen to its tile. Wrong tiles shake and fall. Bump opponents from round 3 on the 4×4 grid. Round 5 shrinks to 2×2. The last survivor glides back to class.
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Find the called color on the nine classroom floor tiles. Tap the tile or move with WASD or arrows. On one device, drag each pen to its tile. Wrong tiles shake and fall. The grid stays 3×3 as the timer speeds up. Bumping starts in round 3. The last survivor glides back to class.
 </p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Color Clash entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){if(!online&&arcade===4){choice08=4;return online08()}clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
@@ -2699,18 +2699,36 @@ function mergeReturn(m){
 }
 // Color Clash. Coordinates are measured in tiles. Only the host resolves a drop.
 const palette18=[
- ['BLUE','#3087ff'],['GOLD','#ffbe22'],['PINK','#ed4598'],['GREEN','#12bf83'],['VIOLET','#9454ff'],['ORANGE','#ff682d'],
- ['SCARLET','#ee2639'],['LEMON','#fff45c'],['LIME','#96e824'],['CYAN','#12d7f1'],['NAVY','#1a2884'],['MAGENTA','#cf22ce'],
- ['PEACH','#ffc298'],['MINT','#8dfbd5'],['LILAC','#d4afff'],['ROSE','#ff96bb'],['SKY','#89c7ff'],['CREAM','#fff1bb'],
- ['RUBY','#a00939'],['COPPER','#b65721'],['OLIVE','#838119'],['FOREST','#176535'],['TEAL','#057b88'],['PLUM','#6d226c'],
- ['CORAL','#ff756e'],['AMBER','#ea8d00'],['JADE','#00e944'],['INDIGO','#4b45d1'],['AQUA','#00ebe0'],['ORCHID','#ef82ff'],
- ['WHITE','#ffffff'],['SILVER','#b6c3d9'],['SLATE','#596a86'],['BLACK','#141628'],['COCOA','#673721'],['SAND','#daa978']
-].map(([name,hex],i)=>[name,hex,String(i+1).padStart(2,'0'),
- .299*parseInt(hex.slice(1,3),16)+.587*parseInt(hex.slice(3,5),16)+.114*parseInt(hex.slice(5),16)>151?'#0b1934':'#fff'])
+ ['RED','#f43639','#fff'],['BLUE','#1878f9','#fff'],['GREEN','#14bd58','#071e20'],
+ ['YELLOW','#ffda21','#241b07'],['VIOLET','#a38aff','#161333'],['PINK','#ff64ad','#321028'],
+ ['PURPLE','#701198','#fff'],['BROWN','#935330','#fff'],['BLACK','#14151b','#fff']
+]
+let clashRoom20,slabs20
+function floor20(s,size,top,fall,t,anim,pre){
+ if(!clashRoom20){
+  clashRoom20=furnish(expanded.filter(([key,,x,y])=>key!=='Terrazzo'||abs(x)>6||abs(y)>6))
+  slabs20=palette18.map(([,hex])=>{
+   material=1;box(hex,0,0,-.076,3.96,3.96,.16);material=0;return mesh()
+  })
+ }
+ const z=32,f=size*z/4,cy=top+size*1.5
+ gl.uniform2f(loc('viewAxis'),1,0);gl.uniform4f(loc('cam'),z,1,0,1-2*cy/H)
+ gl.uniform3f(loc('lens'),2*f/W,2*f/H,0)
+ gl.clearColor(.05,.065,.1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ clashRoom20.classroom();clashRoom20.seats()
+ for(const [j,v] of s.grid.entries()){
+  const wrong=v!==s.goal,drop=wrong?min(1,fall*1.6):0
+  if(drop>=1)continue
+  const shake=wrong&&!fall&&t<.46&&!pre&&!s.wait?sin(anim*72+j)*.064:0
+  gl.uniform2f(loc('fly'),-drop*drop*28,0)
+  slabs20[v]((j%3-1)*4+shake,(1-Math.floor(j/3))*4)
+ }
+ gl.uniform2f(loc('fly'),0,0)
+}
 let swipes14=new Map(),view18,keys18=new Set(),sprites18=new Map()
 function sync14(s,g){
  const ids=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist)
- if(!s.grid||new Set(s.grid).size!==s.grid.length||ids.join()!=s.pair.map(p=>p.i).join()){
+ if(s.n!==3||s.grid?.length!==9||new Set(s.grid).size!==9||s.grid.some(i=>!palette18[i])||ids.join()!=s.pair.map(p=>p.i).join()){
   s.desk=true;s.pair=ids.map(i=>({i,bonus:g.players[i].bonusPoints||0}))
   s.round=0;s.wait=s.staging=true;s.winner=null;newGrid18(s)
  }
@@ -2720,12 +2738,12 @@ function sync14(s,g){
 }
 function newGrid18(s){
  const live=s.pair.filter(p=>!p.out),old=s.n
- s.n=s.round>=5?2:s.round>=3?4:6
+ s.n=3
  s.limit=[3,3,2.75,2.5,2.1,1.9,1.7][s.round]||1.5
  s.clock=0;s.fall=0;s.frames=[];s.tie=false
  const n=s.n
  const shuffle=a=>{for(let k=a.length-1;k;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
- s.grid=shuffle(palette18.map((_,i)=>i)).slice(0,n*n)
+ s.grid=shuffle(palette18.map((_,i)=>i))
  s.goal=shuffle(s.grid.slice()).find(i=>i!==s.goal)
  live.forEach((p,k)=>{
   if(old!==n||s.round<=1){
@@ -2846,7 +2864,7 @@ function sprite18(i){
  return sprites18.get(i)
 }
 function show14(s){
- if(!s.grid)return true
+ if(s.n!==3||!s.grid||s.grid.some(v=>!palette18[v]))return true
  camera();controls(s.wait?null:s,[])
  const mine=own18(s),shared=!online&&humans>1,now=performance.now()
  if(in18()&&now-(show14.input||0)>35){
@@ -2862,10 +2880,10 @@ function show14(s){
  }
  const g=ctx,n=s.n,end=s.winner!=null,replay=end&&s.replay&&s.wrap>=.72&&s.wrap<3.25
  const topBand=clamp(H*.135,57,107),bottom=s.wait?95:46
- const size=min((W-28)/n,(H-topBand-bottom)/(.84*n),H*.255),sy=.84*size
+ const size=max(1,min((W-32)/n,(H-topBand-bottom-14)/n)),sy=size
  const left=(W-size*n)/2,top=topBand+(H-topBand-bottom-sy*n)/2
  view18={left,top,size,sy,last:view18?.last,tap:view18?.tap}
- const [name,c,icon]=palette18[s.goal],pre=s.clock<0,t=max(0,s.limit-s.clock)
+ const [name,c,ink]=palette18[s.goal],pre=s.clock<0,t=max(0,s.limit-s.clock)
  const progress=replay?(s.wrap-.72)/2.53:0,fall=replay?max(0,(progress-.7)/.3):end?s.wrap:s.fall
  const anim=reduced?0:now*.001
  function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
@@ -2873,30 +2891,35 @@ function show14(s){
   g.font='950 '+h+'px "Nunito Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(str,x,y,width)
  }
  g.save()
- const bg=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,max(W,H)*.65)
- bg.addColorStop(0,'#3955aa');bg.addColorStop(1,'#090f2c')
- g.fillStyle=bg;g.fillRect(0,0,W,H)
- for(let j=0;j<48;j++)rect((j*179.7)%W,(H*4+j*83-anim*14%H)%H,2+j%4,2+j%4,1,'#94dfff44')
+ if(gpu)floor20(s,size,top,fall,t,anim,pre)
+ else{
+  for(let y=-Math.ceil(H/size);y<H/size;y++)for(let x=-Math.ceil(W/size);x<W/size;x++)
+   rect(left+x*size,top+y*size,size-1,size-1,0,(x+y)&1?'#dfcdb2':'#f0dfc7')
+  rect(left,top,size*3,size*3,0,'#101524')
+ }
  g.save()
  const shown=s.pair.filter(p=>!p.out||p.lost===s.round)
  if(replay&&!reduced){
   const winner=shown.find(p=>p.i===s.winner),z=1+.32*sin(progress*PI)
   g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2+(n/2-winner.x)*size*(z-1),-H/2+(n/2-winner.y)*sy*(z-1))
  }
- const depth=min(12,size*.11)
+ if(gpu&&replay&&!reduced)g.drawImage(gl.canvas,0,0,W,H)
  s.grid.forEach((v,j)=>{
-  const wrong=v!==s.goal,shake=wrong&&!fall&&t<.46&&!pre&&!s.wait?sin(anim*72+j)*size*.032:0
+  const wrong=v!==s.goal,shake=wrong&&!fall&&t<.46&&!pre&&!s.wait?sin(anim*72+j)*size*.016:0
   const f=wrong?min(1,fall*1.6):0
   if(f>=1)return
-  const x=left+j%n*size+shake+2,y=top+Math.floor(j/n)*sy+2+f*f*H*.47
-  const r=min(15,size*.13),w=size-4,h=sy-4
+  const x=left+j%n*size+shake,y=top+Math.floor(j/n)*size
+  const [tileName,hex,ink]=palette18[v]
   g.globalAlpha=1-f
-  rect(x,y+depth,w,h,r,'#101537');rect(x,y+depth*.72,w,h,r,palette18[v][1]);rect(x,y+depth*.72,w,h,r,'#00054066')
-  if(!wrong&&t<.55&&!pre)rect(x-2,y-2,w+4,h+4,r,'white')
-  rect(x,y,w,h,r,palette18[v][1]);rect(x+r,y+2,w-r*2,3,1,'#ffffff70')
-  const [tileName,,code,ink]=palette18[v]
-  label(code,x+w/2,y+h*(size>=54?.38:.5),min(36,size*.32),ink,w-3)
-  if(size>=54)label(tileName,x+w/2,y+h*.76,min(16,size*.155),ink,w-5)
+  if(!gpu)rect(x+1,y+1+f*f*size,size-2,size-2,0,hex)
+  if(!f){
+   g.strokeStyle=(!wrong&&t<.55&&!pre)?'white':'#0d1726aa'
+   g.lineWidth=(!wrong&&t<.55&&!pre)?4:1.5
+   g.strokeRect(x,y,size,size)
+   rect(x+2,y+2,size-4,1,0,'#ffffff66')
+   g.globalAlpha=.87
+   label(tileName,x+size/2,y+size*.87,clamp(size*.093,9,17),ink,size-6)
+  }
   g.globalAlpha=1
  })
  for(const [k,p] of shown.entries()){
@@ -2907,7 +2930,7 @@ function show14(s){
   }
   const own=mine.includes(p),f=p.out?min(1,fall*1.52):0
   if(f>=1)continue
-  const px=left+x*size,py=top+y*sy+f*f*H*.47,h=min(92,size*.94),look=styleOf(p)
+  const px=left+x*size,py=top+y*sy+f*f*H*.47,h=min(92,size*.68),look=styleOf(p)
   const img=sprite18(validSkin(look)?look:0)
   g.save();g.translate(px,py);g.globalAlpha=1-f
   g.beginPath();g.ellipse(0,0,h*.26,h*.1,0,0,2*PI);g.fillStyle='#070c4588';g.fill()
@@ -2922,16 +2945,18 @@ function show14(s){
   g.restore()
  }
  g.restore()
- const title=replay?'SLOW MOTION':end?'P'+(s.winner+1)+' RETURNS':pre?'COLOR CLASH':s.tie?'ALL MISSED':icon+'  '+name+'   '+t.toFixed(1)+'s'
+ const title=replay?'SLOW MOTION':end?'P'+(s.winner+1)+' RETURNS':pre?'COLOR CLASH':s.tie?'ALL MISSED':name+'   '+t.toFixed(1)+'s'
  const sub=replay?'FINAL DROP':end?'PARACHUTE READY':pre?'STARTS IN '+Math.ceil(-s.clock):s.wait?'PRACTICE   /   WAITING FOR CLASS':'ROUND '+s.round+'    /    '+s.pair.filter(p=>!p.out).length+' LEFT'
  const bw=min(W-108,390),bh=topBand*.86
  rect((W-bw)/2,5,bw,bh,15,'#090f2ef5')
  label(sub,W/2,5+bh*.24,clamp(bh*.2,10,15),'#c6ddff',bw-12)
  if(!pre&&!end&&!s.tie)rect((W-bw)/2+6,5+bh*.385,bw-12,bh*.52,9,c)
- label(title,W/2,5+bh*.65,bh*.39,pre||end||s.tie?'#fff':palette18[s.goal][3],bw-20)
+ label(title,W/2,5+bh*.65,bh*.39,pre||end||s.tie?'#fff':ink,bw-20)
  if(!end&&!pre&&t>0)rect((W-bw)/2+10,bh,(bw-20)*t/s.limit,4,2,c)
- const hint=end?'Last pen standing wins a reboot':s.tie?'Nobody falls this time. Try again!':!mine.length?'Spectating  •  Last pen returns to class':shared?'Drag your pen to the matching number  •  WASD / arrows':s.round>=7?'Tiebreak • Closest to the safe tile center wins':s.round>=3?'Bump rivals away  •  Stay on the matching number':'Tap the matching tile or move with WASD / arrows'
- label(hint,W/2,H-bottom+26,clamp(W*.034,12,17))
+ const hint=end?'Last pen standing wins a reboot':s.tie?'Nobody falls this time. Try again!':!mine.length?'Spectating  •  Last pen returns to class':shared?'Drag your pen to the matching color  •  WASD / arrows':s.round>=7?'Tiebreak • Closest to the safe tile center wins':s.round>=3?'Bump rivals away  •  Stay on the matching color':'Tap the matching tile or move with WASD / arrows'
+ const hintWidth=min(580,W-12)
+ rect((W-hintWidth)/2,H-bottom+10,hintWidth,32,12,'#091631ef')
+ label(hint,W/2,H-bottom+26,clamp(W*.034,12,17),'#fff',hintWidth-18)
  g.restore();return true
 }
 
