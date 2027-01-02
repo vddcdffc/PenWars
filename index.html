@@ -902,7 +902,7 @@ function spectatorUpdate(direction=0){
  if(waiting){
  if(watchKey!=='wait'){
  watchKey='wait'
- $('watchDock').innerHTML='<div class="bar watchTop">Detention<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
+ $('watchDock').innerHTML='<div class="bar bottom"><button onclick="pause()">Menu</button><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
  }
  }else if(watchKey){$('watchDock').innerHTML='';watchKey=''}
  return
@@ -1526,7 +1526,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Detention Royale begins when one pen holds the classroom. Eliminated pens flick simultaneously on a tilting desk. Drag from your own pen on a shared device. Bounce off erasers, jump from rulers and avoid the sharpener. After 30 seconds the border closes. The last pen on the desk glides back to class with better clutch odds.</p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Detention Royale begins when one pen holds the classroom. Practice for free while you wait. When the countdown ends, flick together on the tilting desk. Each human gets one automatic rescue before sudden death. Drag from your own pen on a shared device. Bounce off erasers, jump from rulers and avoid the sharpener. After 30 seconds the border closes. The last pen on the desk glides back to class with better clutch odds.</p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -2536,15 +2536,19 @@ function mergeReturn(m){
 // Detention Royale • shared desk physics
 const rub14=[[-3.1,-1.7,.45],[3.1,1.7,.45],[-1.95,2.5,-.55],[1.95,-2.5,-.55]],ramp14=[[-3.45,.55,0],[3.45,-.55,Math.PI]]
 let swipes14=new Map(),deskId14=-1
+function speed15(d){return min(10.3,1.25+2.48*d)}
+function reset15(p,t){
+ Object.assign(p,{x:p.startX,y:p.startY,u:0,v:0,w:0,z:0,vz:0,ready:t,bot:t+1.6,jumped:0,pop:t})
+}
 function lean14(s){
- const t=max(0,s.clock),slope=min(1,t/30)
+ const t=max(0,s.clock),slope=s.wait?0:min(1,max(0,t-8)/25)
  return [cos(t*.51)*slope,sin(t*.51)*slope]
 }
 function flick14(s,i,x,y){
  const p=s.pair.find(q=>q.i===i),d=hypot(x,y)
  if(!p||p.out||s.winner!=null||s.clock<0||s.clock<p.ready||!Number.isFinite(d)||d<.12||paused)return
- const v=min(14,4+d*2.8)
- p.u=x*v/d;p.v=y*v/d;p.w=4*sin(Math.atan2(y,x)-p.a);p.ready=s.clock+.68
+ const v=speed15(d)*(cpuSeat(i)?.68:1);p.shot=true
+ p.u=x*v/d;p.v=y*v/d;p.w=4*sin(Math.atan2(y,x)-p.a);p.ready=s.clock+.36
 }
 function sync14(s,g){
  const ids=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist)
@@ -2552,23 +2556,23 @@ function sync14(s,g){
  if(ids.join()!=s.pair.map(p=>p.i).join()||!s.desk){
   s.desk=true;s.pair=ids.map((i,k)=>{
    const a=k*2*PI/ids.length-PI/2
-   return {i,a:a+PI/2,x:4.45*cos(a),y:4.45*sin(a),u:0,v:0,w:0,z:0,vz:0,ready:0,bot:.5+k*.16,bonus:g.players[i].bonusPoints}
+   return {i,startX:4.45*cos(a),startY:4.45*sin(a),save:!cpuSeat(i),a:a+PI/2,x:4.45*cos(a),y:4.45*sin(a),u:0,v:0,w:0,z:0,vz:0,ready:0,bot:.5+k*.16,bonus:g.players[i].bonusPoints}
   })
-  s.clock=-2.4;s.radius=6;s.staging=s.wait=true;s.idx=0
+  s.clock=0;s.radius=6;s.staging=s.wait=true;s.idx=0
  }
- if(s.wait&&(g.phase==='hold'||g.players.filter(p=>p.live).length===1&&g.pit.finalist!=null)&&s.pair.length){s.staging=s.wait=false;s.clock=-2.4;sendSide()}
+ if(s.wait&&(g.phase==='hold'||g.players.filter(p=>p.live).length===1&&g.pit.finalist!=null)&&s.pair.length){s.staging=s.wait=false;s.clock=-4;for(const p of s.pair){reset15(p,0);p.pop=-1;p.shot=false;p.bot=2.7+p.i*.23}sendSide()}
 }
 function tick14(s,dt,g){
  if(s.winner!=null){if((s.wrap+=dt)>1.9)completeSide(g);return}
  sync14(s,g)
- if(s.wait||!s.pair.length)return
+ if(!s.pair.length)return
  s.clock+=dt
  if(s.clock<0)return
  const t=s.clock,[lx,ly]=lean14(s),alive=s.pair.filter(p=>!p.out)
- s.radius=max(.42,6-max(0,t-30)*.52)
+ s.radius=s.wait?6:max(.42,6-max(0,t-30)*.52)
  for(const p of alive){
-  if(cpuSeat(p.i)&&t>=p.bot){
-   p.bot=t+.88+Math.random()*.68
+  if(!s.wait&&cpuSeat(p.i)&&t>=p.bot){
+   p.bot=t+1.75+Math.random()*1.25
    const q=alive.filter(o=>o!==p).sort((a,b)=>hypot(a.x-p.x,a.y-p.y)-hypot(b.x-p.x,b.y-p.y))[0]
    if(q){
     const far=hypot(q.x-p.x,q.y-p.y)>6||max(abs(p.x),abs(p.y))>s.radius-.7
@@ -2581,8 +2585,8 @@ function tick14(s,dt,g){
   const h=dt/n
   for(const p of alive){
    if(p.z<=0){
-    const r=hypot(p.x,p.y),pull=max(0,1-r/3.25)**2*35/max(.25,r),f=Math.exp(-1.96*h)
-    p.u=p.u*f+h*(lx*6-pull*p.x);p.v=p.v*f+h*(ly*6-pull*p.y)
+    const r=hypot(p.x,p.y),pull=max(0,1-r/2.28)**2*16/max(.25,r),f=Math.exp(-1.96*h)
+    p.u=p.u*f+h*(lx*3.2-pull*p.x);p.v=p.v*f+h*(ly*3.2-pull*p.y)
     for(const [x,y,a] of rub14){
      const c=cos(a),b=sin(a),dx=(p.x-x)*c+(p.y-y)*b,dy=(p.y-y)*c-(p.x-x)*b
      let u=dx-max(-.8,min(.8,dx)),v=dy-max(-.34,min(.34,dy)),d=hypot(u,v)
@@ -2590,7 +2594,7 @@ function tick14(s,dt,g){
      if(!d){d=1e-4;v=dy>0?d:-d}
      const nx=(u*c-v*b)/d,ny=(v*c+u*b)/d,k=p.u*nx+p.v*ny
      p.x+=nx*(.371-d);p.y+=ny*(.371-d)
-     if(k<0){p.u-=nx*(2.08*k-1.3);p.v-=ny*(2.08*k-1.3);p.pop=t}
+     if(k<0){p.u-=nx*(1.9*k-.7);p.v-=ny*(1.9*k-.7);p.pop=t}
     }
     for(const [x,y,a] of ramp14)if(abs(p.x-x)<1.03&&abs(p.y-y)<.52&&hypot(p.u,p.v)>2.6&&!(p.jumped>t)){
      p.vz=6.2;p.jumped=t+.82;p.pop=t
@@ -2604,6 +2608,11 @@ function tick14(s,dt,g){
   }
  }
  const safety=p=>min(s.radius-max(abs(p.x)-.85*abs(cos(p.a)),abs(p.y)-.85*abs(sin(p.a))),p.z>.34?5:hypot(p.x,p.y)-.64)
+ for(const p of alive)if(safety(p)<0&&(s.wait||p.save&&t<30)){
+   reset15(p,t)
+   if(!s.wait){p.save=false;p.saved=t}
+ }
+ if(s.wait)return
  alive.sort((a,b)=>safety(b)-safety(a))
  for(const p of alive.slice(1))if(safety(p)<0||t>=42){p.out=true;p.lost=t}
  if(alive.length&&alive.filter(p=>!p.out).length===1){
@@ -2612,9 +2621,9 @@ function tick14(s,dt,g){
 }
 let deskView14,grain14
 function paintDesk14(g,s,W,H,now){
- const t=max(0,s.clock),[dx,dy]=lean14(s),rage=t>=30,w=min(W,H),cx=W/2,cy=H*.51
- const scale=max(2,min(W/13.8,(H-104)/12.25)),roll=reduced?0:dx*.09,sy=.87-(reduced?0:dy*.085),light=rage?'#ff535c':'#5cffe0'
- const alive=s.pair.filter(p=>!p.out),me=online?.seat??0,mine=s.pair.find(q=>q.i===me)
+ const t=max(0,s.clock),[dx,dy]=lean14(s),rage=!s.wait&&t>=30,w=min(W,H),cx=W/2,cy=H*.51-(s.wait?25:0)
+ const scale=max(2,min(W/13.8,(H-(s.wait?183:104))/12.25)),roll=reduced?0:dx*.09,sy=.87-(reduced?0:dy*.085),light=rage?'#ff535c':'#5cffe0'
+ const shared=!online&&humans>1,alive=s.pair.filter(p=>!p.out),me=online?.seat??0,mine=s.pair.find(q=>q.i===me)
  function box(x,y,a,b,r,c){g.beginPath();g.roundRect(x,y,a,b,r);g.fillStyle=c;g.fill()}
  function orb(x,y,r,c){g.beginPath();g.arc(x,y,r,0,PI*2);g.fillStyle=c;g.fill()}
  function path(pts,c,l){g.beginPath();for(let p of pts)g.lineTo(...p);g.lineWidth=l;g.strokeStyle=c;g.stroke()}
@@ -2665,7 +2674,7 @@ function paintDesk14(g,s,W,H,now){
  if(rage){g.beginPath();g.rect(-6,-6,12,12);g.rect(-r,-r,r*2,r*2);g.fillStyle='#651029ac';g.fill('evenodd')}
  g.shadowColor=light;g.shadowBlur=12;g.lineWidth=.058;g.strokeStyle=light;g.strokeRect(-r,-r,r*2,r*2);g.shadowBlur=0
  g.save();g.rotate(time*1.6)
- for(let i=0;i<6;i++){g.rotate(PI/3);g.beginPath();g.arc(0,0,2.5,.1,.85);g.strokeStyle='#68253490';g.lineWidth=.035;g.stroke()
+ for(let i=0;i<6;i++){g.rotate(PI/3);g.beginPath();g.arc(0,0,2.28,.1,.85);g.strokeStyle='#68253490';g.lineWidth=.035;g.stroke()
  for(let j=0;j<5;j++){let d=(j*.2-time*.53%1+1)%1;orb(.73+d*1.72,d*.69,.056*(1-d),'#fff2be')}}
  g.restore()
  box(-.9,-.64,1.8,1.65,.25,'#632635');box(-.9,-.85,1.8,1.65,.25,'#ed5a29')
@@ -2687,6 +2696,7 @@ function paintDesk14(g,s,W,H,now){
   for(let j=0;j<3;j++)path([[-.32,.3-j*.21],[0,.12-j*.21],[.32,.3-j*.21]],'#854412',.065)
   g.restore()
  }
+ box(-.76,.87,1.52,.36,.1,'#80172e');txt("AVOID",0,1.05,.26,"#fff")
  for(const p of s.pair){
   const c=colors[p.i],age=p.out?t-p.lost:t-p.pop
   if(age<.45&&!reduced)for(let j=0;j<15;j++){let d=(1+j%4)*age;orb(p.x+cos(j*4)*d,p.y+sin(j*4)*d,.085*(1-age/.45),j%2?c:'#fff')}
@@ -2698,18 +2708,42 @@ function paintDesk14(g,s,W,H,now){
   }
   g.save();g.translate(p.x,p.y);g.rotate(p.a);box(-.87,.08,1.8,.26,.12,'#160a2148');g.restore()
   g.save();g.translate(p.x,p.y-z*.68);g.rotate(p.a);g.scale(1+.21*z,1+.21*z)
-  box(-.86,-.14,1.59,.28,.09,c);box(-.86,-.14,1.59,.28,.09,fade(0,-.14,0,.14,'#0506266b','#ffffff85','#ffffff00','#100c337a'))
-  box(-.9,-.13,.18,.26,.055,'#172244');box(.36,-.14,.32,.28,.03,'#111931')
-  for(let j=0;j<4;j++)box(.4+j*.078,-.13,.019,.26,0,'#abc7dd')
-  path([[.72,-.083],[.9,0],[.72,.083]],'#fefbdf',.064);g.restore()
+  const look=styleOf(p)??0
+  g.shadowColor='#1a152980';g.shadowBlur=3;g.shadowOffsetY=2
+  g.drawImage(penRender(look,c,0,scale>95),-1.11,-.444,2.22,.888)
+  g.restore()
   const d=[...swipes14.values()].find(o=>o.i===p.i)
-  if(d){path([[p.x,p.y],[p.x+d.x,p.y+d.y]],'#ffffffdc',.08);orb(p.x+d.x,p.y+d.y,.12,c)}
+  if(d&&hypot(d.x,d.y)>.12){
+   const length=hypot(d.x,d.y),dist=speed15(length)/1.96
+   g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(d.y,d.x))
+   const ink=hypot(p.x+d.x*dist/length,p.y+d.y*dist/length)<.85?'#ff4d47':'#f5fffe'
+   for(let j=.32;j<dist-.18;j+=.28){orb(j,0,.092,'#0a1a47aa');orb(j,0,.054,ink)}
+   path([[dist-.22,-.18],[dist,0],[dist-.22,.18]],'#162344',.16)
+   path([[dist-.22,-.18],[dist,0],[dist-.22,.18]],ink,.083);g.restore()
+  }
  }
  g.restore()
  for(const p of alive){
-  const x=cx+scale*(p.x*cos(roll)-p.y*sy*sin(roll)),y=cy+scale*(p.x*sin(roll)+p.y*sy*cos(roll))-scale*(.64+p.z*.6)
-  orb(x,y,11,'#101531');g.strokeStyle=p.ready>t?'#8e93aa':colors[p.i];g.lineWidth=2;g.stroke()
-  txt(p.i+1,x,y,12)
+  const x=cx+scale*(p.x*cos(roll)-p.y*sy*sin(roll)),y=cy+scale*(p.x*sin(roll)+p.y*sy*cos(roll))-scale*p.z*.6
+  const yours=shared?p.i<humans:p===mine
+  const by=y<92?y+scale*.85+10:y-scale*.85-10
+  const tag=yours?(shared?'P'+(p.i+1):'YOU')+(p.save&&!rage&&!s.wait?' +1':''):p.i+1
+  const width=yours?60:22
+  if(yours){
+   g.strokeStyle='#ffffffb0';g.lineWidth=1.6;g.beginPath();g.arc(x,y,scale*(1.07+.035*sin(time*5)),0,2*PI);g.stroke()
+  }
+  const bx=max(width/2+3,min(W-width/2-3,x))
+  box(bx-width/2,by-10,width,20,9,yours?'#84ffe3':'#101531')
+  txt(tag,bx,by,12,yours?'#081b36':'#ffffff')
+  if(yours&&!p.shot&&!swipes14.size&&s.winner==null&&(s.wait||s.clock>=0&&t<8)){
+   const k=reduced?.7:(time*.64)%1,sign=x>cx?-1:1
+   g.save();g.translate(0,y>cy?-scale*.58:scale*.58);const tx=x+sign*min(scale*1.9,65)
+   path([[x,y],[tx,y]],'#11294899',5);path([[x,y],[tx,y]],'#ffffff',2)
+   path([[tx-sign*7,y-6],[tx,y],[tx-sign*7,y+6]],'#fff',3)
+   g.save();g.translate(x+(tx-x)*k,y);g.rotate(-.22);g.shadowColor='#112344bb';g.shadowBlur=5
+   box(-5,-2,7,23,4,'white');box(-5,10,21,18,6,'white');box(2,6,6,16,3,'white');box(8,8,5,14,3,'white')
+   g.restore()
+  }
  }
  const end=s.winner!=null,pre=s.clock<0
  if(!s.wait&&!pre&&!end){
@@ -2722,21 +2756,31 @@ function paintDesk14(g,s,W,H,now){
    g.save();g.translate(W*l+sin(k+time*4)*20,H*u);g.rotate(k+time*5)
    box(-3,-6,6,12,1,['#ffcd47','#80fbe1','#fe859d','#fffee8'][k%4]);g.restore()
  }
- const headline=end?'RETURNING  /  P'+(s.winner+1):s.wait?'WAITING FOR FINALIST':pre?'DETENTION ROYALE':rage?'SUDDEN DEATH':'DETENTION ROYALE'
+ const headline=end?'RETURNING  /  P'+(s.winner+1):s.wait?'FREE PRACTICE':pre?'DETENTION ROYALE':rage?'SUDDEN DEATH':'DETENTION ROYALE'
  box(cx-114,9,228,47,14,'#0b1028f5');txt(headline,cx,24,16,rage?'#ff8173':'#fff','italic 1000')
- txt(end?'PARACHUTE READY':s.wait?alive.length+' ON DESK':pre?'GET READY':alive.length+' LEFT   /   '+(rage?'SHRINKING':Math.ceil(30-t)+'s'),cx,43,12,light)
- if(pre&&!s.wait||rage&&t<30.68||end){
+ txt(end?'PARACHUTE READY':s.wait?'Waiting for class to finish':pre?'STARTS IN '+Math.ceil(-s.clock):alive.length+' LEFT   /   '+(rage?'SHRINKING':Math.ceil(30-t)+'s'),cx,43,12,light)
+ if(pre&&!s.wait){
+   const ww=min(320,W-24)
+   box(cx-ww/2,cy-49,ww,98,16,'#0a1437f5')
+   txt('Knock the others off!',cx,cy-28,min(20,W/18),'#95ffdf')
+   txt('Drag toward a rival. Release to flick.',cx,cy,min(14,W/26))
+   txt('Avoid the center. You get one rescue.',cx,cy+23,min(14,W/27),'#ffe184')
+ }
+ if(rage&&t<30.68||end){
   const word=end?'P'+(s.winner+1)+' WINS':rage?'SUDDEN DEATH':Math.ceil(-s.clock)
   g.save();g.translate(cx,cy);g.rotate(-.08);g.shadowColor='#0d1636';g.shadowBlur=14
   box(-w*.38,-35,w*.76,70,12,'#101329ec');txt(word,0,0,min(42,w*.084),light,'italic 1000');g.restore()
  }
- const shared=!online&&humans>1
- txt(end?'BACK TO CLASS':s.wait?'The last classroom pen stays safe':!shared&&(!mine||mine.out)?'SPECTATING  /  '+(pit.finalist===me?'YOU HOLD THE CLASSROOM':'OUT'):rage?'Stay inside the red line':shared?'Drag your pen  •  Flick together':'P'+(me+1)+'   /   Drag to flick  •  Avoid the sharpener',cx,H-20,min(15,W/27))
+ const advice=end?'BACK TO CLASS':s.wait?'Try a flick. You always come back.':!shared&&(!mine||mine.out)?(mine?'Out • Watch the last pens':'You hold the classroom • Spectating'):rage?'Stay inside the red line':t-mine?.saved<1.7?'Saved! Stay on the desk.':shared?'Drag your own pen toward a rival':t<6?'Drag toward a rival and release':t<12?'Pink bounces • Yellow jumps':t<19?'Stay away from the spinning center':'Last pen on the desk returns to class'
+ const yy=H-(s.wait?86:20)
+ g.font='900 '+min(14,W/29)+'px Arial'
+ const ww=min(W-8,g.measureText(advice).width+22)
+ box(cx-ww/2,yy-14,ww,28,11,'#101934ed');txt(advice,cx,yy,min(14,W/29))
  g.restore()
 }
 function touch14(e,mode){
  const s=side
- if(!s?.desk||!viewingSide()||!deskView14||s.wait||s.winner!=null||s.clock<0)return
+ if(!s?.desk||!viewingSide()||!deskView14||s.winner!=null||s.clock<0)return
  const {cx,cy,scale,roll,sy}=deskView14,dx=e.clientX-cx,dy=e.clientY-cy
  const u=(dx*cos(roll)+dy*sin(roll))/scale,v=(dy*cos(roll)-dx*sin(roll))/(scale*sy)
  const id=e.pointerId
@@ -2765,7 +2809,7 @@ for(const [index,event] of ['pointerdown','pointermove','pointerup','pointercanc
 function show14(s){
  if(deskId14!==s.id){deskId14=s.id;swipes14.clear()}
  if(!s.wait)controls(s,[]);else controls(null,[])
- if(s.winner!=null||s.wait)swipes14.clear()
+ if(s.winner!=null||s.clock<0)swipes14.clear()
  camera()
  paintDesk14(ctx,s,W,H,performance.now())
  return true
