@@ -1,0 +1,12 @@
+{
+  "background_color": "#100528",
+  "dir": "ltr",
+  "display": "fullscreen",
+  "name": "Pen Wars",
+  "orientation": "landscape",
+  "scope": "/",
+  "short_name": "PenW",
+  "start_url": "/https://vddcdffc.github.io/PenWars/",
+  "theme_color": "#240064",
+  "id": "com.vddcdffc.penwars"
+}
