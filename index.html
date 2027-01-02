@@ -199,6 +199,12 @@ dialog::backdrop{background:#041322b5}
 #coach11 .path11:after{content:'';position:absolute;bottom:0;left:-7px;width:14px;height:14px;transform:rotate(45deg);border:solid #fff;border-width:0 5px 5px 0}
 #coach11.busy11>*:not(.exit11){display:none}
 @media(max-height:520px){#coach11 .note11{padding:8px 12px;width:min(340px,75vw)}#coach11 .note11 strong{font-size:16px}#coach11 .note11 p{font-size:12px}#coach11 .exit11{padding:6px 9px;font-size:12px}}
+#coach11 .note11{max-height:calc(100dvh - 14px);overflow:auto;scrollbar-width:thin}
+#coach11 .picks12{display:flex;gap:6px}
+#coach11 .picks12 button{flex:1;color:white;background:#af283f}
+#coach11 .picks12 button+button{background:#04765b}
+#coach11.busy11 .skip12{display:block;bottom:12px;right:12px}
+#coach11 .note11:has(.picks12){background:linear-gradient(135deg,#411654,#17142d);border-color:#db81ff}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -4465,9 +4471,9 @@ function buildAmbush(){
  ambushBlade=mesh()
  box('#14112b',0,0,.011,.79,.51,.018);ambushInk=mesh()
 }
-function shadowFilm(t,attacker,victim){
+function shadowFilm(t,attacker,victim,scene=secretScene){
  if(!ambushSet)buildAmbush()
- if(t>=4.72&&!secretScene.laughed){secretScene.laughed=true;evilLaugh()}
+ if(t>=4.72&&!scene.laughed){scene.laughed=true;evilLaugh()}
  const masks=[]
  const g=ctx,move=smooth(t/2.4),creep=smooth((t-4.15)/.44),strike=smooth((t-5.62)/.18),fall=smooth((t-5.8)/.43)
  let x=-5.2+6.52*move,y=.92-.89*move,z=.06*abs(sin(t*21))*(1-move)
@@ -4523,8 +4529,33 @@ const lessons11=[
  ['Knock them out','Drag farther up the arrow and release at full power. Send the rival past the outer line.'],
  ['Spend a credit','That knockout earned a credit. Reboot can bring you back. Tap Shield to block an enemy ult instead.'],
  ['Fire your ult','Your practice meter is full. Tap Use Ult to clear the arena. Shielded pens survive.'],
+ ['8 hits · Check your role','After 8 classroom hits, one surviving pen secretly becomes the Impostor. Tilted hits don’t count. Only you see your role.'],
+ ['Stop the Impostor','You’re a classmate. In this drill the rival is the Impostor. Flick them out before hit 13. In a match their identity stays hidden.'],
+ ['Impostor stopped','Knocking out the Impostor before hit 13 adds 50 percentage points to your ult, up to 100%. The match continues.'],
+ ['You’re the Impostor','Keep your role secret. Survive five more classroom hits after the draw. We’ve skipped ahead to 12. Flick to make hit 13.'],
+ ['13 hits · Pick a target','Choose one rival to eliminate. In a match you have 30 seconds. Only you and your target see the ambush.'],
  ['Ready for a match','In Classic, take turns and stay inside the square. The last pen standing wins.']
 ]
+function imposterLesson12(n){
+ const l=lesson
+ if(!l||l.running)return
+ if(n===6&&l.n===0||n===7&&l.n===6||n===9&&l.n===8)coachStep(n)
+}
+function pick12(i){
+ const l=lesson
+ if(!l||l.n!==10||l.running||![1,2].includes(i)||!players[i]?.live)return
+ l.victim=i;l.running=true;l.film=0;l.el.classList.add('busy11')
+ ui.innerHTML=''
+ const skip=document.createElement('button');skip.className='skip12';skip.textContent='Skip scene'
+ skip.onclick=finish12;l.el.append(skip)
+}
+function finish12(){
+ const l=lesson
+ if(!l||l.film==null)return
+ l.film=null;l.el.querySelector('.skip12')?.remove()
+ players[l.victim].live=false
+ coachStep(11)
+}
 function teach11(){
  if(online||lesson)return
  const el=document.createElement('div');el.id='coach11'
@@ -4555,15 +4586,26 @@ function coachStep(n,retry=false){
  if(n===3){coachPose(p,0,-.8);coachPose(q,0,1.25);p.fired=true;p.reboots=0}
  if(n===4){coachPose(p,0,-2);coachPose(q,1,3);p.power=56;p.armed=false}
  if(n===5)p.power=100
+ if(n===6||n===9){
+ count=3;names=['You','Rival','Scout'];setup();turn=0;shots=0
+ pit.hits=n===6?8:12;pending=[];offers=[];events=[];l.laughed=false
+ coachPose(players[0],0,-2.4);coachPose(players[1],0,-.63);coachPose(players[2],3,2)
+ }
+ if(n===7){
+ p.fired=true;p.power=0;p.reboots=0;pit.hits=8
+ coachPose(p,0,-.8);coachPose(q,0,1.25)
+ }
+ if(n===9)players[0].fired=false
  const [title,copy]=lessons11[n]
  hud();render()
- el.querySelector('.note11').innerHTML='<small>TRAINING   /   '+(n+1)+' OF 7</small><strong>'+title+'</strong><p>'+(retry?'Try again. ':'')+copy+'</p>'+(n===6?'<button onclick="quit11(2)">Play Classic</button><button onclick="quit11(1)">Replay</button><button onclick="quit11(3)">Rules</button>':'')
+ el.querySelector('.note11').innerHTML='<small>TRAINING   /   '+(n+1)+' OF '+lessons11.length+'</small><strong>'+title+'</strong><p>'+(retry?'Try again. ':'')+copy+'</p>'+(n===0?'<button onclick="imposterLesson12(6)">Jump to Impostor</button>':n===6?'<button onclick="imposterLesson12(7)">Reveal private role</button>':n===8?'<button onclick="imposterLesson12(9)">Switch roles</button>':n===10?'<div class="picks12"><button onclick="pick12(1)">2 · Rival</button><button onclick="pick12(2)">3 · Scout</button></div>':n===11?'<button onclick="quit11(2)">Play Classic</button><button onclick="quit11(1)">Replay</button><button onclick="quit11(3)">Rules</button>':'')
+ if(n===11)el.querySelector('p').textContent=players[l.victim].displayName+' is out. The remaining pens keep playing. You’ve practiced both sides of the secret role.'
  coachLayout()
 }
 function coachLayout(){
  const l=lesson,n=l.n,el=l.el,note=el.querySelector('.note11'),spot=el.querySelector('.spot11'),hand=el.querySelector('.hand11'),path=el.querySelector('.path11')
  l.size=W+'x'+H
- const [p,q]=players,swipe=n===1||n===3
+ const [p,q]=players,swipe=[1,3,7,9].includes(n)
  let [x,y]=project(p.x,n===2?-5.89:p.y,.15),w=max(82,F/D*2.3),h=68,dy=0
  if(n===2)w=72
  if(n===4||n===5){
@@ -4571,7 +4613,7 @@ function coachLayout(){
  x=b.x+b.width/2;y=b.y+b.height/2;w=b.width+12;h=b.height+10
  }
  if(swipe){
- dy=-min(min(W,H)*(n===1?.245:.35),y-52)
+ dy=-min(min(W,H)*(n===1||n===9?.245:.35),y-52)
  const other=project(0,q.y)[1]
  h=max(-dy,y-other)+78
  }
@@ -4581,17 +4623,26 @@ function coachLayout(){
  if(n===5||y>H-68)hand.style.transformOrigin='24px 4px'
  path.style.cssText=swipe?'left:'+(x-2)+'px;top:'+y+'px;height:'+(-dy)+'px;transform:rotate(180deg)':'display:none'
  let top=n===4||swipe&&H<510?H-note.offsetHeight-10:swipe?min(104,max(9,y-h-note.offsetHeight+26)):max(62,H*.17)
- if(n===6){spot.style.top='-500px';hand.style.display='none';top=(H-note.offsetHeight)/2}
+ if([6,8,10,11].includes(n)){
+ spot.style.top='-500px';top=max(4,(H-note.offsetHeight)/2)
+ if(n===11)hand.style.display='none'
+ else{
+ note.style.top=top+'px'
+ const rect=note.querySelector('button').getBoundingClientRect()
+ hand.style.left=rect.x+rect.width*.5-20+'px'
+ hand.style.top=rect.y+rect.height*.75+'px'
+ }
+ }
  if(n===0||n===2)top=min(top,y-note.offsetHeight-36)
  if(n===5)top=min(top,H-note.offsetHeight-106)
  note.style.top=max(6,top)+'px'
 }
 function coachDown(e){
  let l=lesson
- if(!l||l.running||l.n===6||e.target.closest('button')||l.touch||e.button!==0)return
+ if(!l||l.running||[6,8,10,11].includes(l.n)||e.target.closest('button')||l.touch||e.button!==0)return
  const {x,y,w}=l.target
  if(abs(e.clientX-x)>w/2+10||abs(e.clientY-y)>43)return
- if(l.n===1||l.n===3){
+ if([1,3,7,9].includes(l.n)){
  l.el.setPointerCapture(e.pointerId);l.touch={x:e.clientX,y:e.clientY,id:e.pointerId}
  drag={u:0,v:0,w:0};l.el.querySelector('.hand11').style.visibility='hidden'
  }else l.tap=e.pointerId
@@ -4624,12 +4675,18 @@ function coachFrame(dt){
  if(l.size!==innerWidth+'x'+innerHeight){drag=null;l.touch=null;render();coachLayout()}
  return
  }
+ if(l.film!=null){
+ l.film+=dt
+ if(l.film>=7.3)return finish12()
+ camera();shadowFilm(l.film,0,l.victim,l);return
+ }
  if(fx){tickEvent(dt);if(lesson?.running)render();return}
  acc+=dt
  while(acc>=1/180){
  acc-=1/180
  if(!step(1/180)){
- const ok=l.n===1?pit.hits>0:!players[1].live&&players[0].reboots>0
+ const ok=l.n===1?pit.hits>0:l.n===9?pit.hits>=13&&players.every(p=>p.live):!players[1].live&&players[0].reboots>0
+ if(ok&&l.n===7)players[0].power=min(100,players[0].power+50)
  pending=[];coachStep(ok?l.n+1:l.n,!ok);return
  }}
  render()
