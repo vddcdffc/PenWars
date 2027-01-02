@@ -205,6 +205,15 @@ dialog::backdrop{background:#041322b5}
 #coach11 .picks12 button+button{background:#04765b}
 #coach11.busy11 .skip12{display:block;bottom:12px;right:12px}
 #coach11 .note11:has(.picks12){background:linear-gradient(135deg,#411654,#17142d);border-color:#db81ff}
+</style><style>
+#dmAbilities{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);width:min(96vw,620px);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;pointer-events:none}
+#dmAbilities.casting{top:58px;bottom:auto}
+#dmAbilities span,#dmAbilities button{font:900 12px Arial;color:white;border:1px solid #bf9aff;border-radius:10px;background:linear-gradient(90deg,#8134cd var(--pct,0%),#16132ee8 0);padding:9px 12px;box-shadow:0 2px 6px #13052b55}
+#dmAbilities button{pointer-events:auto;background:linear-gradient(115deg,#7035ee,#af1bc2);font-size:15px;cursor:pointer;min-height:42px}
+#dmAbilities button:disabled{opacity:.6}
+#dmAbilities button.dmBlock{background:#80fff4;color:#092145;border-color:white;animation:guard13 .48s infinite alternate}
+@keyframes guard13{to{box-shadow:0 0 20px 4px #54faff;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#dmAbilities button.dmBlock{animation:none}}
 </style>
 <div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -2187,7 +2196,7 @@ if(i<0){
 if(acceptSeat(c,data))return
 if((matchRoom.game&&matchRoom.game.phase!=="end")||peers.length+matchRoom.bots>=8||data?.op!=='join'||typeof data.name!=='string'||!data.name.trim()){c.send({error:true});return}
 matchRoom.game=null;matchRoom.last=null;seatTokens.push(data.token);matchRoom.skins[peers.length]=validSkin(data.skin)?data.skin:null;matchRoom.canopies[peers.length]=validSkin(data.glider)?data.glider:null;peers.push(c);matchRoom.names.push(data.name.trim().slice(0,12));publishRoom()
-}else if(data?.op==='dmShot'){if(matchRoom?.game?.phase==='dm'&&matchRoom.round===data.round&&c.open)dmFlick(i,data.x,data.y)}else if(data?.op==='cheer')sendCheer(i,data.n);else if(data?.op==='leave')dropMember(i,false);else if(data?.op==='pick')selectVictim(i,data);else if(data?.op==='duel')duelInput(i,data);else if(data?.op==='action')processAction(i,data)})
+}else if(data?.op==='dmAbility'){if(matchRoom?.game?.phase==='dm'&&matchRoom.round===data.round&&c.open)dmAbility(i,data.kind,data.id)}else if(data?.op==='dmShot'){if(matchRoom?.game?.phase==='dm'&&matchRoom.round===data.round&&c.open)dmFlick(i,data.x,data.y)}else if(data?.op==='cheer')sendCheer(i,data.n);else if(data?.op==='leave')dropMember(i,false);else if(data?.op==='pick')selectVictim(i,data);else if(data?.op==='duel')duelInput(i,data);else if(data?.op==='action')processAction(i,data)})
 c.on('close',()=>{
 if(id!==attempt||!matchRoom)return
 let i=peers.indexOf(c);if(i<1)return
@@ -5493,14 +5502,75 @@ function finishPartyCity(g){
 
 
 const DM=8,goalDM=40
+let dmCast=null,dmKey='',dmSerial=0
+function dmGain(p,n){
+ if(p.power>=100)return
+ p.power=min(100,p.power+n)
+ if(p.power===100){dmLast=p.displayName+' has an ULT!!';dmFlash=dmTime+1.4;tone(920,.16)}
+}
+function dmUse(i,kind,id){
+ if(online&&!matchRoom){hostConn?.send({op:'dmAbility',round:online.round,kind,id});return}
+ dmAbility(i,kind,id)
+}
+function dmAbility(i,kind,id){
+ const p=players[i]
+ if(!playingDM()||paused||!p||p.guard>dmTime||id!==dmSerial||matchRoom?.game?.phase==='end')return
+ if(kind==='shield'){
+  if(!dmCast||dmCast.hit||dmCast.i===i||p.reboots<1||dmCast.blocks.includes(i))return
+  p.reboots--;dmCast.blocks.push(i);tone(1020,.16);return
+ }
+ if(kind!=='ult'||dmCast||p.power<100||!players.some(q=>q!==p&&q.guard<=dmTime))return
+ p.power=0;dmDrags.clear();dmSerial++
+ dmCast={i,t:0,hit:false,blocks:players.filter(q=>q.guard>dmTime).map(q=>q.i),victims:0}
+ tone(220,.35)
+}
+function dmCinema(dt){
+ const f=dmCast,prev=f.t
+ f.t+=dt
+ if(prev<1.4&&f.t>=1.4)for(const q of players)if(cpuSeat(q.i)&&Math.random()<.62)dmAbility(q.i,'shield',dmSerial)
+ if(!f.hit&&f.t>=strikeAt){
+  f.hit=true;soundBlast()
+  for(const q of players){
+   if(q.i===f.i||f.blocks.includes(q.i))continue
+   f.victims++;dmOut(q,players[f.i])
+   if(!playingDM()||players[f.i].kos>=goalDM)return
+  }
+ }
+ if(f.t>=strikeAt+2.1)dmCast=null
+}
+function dmDrawCast(){
+ const old=fx,broken=ruined,f=dmCast
+ fx={...f,caster:players[f.i],target:{x:0,y:0},guards:f.blocks.map(i=>players[i])}
+ ruined=f.hit
+ try{render();f.source=fx.source}finally{fx=old;ruined=broken}
+}
+function dmControls(){
+ const bar=$('dmAbilities')
+ if(!bar)return
+ const f=dmCast,group=online?[players[turn]]:players.slice(0,humans)
+ const html=group.map(p=>{
+  const label=group.length>1?'P'+(p.i+1)+' ':'',safe=p.guard>dmTime
+  const action=k=>'onclick="dmUse('+p.i+',&quot;'+k+'&quot;,'+dmSerial+')"'
+  if(f){
+   if(f.hit||p.i===f.i)return ''
+   if(f.blocks.includes(p.i))return '<span>'+label+'SHIELDED</span>'
+   return p.reboots?'<button class="dmBlock" '+action('shield')+'>'+label+'SHIELD NOW</button>':'<span>'+label+'NO SHIELD</span>'
+  }
+  const locked=safe||!players.some(q=>q!==p&&q.guard<=dmTime)
+  return p.power===100?'<button '+action('ult')+(locked?' disabled':'')+'>'+label+'USE ULT</button>':'<span style="--pct:'+p.power+'%">'+label+'ULT '+p.power+'% &nbsp; SHIELD ×'+p.reboots+'</span>'
+ }).join('')
+ const key=(f?'cast':'normal')+html
+ if(dmKey!==key){bar.className=f?'casting':'';bar.innerHTML=html;dmKey=key}
+}
+
 let dmTime=0,dmAcc=0,dmSend=0,dmDrags=new Map(),dmBoard='',dmLast='',dmFlash=0
 const playingDM=()=>arcade===DM&&!home&&phase==='dm'
 function seedDM(ps){
- ps.forEach((p,i)=>Object.assign(p,{x:4.2*sin(2*PI*i/ps.length),y:-4.2*cos(2*PI*i/ps.length),a:2*PI*i/ps.length+.5,u:0,v:0,w:0,kos:0,outs:0,readyAt:0,guard:0,hitBy:-1,hitTime:-9,botAt:.7+.19*i,live:true}))
+ ps.forEach((p,i)=>Object.assign(p,{x:4.2*sin(2*PI*i/ps.length),y:-4.2*cos(2*PI*i/ps.length),a:2*PI*i/ps.length+.5,u:0,v:0,w:0,kos:0,outs:0,power:0,reboots:0,dmMask:0,dmNear:false,readyAt:0,guard:0,hitBy:-1,hitTime:-9,botAt:.7+.19*i,live:true}))
 }
 function enterDM(g){
  if(!g)seedDM(players)
- dmTime=g?.dmTime||0;dmAcc=dmSend=0;dmDrags.clear();dmBoard=dmLast='';dmFlash=0
+ dmCast=g?.dmCast||null;dmSerial=g?.dmSerial||0;dmTime=g?.dmTime||0;dmAcc=dmSend=0;dmDrags.clear();dmBoard=dmLast='';dmFlash=0
  phase='dm';turn=online?.seat??0;drag=null;following=null;paused=false;direct=false;hostUntil=0
  $('turnClock').hidden=true
  dmHud()
@@ -5511,14 +5581,17 @@ function standingsDM(ps){
 function tableDM(ps){
  return '<div class="dmTable"><small>DEATHMATCH • FINAL STANDINGS</small><div><b>Rank</b><b>Pen</b><b>KOs</b><b>Outs</b></div>'+standingsDM(ps).map((p,i)=>'<div><b>#'+(i+1)+'</b><span style="border-left:5px solid '+colors[p.i]+'">'+esc(p.displayName)+'</span><b>'+p.kos+'</b><b>'+p.outs+'</b></div>').join('')+'</div>'
 }
-function dmHud(){
+function dmHud(){dmKey='';
  dmBoard=''
- ui.innerHTML='<div class="dmTop"><b>DEATHMATCH <em>40 KOs</em></b><button onclick="pause()">'+(online?'Party':'Pause')+'</button></div><div id="dmScores"></div><div id="dmTip"></div>'
+ ui.innerHTML='<div class="dmTop"><b>DEATHMATCH <em>40 KOs</em></b><button onclick="pause()">'+(online?'Party':'Pause')+'</button></div><div id="dmScores"></div><div id="dmAbilities"></div><div id="dmTip"></div>'
  dmStatus()
 }
 function dmStatus(){
  let scores=$('dmScores'),tip=$('dmTip')
  if(!scores||!tip)return
+ dmControls()
+ scores.style.visibility=dmCast?'hidden':''
+ tip.style.visibility=dmCast?'hidden':''
  const rank=standingsDM(players),p=players[turn],key=rank.map(q=>q.i+'-'+q.kos).join('/')
  if(key!==dmBoard){
  scores.innerHTML=rank.map(q=>'<span style="--pen:'+colors[q.i]+'">'+(q.i+1)+' '+esc(q.displayName.slice(0,9))+' <b>'+q.kos+'</b></span>').join('')
@@ -5529,12 +5602,12 @@ function dmStatus(){
 }
 function dmFlick(i,x,y){
  let p=players[i]
- if(!playingDM()||paused||!p||![x,y].every(Number.isFinite)||p.guard>dmTime||p.readyAt>dmTime||hypot(x,y)<.001)return false
+ if(dmCast||!playingDM()||paused||!p||![x,y].every(Number.isFinite)||p.guard>dmTime||p.readyAt>dmTime||hypot(x,y)<.001)return false
  let k=15/hypot(x,y)
- p.u=x*k;p.v=y*k;p.w=2.6*sin(Math.atan2(y,x)-p.a);p.readyAt=dmTime+.84;p.hitBy=-1
+ p.u=x*k;p.v=y*k;p.w=2.6*sin(Math.atan2(y,x)-p.a);p.dmMask=0;p.readyAt=dmTime+.84;p.hitBy=-1
  tone(620,.066);return true
 }
-function dmPointer(e,action){
+function dmPointer(e,action){if(dmCast)return
  if(paused||secretScene)return
  if(action===0){
  if(e.button!==0)return
@@ -5566,7 +5639,12 @@ function dmHit(p,q){
  const speed=collide(p,q)
  if(!(speed>.03))return;if(speed>.4)reactPair(p,q)
  const pushP=hypot(p.u-a,p.v-b),pushQ=hypot(q.u-c,q.v-d)
- function credit(o,attacker){o.hitBy=attacker.i;o.hitTime=dmTime}
+ function credit(o,attacker){
+  o.hitBy=attacker.i;o.hitTime=dmTime
+  if(!stoneP&&!stoneQ&&!(attacker.dmMask&(1<<o.i))){
+   attacker.dmMask|=1<<o.i;dmGain(attacker,players.length<=3?10:7)
+  }
+ }
  if(stoneP||stoneQ){credit(stoneP?q:p,stoneP?p:q);return}
  if(speed<.8)return
  if(pushP>.55&&hypot(c,d)>.5)credit(p,q)
@@ -5579,15 +5657,16 @@ function respawnDM(p){
  let distance=min(...players.filter(q=>q!==p).map(q=>hypot(q.x-u,q.y-v)))
  if(distance>best){best=distance;x=u;y=v}
  }
- Object.assign(p,{x,y,a:Math.atan2(-y,-x),u:0,v:0,w:0,outs:p.outs+1,guard:dmTime+5,readyAt:dmTime+5,botAt:dmTime+5.1,hitBy:-1})
+ Object.assign(p,{x,y,a:Math.atan2(-y,-x),u:0,v:0,w:0,outs:p.outs+1,dmNear:false,dmMask:0,guard:dmTime+5,readyAt:dmTime+5,botAt:dmTime+5.1,hitBy:-1})
  for(let [id,h] of dmDrags)if(h.i===p.i)dmDrags.delete(id)
 }
-function dmOut(p){
- const k=dmTime-p.hitTime<2?players[p.hitBy]:null
+function dmOut(p,caster=null){
+ const k=caster||(dmTime-p.hitTime<2?players[p.hitBy]:null)
  burst08(p);respawnDM(p)
  if(k&&k!==p){
  k.kos++;k.laughUntil=dmTime+1
  dmLast=k.displayName+' knocked out '+p.displayName;dmFlash=dmTime+.85
+ if(!caster){k.reboots++;dmGain(k,players.length<=3?24:18)}
  if(k.i===turn)evilLaugh()
  if(k.kos===goalDM){
  dmDrags.clear()
@@ -5600,6 +5679,7 @@ function dmOut(p){
  }
 }
 function dmStep(dt){
+ if(dmCast)return dmCinema(dt)
  dmTime+=dt
  for(let p of players){
  if(p.guard>dmTime)continue
@@ -5608,6 +5688,7 @@ function dmStep(dt){
  const enemies=players.filter(q=>q!==p&&q.guard<=dmTime).sort((q,r)=>hypot(q.x-p.x,q.y-p.y)-hypot(r.x-p.x,r.y-p.y))
  const target=enemies[0]
  if(target){
+ if(p.power===100){dmAbility(p.i,"ult",dmSerial);return}
  let dx=target.x-p.x,dy=target.y-p.y
  if(hypot(dx,dy)>8){dx=-p.x;dy=-p.y}
  const a=Math.atan2(dy,dx)+(Math.random()-.5)*.15
@@ -5619,23 +5700,31 @@ function dmStep(dt){
  p.u*=scale;p.v*=scale;p.w*=Math.exp(-6*dt)
  }
  for(let p of players)for(let q of players)if(p.i<q.i)dmHit(p,q)
- for(let p of players)if(p.guard<=dmTime&&!remaining(p)){dmOut(p);if(!playingDM())return}
+ for(let p of players)if(p.guard<=dmTime){
+  const r=remaining(p)
+  if(!r){dmOut(p);if(!playingDM())return}
+  else if(r===1)p.dmNear=false
+  else if(!p.dmNear&&hypot(p.u,p.v)<.06){p.dmNear=true;reactPen(p,true);dmGain(p,r===3?45:25)}
+ }
 }
 function dmBroadcast(){
  const g=matchRoom.game
- g.players=players.map(p=>({...p}));g.dmTime=dmTime
- const packet={op:'dmState',round:online.round,t:dmTime,ps:players.map(p=>[p.x,p.y,p.a,p.u,p.v,p.w,p.kos,p.outs,p.guard,p.readyAt,p.laughUntil||0])}
+ g.players=players.map(p=>({...p}));g.dmTime=dmTime;g.dmCast=dmCast;g.dmSerial=dmSerial
+ const packet={op:'dmState',cast:dmCast,serial:dmSerial,round:online.round,t:dmTime,ps:players.map(p=>[p.x,p.y,p.a,p.u,p.v,p.w,p.kos,p.outs,p.guard,p.readyAt,p.laughUntil||0,p.power,p.reboots])}
  for(let c of peers.slice(1))if(c.open)c.send(packet)
 }
 function dmReceive(data){
  if(!playingDM()||matchRoom||data.round!==online.round||!Number.isFinite(data.t)||data.t<dmTime||data.ps?.length!==players.length)return
  dmTime=data.t
+ if(data.cast&&!dmCast)dmDrags.clear()
+ if(data.cast?.hit&&!dmCast?.hit)soundBlast()
+ dmCast=data.cast;dmSerial=data.serial
  data.ps.forEach((v,i)=>{
- if(!Array.isArray(v)||v.length!==11||!v.every(Number.isFinite))return
+ if(!Array.isArray(v)||v.length!==13||!v.every(Number.isFinite))return
  let p=players[i]
  if(p.outs!==v[7]){burst08(p);if(i===turn)dmDrags.clear()}
  if(i===turn&&v[6]>p.kos)evilLaugh()
- ;[p.x,p.y,p.a,p.u,p.v,p.w,p.kos,p.outs,p.guard,p.readyAt,p.laughUntil]=v
+ ;[p.x,p.y,p.a,p.u,p.v,p.w,p.kos,p.outs,p.guard,p.readyAt,p.laughUntil,p.power,p.reboots]=v
  })
 }
 function dmFrame(dt){
@@ -5647,6 +5736,7 @@ function dmFrame(dt){
  }
  if(playingDM())dmStatus()
  }
+ if(playingDM()&&dmCast)return dmDrawCast()
  render()
  if(!playingDM()||paused)return
  ctx.save()
