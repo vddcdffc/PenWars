@@ -1662,7 +1662,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Find the called color on the nine classroom floor tiles. Tap the tile or move with WASD or arrows. On one device, drag each pen to its tile. Wrong tiles shake and fall. The grid stays 3×3 as the timer speeds up. Bumping starts in round 3. The last survivor glides back to class.
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Find the called color on the nine classroom floor tiles. Drag in the direction you want to shoot and release before time runs out. Drag farther for power. On a shared screen start on your pen. Everyone can shoot at once and flick again after stopping. After shots settle, even a tip on the called color saves you. Wrong tiles shake and fall. The last survivor glides back to class.
 </p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Color Clash entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){if(!online&&arcade===4){choice08=4;return online08()}clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
@@ -1676,7 +1676,7 @@ if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">
 ui.innerHTML=cheerBar()+defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${arcade===1?twists[twist]:arcade===2?(turn%2?'Even':'Odd')+' team':live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">Menu</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
 function pause(){
  if(lesson||home||phase==='end')return
- dmDrags.clear();swipes14.clear();keys18.clear();releaseKeys();freeMouse();drag=sideDrag=null
+ dmDrags.clear();swipes14.clear();releaseKeys();freeMouse();drag=sideDrag=null
  if(online)return openParty()
  paused=true
  if(duel)duel.pauseAt=performance.now()
@@ -1761,7 +1761,9 @@ surface.onpointerdown=e=>{if(dropBack)return;if(playingDM())return dmPointer(e,0
 surface.setPointerCapture(e.pointerId);let [x,y]=floor(e.clientX,e.clientY),p=pit.active?fighter():current()
 drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,offset:hypot(x-p.x,y-p.y)<1.05?max(-.8,min(.8,(x-p.x)*cos(p.a)+(y-p.y)*sin(p.a))):0}}
 surface.onpointermove=e=>{if(playingDM())return dmPointer(e,1);if(!drag||e.pointerId!==drag.id)return
-let [x,y]=floor(e.clientX,e.clientY),dx=x-drag.x,dy=y-drag.y,d=hypot(dx,dy),p=pit.active?fighter():current()
+aimFlick21(drag,pit.active?fighter():current(),e)}
+function aimFlick21(drag,p,e){
+let [x,y]=floor(e.clientX,e.clientY),dx=x-drag.x,dy=y-drag.y,d=hypot(dx,dy)
 let px=hypot(e.clientX-drag.sx,e.clientY-drag.sy),limit=min(300,min(W,H)*.36)
 let speed=px<7?0:10*min(1,px*prefs.flick/100/limit),k=speed/(d||1)
 drag.u=dx*k;drag.v=dy*k;drag.w=drag.offset*(drag.v*cos(p.a)-drag.u*sin(p.a))*1.8}
@@ -2505,7 +2507,7 @@ function openParty(){freeMouse();
  const d=$('partyDialog')
  d.className='match18';d.setAttribute('aria-label','Match menu')
  d.onclose=()=>{d.className='';d.onclose=null}
- keys18.clear();swipes14.clear()
+ swipes14.clear()
  const ranked=partyPick(online)===4,host=online.seat===0
  d.innerHTML='<small>ONLINE • ROOM '+esc(online.code)+'</small><h2>'+games[partyPick(online)]+'</h2>'+partyRoster(online)+'<p>The match keeps running while this menu is open.</p><button class=go onclick="closeParty()">Resume</button><button onclick="settings()">Settings</button>'+(host?'<button onclick="endToParty()">End match &amp; keep party</button>':'')+'<button class=partyExit onclick="quitParty()">Exit match'+(host?' &amp; disband party':'')+'</button>'+(ranked?'<p class="cost18">'+(host?'Ending or leaving':'Leaving')+' early costs 10 RP. Minimum rank points 0.</p>':'')
  if(!d.open)d.showModal()
@@ -2653,7 +2655,7 @@ function updateCountdown(){
 
 let side=null,duel=null,drawingSide=false,serial=0,sideDrag=null,duelKey='',pad=[],keyMap={},lastTx=0,returns=[],dropBack=null
 const copy=o=>JSON.parse(JSON.stringify(o))
-function resetSide(){keys18.clear();swipes14.clear();view18=null;
+function resetSide(){swipes14.clear();view18=null;
  side=duel=sideDrag=dropBack=null;pad=[];keyMap={};returns=[];duelKey=''
  $('duelUI').innerHTML='';$('layer').style.visibility=''
 }
@@ -2697,7 +2699,7 @@ function mergeReturn(m){
  }
  side=null;duel=null;sideDrag=null;pad=[]
 }
-// Color Clash. Coordinates are measured in tiles. Only the host resolves a drop.
+// Color Clash. Uses the classroom coordinate system and pen physics. Only the host resolves a drop.
 const palette18=[
  ['RED','#f43639','#fff'],['BLUE','#1878f9','#fff'],['GREEN','#14bd58','#071e20'],
  ['YELLOW','#ffda21','#241b07'],['VIOLET','#a38aff','#161333'],['PINK','#ff64ad','#321028'],
@@ -2711,9 +2713,8 @@ function floor20(s,size,top,fall,t,anim,pre){
    material=1;box(hex,0,0,-.076,3.96,3.96,.16);material=0;return mesh()
   })
  }
- const z=32,f=size*z/4,cy=top+size*1.5
- gl.uniform2f(loc('viewAxis'),1,0);gl.uniform4f(loc('cam'),z,1,0,1-2*cy/H)
- gl.uniform3f(loc('lens'),2*f/W,2*f/H,0)
+ gl.uniform2f(loc('viewAxis'),1,0);gl.uniform4f(loc('cam'),D,S,C,1-2*Y/H)
+ gl.uniform3f(loc('lens'),2*F/W,2*F/H,0)
  gl.clearColor(.05,.065,.1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  clashRoom20.classroom();clashRoom20.seats()
  for(const [j,v] of s.grid.entries()){
@@ -2725,11 +2726,11 @@ function floor20(s,size,top,fall,t,anim,pre){
  }
  gl.uniform2f(loc('fly'),0,0)
 }
-let swipes14=new Map(),view18,keys18=new Set(),sprites18=new Map()
+let swipes14=new Map(),view18
 function sync14(s,g){
  const ids=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist)
- if(s.n!==3||s.grid?.length!==9||new Set(s.grid).size!==9||s.grid.some(i=>!palette18[i])||ids.join()!=s.pair.map(p=>p.i).join()){
-  s.desk=true;s.pair=ids.map(i=>({i,bonus:g.players[i].bonusPoints||0}))
+ if(!s.flick21||s.n!==3||s.grid?.length!==9||new Set(s.grid).size!==9||s.grid.some(i=>!palette18[i])||ids.join()!=s.pair.map(p=>p.i).join()){
+  s.flick21=true;s.desk=true;s.pair=ids.map(i=>({i,bonus:g.players[i].bonusPoints||0}))
   s.round=0;s.wait=s.staging=true;s.winner=null;newGrid18(s)
  }
  if(s.wait&&g.phase==='hold'&&ids.length){
@@ -2737,152 +2738,144 @@ function sync14(s,g){
  }
 }
 function newGrid18(s){
- const live=s.pair.filter(p=>!p.out),old=s.n
+ const live=s.pair.filter(p=>!p.out)
  s.n=3
  s.limit=[3,3,2.75,2.5,2.1,1.9,1.7][s.round]||1.5
  s.clock=0;s.fall=0;s.frames=[];s.tie=false
  const n=s.n
  const shuffle=a=>{for(let k=a.length-1;k;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
  s.grid=shuffle(palette18.map((_,i)=>i))
- s.goal=shuffle(s.grid.slice()).find(i=>i!==s.goal)
+ s.settle=0;s.volley=(s.volley||0)+1
  live.forEach((p,k)=>{
-  if(old!==n||s.round<=1){
-   let a=2*PI*k/live.length-PI/2
-   p.x=n/2+cos(a)*n*.31;p.y=n/2+sin(a)*n*.31
+  if(s.round<=1||s.retry||!Number.isFinite(p.a)||max(abs(p.x),abs(p.y))>6){
+   const a=2*PI*k/live.length+PI/2
+   p.x=4.8*cos(a);p.y=4.8*sin(a);p.a=a-PI/2
   }
-  Object.assign(p,{tx:p.x,ty:p.y,pushX:0,pushY:0,bumpUntil:0,step:0,react:.6+Math.random()*.63,run:false})
+  Object.assign(p,{u:0,v:0,w:0,react:.36+Math.random()*.55})
  })
+ s.retry=false
+ const choices=shuffle(s.grid.slice()).filter(i=>i!==s.goal)
+ s.goal=choices.find(i=>live.every(p=>!safe18(s,p,i)))??choices[0]
 }
-function clashTarget(s,i,x,y){
- const p=s.pair.find(p=>p.i===i)
- if(!p||p.out||s.fall||s.winner!=null||s.clock<0)return
- p.tx=clamp(x,.07,s.n-.07);p.ty=clamp(y,.07,s.n-.07)
+function goal21(s,c=s.goal){
+ const j=s.grid.indexOf(c)
+ return [(j%3-1)*4,(1-Math.floor(j/3))*4]
 }
-function safe18(s,p){return s.grid[Math.floor(p.y)*s.n+Math.floor(p.x)]===s.goal}
+function safe18(s,p,c=s.goal){
+ const [x,y]=goal21(s,c)
+ let q=poly(p)
+ for(const j of [0,1])for(const sign of [-1,1]){
+  const out=[],mid=j?y:x
+  q.forEach((a,i)=>{
+   const b=q[(i+1)%q.length],d=2-sign*(a[j]-mid),e=2-sign*(b[j]-mid)
+   if(d>=0)out.push(a)
+   if((d>=0)!=(e>=0))out.push(a.map((v,k)=>v+(b[k]-v)*d/(d-e)))
+  })
+  q=out
+ }
+ return q.length>0
+}
+function ready21(s,p){
+ return p&&!p.out&&!s.fall&&s.winner==null&&s.clock>=0&&s.clock<s.limit&&hypot(p.u,p.v)<.08&&abs(p.w)<.12&&max(abs(p.x),abs(p.y))<=6.87
+}
+function fire21(s,i,u,v,w){
+ const p=s.pair.find(q=>q.i===i),d=hypot(u,v)
+ if(!ready21(s,p)||!Number.isFinite(d+w)||d<.01||d>10.001||abs(w)>1.441*d)return
+ Object.assign(p,{u,v,w})
+ if(viewingSide())tone(680,.075)
+}
+function simulate21(s,a,dt){
+ for(let left=dt;left>0;left-=1/180){
+  const h=min(left,1/180)
+  for(const p of a){
+   p.x+=p.u*h;p.y+=p.v*h;p.a+=p.w*h
+   const f=max(0,1-5.3*h/(hypot(p.u,p.v)||1))
+   p.u*=f;p.v*=f;p.w=Math.sign(p.w)*max(0,abs(p.w)-12*h)
+  }
+  for(const p of a)for(const q of a)if(p.i<q.i)collide(p,q)
+ }
+}
 function tick14(s,dt,g){
  if(s.winner!=null){s.wrap+=dt;if(s.wrap>(s.replay?4.1:1.9))completeSide(g);return}
  sync14(s,g)
  if(!s.pair.length)return
  if(s.fall){
   s.fall+=dt
-  if(s.fall>=1.05){if(!s.tie)s.round++;newGrid18(s);sendSide()}
+  if(s.fall>=1.05){s.retry=s.tie;if(!s.tie)s.round++;newGrid18(s);sendSide()}
   return
  }
  s.clock+=dt
  if(s.clock<0)return
- const a=s.pair.filter(p=>!p.out),n=s.n
- for(const p of a){
-  if(cpuSeat(p.i)&&s.clock>=p.react){
-   p.react=100
-   const spots=s.grid.flatMap((c,j)=>c===s.goal?[[j%n+.5,Math.floor(j/n)+.5]]:[])
-   const dist=([x,y])=>hypot(p.x-x,p.y-y)
-   const [x,y]=spots.sort((u,v)=>dist(u)-dist(v))[0]
-   const miss=Math.random()<(s.round>=5?.33:.16)
-   clashTarget(s,p.i,x+(miss?.62*(x>=n/2?-1:1):0),y)
-  }
-  const x=p.tx-p.x,y=p.ty-p.y,d=hypot(x,y),m=min(1,dt*(cpuSeat(p.i)?2.45:3.65)/max(.001,d))
-  p.run=d>.035;if(p.run)p.step+=dt*19
-  p.x+=x*m;p.y+=y*m
-  if(p.pushX||p.pushY){
-   const fade=Math.exp(-7*dt)
-   p.x+=p.pushX*(1-fade)/7;p.y+=p.pushY*(1-fade)/7
-   p.pushX*=fade;p.pushY*=fade
-   if(!p.run){p.tx=p.x;p.ty=p.y}
-  }
+ const a=s.pair.filter(p=>!p.out),[gx,gy]=goal21(s)
+ for(const p of a)if(!s.wait&&cpuSeat(p.i)&&s.clock>=p.react&&ready21(s,p)){
+  p.react=100
+  const dx=gx-p.x+(Math.random()-.5)*4.6,dy=gy-p.y+(Math.random()-.5)*4.6,d=hypot(dx,dy)
+  const scale=min(10,Math.sqrt(10.6*d))/max(.001,d)
+  fire21(s,p.i,dx*scale,dy*scale,(Math.random()-.5)*min(5,d))
  }
- if(s.round>=3)for(const p of a)for(const q of a)if(p.i<q.i){
-  const x=p.x-q.x,y=p.y-q.y,d=hypot(x,y)
-  if(d<.33){
-   const dx=d?x/d:1,dy=d?y/d:0
-   for(const [b,v] of [[p,1],[q,-1]]){
-    const kick=(.33-d)*.5*(b.run?.45:1.55)*v
-    b.x+=dx*kick;b.y+=dy*kick
-    if(!b.run){
-     const rival=b===p?q:p
-     if(rival.run&&s.clock>(b.bumpUntil||0)){
-      b.bumpUntil=s.clock+.43;b.pushX=dx*v*4.2;b.pushY=dy*v*4.2
-     }
-     b.tx=b.x;b.ty=b.y
-    }
-   }
-  }
+ simulate21(s,a,dt)
+ if(s.clock>=s.limit){
+  s.settle+=dt
+
  }
- for(const p of a){p.x=clamp(p.x,.03,n-.03);p.y=clamp(p.y,.03,n-.03)}
- if(s.wait){if(s.clock>s.limit+.65)newGrid18(s);return}
+ if(s.wait){if(s.clock>s.limit+.4)newGrid18(s);return}
  if(a.length===2&&(!s.frames.length||s.clock-s.frames.at(-1)[0]>=.05)){
-  s.frames.push([s.clock,...a.flatMap(p=>[p.x,p.y])]);if(s.frames.length>19)s.frames.shift()
+  s.frames.push([s.clock,...a.flatMap(p=>[p.x,p.y,p.a])]);if(s.frames.length>19)s.frames.shift()
  }
- if(s.clock<s.limit)return
+ if(s.clock<s.limit||s.settle<2.6&&a.some(p=>hypot(p.u,p.v)>.02||abs(p.w)>.04))return
  const safe=a.filter(p=>safe18(s,p))
  s.fall=.001;s.tie=!safe.length
  if(s.round>=7&&safe.length>1){
-  const center=p=>hypot(p.x%1-.5,p.y%1-.5)
+  const center=p=>hypot(p.x-gx,p.y-gy)
   safe.sort((a,b)=>center(a)-center(b))
   if(center(safe[1])-center(safe[0])>.001)safe.length=1
  }
  if(safe.length)for(const p of a)if(!safe.includes(p)){p.out=true;p.lost=s.round}
  if(safe.length===1){
   s.winner=safe[0].i;s.wrap=0;s.replay=a.length===2&&s.frames.length>1
-  if(s.replay)s.frames.push([s.clock,...a.flatMap(p=>[p.x,p.y])])
+  if(s.replay)s.frames.push([s.clock,...a.flatMap(p=>[p.x,p.y,p.a])])
  }
  sendSide()
 }
 function own18(s){return s.pair.filter(p=>!p.out&&(online?p.i===online.seat:p.i<humans))}
 function in18(){return side?.desk&&viewingSide()&&!$('options').open&&!$('partyDialog').open}
-window.addEventListener?.('keydown',e=>{
- if(!in18()||!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return
- e.stopImmediatePropagation();e.preventDefault();keys18.add(e.code)
-},true)
-window.addEventListener?.('keyup',e=>keys18.delete(e.code))
-window.addEventListener?.('blur',()=>{keys18.clear();swipes14.clear()})
+window.addEventListener?.('blur',()=>swipes14.clear())
 for(const [k,type] of ['pointerdown','pointermove','pointerup','pointercancel'].entries()){
  window.addEventListener?.(type,e=>{
-  if(!in18()||!view18||e.target!==surface&&!swipes14.has(e.pointerId))return
+  const id=e.pointerId,d=swipes14.get(id)
+  if(!in18()||!view18||e.target!==surface&&!d)return
   e.stopImmediatePropagation()
-  const {left,top,size,sy}=view18,x=(e.clientX-left)/size,y=(e.clientY-top)/sy,id=e.pointerId
-  if(!k){
-   if(e.button!==0||x<0||y<0||x>=side.n||y>=side.n)return
-   const dist=p=>hypot(p.x-x,p.y-y),mine=own18(side)
-   const p=mine.filter(p=>![...swipes14.values()].includes(p.i)).sort((a,b)=>dist(a)-dist(b))[0]
-   if(!p)return
-   surface.setPointerCapture(id);swipes14.set(id,p.i);if(mine.length===1)view18.tap={id,x,y}
-   if(mine.length===1)postInput(p.i,[Math.floor(x)+.5,Math.floor(y)+.5])
-  }else if(swipes14.has(id)){
-   if(k!==3&&!(view18.tap?.id===id&&hypot(x-view18.tap.x,y-view18.tap.y)<.09)&&(k!==1||performance.now()-(view18.last||0)>35)){
-    view18.last=performance.now();postInput(swipes14.get(id),[x,y])
-   }
-   if(k>=2){swipes14.delete(id);if(view18.tap?.id===id)view18.tap=null}
+  if(k===3){swipes14.delete(id);return}
+  if(k===0){
+   if(e.button!==0)return
+   const [x,y]=floor(e.clientX,e.clientY),dist=q=>hypot(x-q.x,y-q.y)
+   const mine=own18(side),p=mine.sort((a,b)=>dist(a)-dist(b))[0]
+   if(!ready21(side,p)||mine.length>1&&dist(p)>max(1.2,42*D/F)||[...swipes14.values()].some(q=>q.i===p.i))return
+   surface.setPointerCapture(id)
+   swipes14.set(id,{i:p.i,volley:side.volley,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,
+    offset:dist(p)<1.05?clamp((x-p.x)*cos(p.a)+(y-p.y)*sin(p.a),-.8,.8):0})
+   return
   }
+  if(!d)return
+  const p=side.pair.find(q=>q.i===d.i)
+  if(k===2||!ready21(side,p)||d.volley!==side.volley)swipes14.delete(id)
+  if(!ready21(side,p)||d.volley!==side.volley)return
+  aimFlick21(d,p,e)
+  if(k===2&&hypot(d.u,d.v)>.01)postInput(p.i,[d.u,d.v,d.w,d.volley])
  },true)
 }
-function sprite18(i){
- if(!sprites18.has(i)){
-  const img=new Image()
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="210" height="330" viewBox="-145 -245 290 455">'+penArt(i,'cc'+i)+'</svg>')
-  sprites18.set(i,img)
- }
- return sprites18.get(i)
-}
 function show14(s){
- if(s.n!==3||!s.grid||s.grid.some(v=>!palette18[v]))return true
+ if(!s.flick21||s.n!==3||!s.grid||s.grid.some(v=>!palette18[v]))return true
  camera();controls(s.wait?null:s,[])
  const mine=own18(s),shared=!online&&humans>1,now=performance.now()
- if(in18()&&now-(show14.input||0)>35){
-  show14.input=now
-  const key=k=>+keys18.has(k)
-  for(let i=0;i<min(2,mine.length);i++){
-   const p=mine[i],both=mine.length===1
-   let x=0,y=0
-   if(!i){x=key('KeyD')-key('KeyA');y=key('KeyS')-key('KeyW')}
-   if(i||both){x+=key('ArrowRight')-key('ArrowLeft');y+=key('ArrowDown')-key('ArrowUp')}
-   if(x||y)postInput(p.i,[p.x+x*.25,p.y+y*.25])
-  }
- }
+ for(const [id,d] of swipes14)if(d.volley!==s.volley||!ready21(s,mine.find(p=>p.i===d.i)))swipes14.delete(id)
  const g=ctx,n=s.n,end=s.winner!=null,replay=end&&s.replay&&s.wrap>=.72&&s.wrap<3.25
  const topBand=clamp(H*.135,57,107),bottom=s.wait?95:46
  const size=max(1,min((W-32)/n,(H-topBand-bottom-14)/n)),sy=size
  const left=(W-size*n)/2,top=topBand+(H-topBand-bottom-sy*n)/2
- view18={left,top,size,sy,last:view18?.last,tap:view18?.tap}
+ view18=true;vc=1;vs=0;X=W/2;Y=top+1.5*size;D=26;S=gpu&&!overhead?.91:1;C=Math.sqrt(1-S*S)
+ F=gpu?min((W-28)/12*(D-6*C),size*D/(4*S)*(1-(6*C/D)**2)):size*D/4
+ Y-=36*F*S*C/(D*D-36*C*C)
  const [name,c,ink]=palette18[s.goal],pre=s.clock<0,t=max(0,s.limit-s.clock)
  const progress=replay?(s.wrap-.72)/2.53:0,fall=replay?max(0,(progress-.7)/.3):end?s.wrap:s.fall
  const anim=reduced?0:now*.001
@@ -2899,11 +2892,28 @@ function show14(s){
  }
  g.save()
  const shown=s.pair.filter(p=>!p.out||p.lost===s.round)
- if(replay&&!reduced){
-  const winner=shown.find(p=>p.i===s.winner),z=1+.32*sin(progress*PI)
-  g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2+(n/2-winner.x)*size*(z-1),-H/2+(n/2-winner.y)*sy*(z-1))
+ const poses=shown.map((p,k)=>{
+  let {x,y,a}=p
+  if(replay){
+   const i=min(1,progress/.7)*(s.frames.length-1),lo=s.frames[Math.floor(i)],hi=s.frames[Math.ceil(i)]
+   const v=j=>lo[j]+(hi[j]-lo[j])*(i%1)
+   x=v(k*3+1);y=v(k*3+2);a=v(k*3+3)
+  }
+  return {p,x,y,a,f:p.out?min(1,fall*1.52):0}
+ })
+ if(gpu){
+  for(const {x,y,a,f} of poses)if(!f)shadowPen(x,y,a)
+  for(const {p,x,y,a,f} of poses)if(f<1){
+   gl.uniform2f(loc('fly'),.008-f*f*27,f*1.4)
+   models[p.i](x,y,a)
+  }
+  gl.uniform2f(loc('fly'),0,0)
  }
- if(gpu&&replay&&!reduced)g.drawImage(gl.canvas,0,0,W,H)
+ if(replay&&!reduced){
+  const z=1+.24*sin(progress*PI)
+  g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2)
+  if(gpu)g.drawImage(gl.canvas,0,0,W,H)
+ }
  s.grid.forEach((v,j)=>{
   const wrong=v!==s.goal,shake=wrong&&!fall&&t<.46&&!pre&&!s.wait?sin(anim*72+j)*size*.016:0
   const f=wrong?min(1,fall*1.6):0
@@ -2913,39 +2923,45 @@ function show14(s){
   g.globalAlpha=1-f
   if(!gpu)rect(x+1,y+1+f*f*size,size-2,size-2,0,hex)
   if(!f){
-   g.strokeStyle=(!wrong&&t<.55&&!pre)?'white':'#0d1726aa'
-   g.lineWidth=(!wrong&&t<.55&&!pre)?4:1.5
-   g.strokeRect(x,y,size,size)
-   rect(x+2,y+2,size-4,1,0,'#ffffff66')
-   g.globalAlpha=.87
-   label(tileName,x+size/2,y+size*.87,clamp(size*.093,9,17),ink,size-6)
+   const [cx,cy]=goal21(s,v),[tx,ty]=project(cx,cy-1.58,.01)
+   if(!gpu){g.strokeStyle='#0d1726aa';g.lineWidth=1.5;g.strokeRect(x,y,size,size)}
+   if(!wrong&&t<.55&&!pre){
+    g.beginPath()
+    for(const [a,b] of [[-2,-2],[2,-2],[2,2],[-2,2]])g.lineTo(...project(cx+a,cy+b,.02))
+    g.closePath();g.strokeStyle='white';g.lineWidth=3;g.stroke()
+   }
+   g.globalAlpha=.85;label(tileName,tx,ty,clamp(size*.085,9,16),ink,size-6)
   }
   g.globalAlpha=1
  })
- for(const [k,p] of shown.entries()){
-  let x=p.x,y=p.y
-  if(replay){
-   let i=min(1,progress/.7)*(s.frames.length-1),a=s.frames[Math.floor(i)],b=s.frames[Math.ceil(i)]
-   const v=j=>a[j]+(b[j]-a[j])*(i%1);x=v(k*2+1);y=v(k*2+2)
-  }
-  const own=mine.includes(p),f=p.out?min(1,fall*1.52):0
+ for(const {p,x,y,a,f} of poses){
   if(f>=1)continue
-  const px=left+x*size,py=top+y*sy+f*f*H*.47,h=min(92,size*.68),look=styleOf(p)
-  const img=sprite18(validSkin(look)?look:0)
-  g.save();g.translate(px,py);g.globalAlpha=1-f
-  g.beginPath();g.ellipse(0,0,h*.26,h*.1,0,0,2*PI);g.fillStyle='#070c4588';g.fill()
-  if(own){g.strokeStyle='white';g.lineWidth=2.5;g.stroke()}
-  const bounce=p.run&&!reduced?sin(p.step):0
-  g.translate(0,-abs(bounce)*h*.08);g.rotate(bounce*.15+f*3)
-  if(img.naturalWidth)g.drawImage(img,-h*.32,-h*.96,h*.64,h*1.04)
-  else rect(-h*.1,-h*.7,h*.2,h*.7,5,drops[look||0][2])
-  const w=max(29,h*.55)
-  rect(-w/2,-h-10,w,16,7,own?'#fff':'#101635')
-  label(own&&!shared?'YOU':'P'+(p.i+1),0,-h-2,11,own?'#0c2240':'white')
-  g.restore()
+  const own=mine.includes(p),[px,py]=project(x,y,.14),unit=F/(D+y*C)
+  if(!gpu){
+   g.save();g.globalAlpha=1-f;g.translate(px,py+f*f*H*.47);g.rotate(-a+f*2)
+   g.drawImage(penRender(styleOf(p),colors[p.i],0,true),-unit,-.4*unit,2*unit,.8*unit);g.restore()
+  }
+  if(f)continue
+  const d=[...swipes14.values()].find(d=>d.i===p.i),power=d?hypot(d.u,d.v):0
+  if(own&&ready21(s,p)){
+   g.save();g.beginPath();g.arc(px,py,unit*1.04,0,PI*2);g.setLineDash([5,5])
+   g.strokeStyle='#081429aa';g.lineWidth=4;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.restore()
+  }
+  if(power>0){
+   const range=power*power/10.6,[ex,ey]=project(x+d.u*range/power,y+d.v*range/power,.14)
+   const angle=Math.atan2(ey-py,ex-px)
+   for(const [c,w] of [['#091933',7],['#fff',3]]){
+    line([px,py],[ex,ey],c,w)
+    for(const j of [-1,1])line([ex,ey],[ex-12*cos(angle+.57*j),ey-12*sin(angle+.57*j)],c,w)
+   }
+  }
+  const mark=power>0?Math.round(power*10)+'%':own&&!shared?'YOU':'P'+(p.i+1)
+  const yy=py-(.46+.56*abs(sin(a)))*unit-7
+  rect(px-19,yy-9,38,18,8,own?'white':'#101635')
+  label(mark,px,yy,11,own?'#0c2240':'white')
  }
  g.restore()
- const title=replay?'SLOW MOTION':end?'P'+(s.winner+1)+' RETURNS':pre?'COLOR CLASH':s.tie?'ALL MISSED':name+'   '+t.toFixed(1)+'s'
+ const title=replay?'SLOW MOTION':end?'P'+(s.winner+1)+' RETURNS':pre?'COLOR CLASH':s.tie?'ALL MISSED':name+(t>0?'   '+t.toFixed(1)+'s':'')
  const sub=replay?'FINAL DROP':end?'PARACHUTE READY':pre?'STARTS IN '+Math.ceil(-s.clock):s.wait?'PRACTICE   /   WAITING FOR CLASS':'ROUND '+s.round+'    /    '+s.pair.filter(p=>!p.out).length+' LEFT'
  const bw=min(W-108,390),bh=topBand*.86
  rect((W-bw)/2,5,bw,bh,15,'#090f2ef5')
@@ -2953,7 +2969,7 @@ function show14(s){
  if(!pre&&!end&&!s.tie)rect((W-bw)/2+6,5+bh*.385,bw-12,bh*.52,9,c)
  label(title,W/2,5+bh*.65,bh*.39,pre||end||s.tie?'#fff':ink,bw-20)
  if(!end&&!pre&&t>0)rect((W-bw)/2+10,bh,(bw-20)*t/s.limit,4,2,c)
- const hint=end?'Last pen standing wins a reboot':s.tie?'Nobody falls this time. Try again!':!mine.length?'Spectating  •  Last pen returns to class':shared?'Drag your pen to the matching color  •  WASD / arrows':s.round>=7?'Tiebreak • Closest to the safe tile center wins':s.round>=3?'Bump rivals away  •  Stay on the matching color':'Tap the matching tile or move with WASD / arrows'
+ const hint=end?'Last pen standing wins a reboot':s.tie?'Everyone missed • Shoot again':!mine.length?'Spectating  •  Last pen returns to class':t<=0?'Shots settling…':shared?'Drag from your pen • Release to shoot':s.round>=7?'Closest to the safe tile center wins':'Drag to aim • Pull farther for power • Release to flick'
  const hintWidth=min(580,W-12)
  rect((W-hintWidth)/2,H-bottom+10,hintWidth,32,12,'#091631ef')
  label(hint,W/2,H-bottom+26,clamp(W*.034,12,17),'#fff',hintWidth-18)
@@ -3007,7 +3023,7 @@ function duelInput(i,m){
  const s=side
  if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>12||!m.v.every(Number.isFinite))return
  let [x,y,a,b,fire,jump,build,reload,aim,sprint,crouch=0,slot=0]=m.v
- if(s.desk){if(m.round===s.round&&m.v.length===2)clashTarget(s,i,x,y);return}
+ if(s.desk){if(m.round===s.round&&m.v.length===4&&b===s.volley)fire21(s,i,x,y,a);return}
  if(s.mode==='cage'&&s.pair[s.idx].i===i&&!s.moving&&m.round===s.round&&s.left>0&&(!duel.until||performance.now()<duel.until)&&m.v.length===3&&hypot(x,y)<=10.001&&abs(a)<=15){
  const p=s.pair[s.idx],k=p.fired?1:.5
  Object.assign(p,{u:x*k,v:y*k,w:a*k,fired:true});s.moving=true;duel.hit=-1;sendSide()
@@ -5238,7 +5254,7 @@ function checkpoint(){if(direct)return;
  saveData.recent='local';persist()
 }
 function restoreArena(arena,choice){
- if(!arena||arena.desk&&!arena.grid)return
+ if(!arena||arena.desk&&!arena.flick21)return
  side=copy(arena);serial=max(serial,side.id)
  duel={input:{},choice:choice||'city',tx:0,lag:0,started:performance.now()-side.t*1000,until:performance.now()+30000}
 }
