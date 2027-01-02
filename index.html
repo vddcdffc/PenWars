@@ -344,7 +344,8 @@ body,button,input,select,dialog,.panel,.pw,.pw button,.pw b,.pw span,.deck08,.de
 @keyframes guard13{to{box-shadow:0 0 20px 4px #54faff;transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#dmAbilities button.dmBlock{animation:none}}
 </style>
-<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
+<div hidden id="hunterPopup" role="status" style="position:fixed;top:clamp(72px,20vh,160px);left:50%;transform:translateX(-50%);width:min(86vw,360px);box-sizing:border-box;padding:14px 12px;pointer-events:none;z-index:9999;background:linear-gradient(115deg,#14142f,#35185a);color:white;text-align:center;border:2px solid #d9acff;border-radius:16px;box-shadow:0 6px 28px #431d8999;font:900 clamp(17px,4vw,22px)/1.25 Arial"><div id="hunterName" style="letter-spacing:2px;font-size:12px;color:#83ffdf;text-transform:uppercase;margin-bottom:5px"></div>You've killed the imposter!<div style="color:#ffe376;margin-top:5px;font-size:.83em">+50% Clutch ULT charge</div></div><button hidden id="ultBlock" onclick="tapShield()">Shield now</button><dialog id="options" aria-label="Settings"></dialog><dialog id="profile" aria-label="Profile"></dialog><dialog id="partyDialog" aria-label="Party options"></dialog><style>body:has(#mystery.film19) :is(#layer,#watchDock,#duelUI,#turnClock){visibility:hidden!important}
+#fps19{position:fixed;left:max(6px,env(safe-area-inset-left));top:calc(30% + 6px);pointer-events:none;z-index:9998;border:1px solid #b2fff94a;background:#08152bd9;color:#93ffcb;font:900 12px "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:6px}</style><span hidden id="fps19"></span><canvas id=g></canvas><canvas id=h></canvas><div id=turnClock role=timer aria-label="Time left" hidden></div><div id=watchDock></div><div id=layer></div><div id=duelUI></div>
 <div id="mystery"></div><script>/*Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -694,9 +695,12 @@ function outfitMesh(i){
  face('#fffaf4',1,[-.177,-.117,.25],[-.177,.117,.25],[.213,0,.25])
  for(let j of [-1,1]){
  face('#455776',1,[-.205,.118*j,.263],[-.092,.154*j,.256],[-.056,.09*j,.262],[-.03,.146*j,.251],[.26,0,.245])
- oval10('#050e21',-.364,j*.069,.295,.062,.079,.023)
- box('#8fdfff',-.387,.075*j,.318,.007,.069,.005)
+ box('#11172a',-.364,j*.102,.158,.022,.022,.113)
+ oval10('#050e21',-.364,j*.064,.218,.066,.073,.024)
+ box('#8fdfff',-.387,.071*j,.242,.007,.069,.005)
  }
+ box('#11172a',-.365,0,.218,.021,.046,.018)
+ face('#fffaf1',1,[-.263,-.054,.206],[-.253,.054,.206],[-.227,.021,.207],[-.227,-.023,.207])
  oval10('#ba1534',-.126,0,.268,.045,.039,.026)
  face('#ed1f44',1,[-.12,0,.277],[.084,-.041,.265],[.142,0,.267],[.084,.041,.265])
  oval10('#a9b5c6',-.347,.146,.158,.056,.029,.048)
@@ -997,7 +1001,7 @@ if(segments>20){
 }
 if(look>=2)outfitMesh(look)
  const cut=collecting?collecting.length:verts.length
- penMask08(ult)
+ if(look!==12||ult)penMask08(ult)
  if(look===10){
  if(collecting){for(let [,,pts] of collecting.slice(cut))for(let pt of pts)pt[2]+=.067}
  else for(let j=cut+2;j<verts.length;j+=7)verts[j]+=.067
@@ -1658,7 +1662,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Tap the matching tile or move with WASD or arrows. On one device, drag each pen to its tile. Watch the symbols. Wrong tiles shake and fall. Bump opponents from round 3 on the 4×4 grid. Round 5 shrinks to 2×2. The last survivor glides back to class.
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Menu to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Color Clash begins when one pen holds the classroom. Match the color or its number. Tap the tile or move with WASD or arrows. On one device, drag each pen to its tile. Wrong tiles shake and fall. Bump opponents from round 3 on the 4×4 grid. Round 5 shrinks to 2×2. The last survivor glides back to class.
 </p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Color Clash entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){if(!online&&arcade===4){choice08=4;return online08()}clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
@@ -2694,11 +2698,19 @@ function mergeReturn(m){
  side=null;duel=null;sideDrag=null;pad=[]
 }
 // Color Clash. Coordinates are measured in tiles. Only the host resolves a drop.
-const palette18=[['BLUE','#3087ff','●'],['GOLD','#ffbe22','★'],['PINK','#ed4598','♥'],['GREEN','#12bf83','◆'],['VIOLET','#9454ff','▲'],['ORANGE','#ff682d','✚']]
+const palette18=[
+ ['BLUE','#3087ff'],['GOLD','#ffbe22'],['PINK','#ed4598'],['GREEN','#12bf83'],['VIOLET','#9454ff'],['ORANGE','#ff682d'],
+ ['SCARLET','#ee2639'],['LEMON','#fff45c'],['LIME','#96e824'],['CYAN','#12d7f1'],['NAVY','#1a2884'],['MAGENTA','#cf22ce'],
+ ['PEACH','#ffc298'],['MINT','#8dfbd5'],['LILAC','#d4afff'],['ROSE','#ff96bb'],['SKY','#89c7ff'],['CREAM','#fff1bb'],
+ ['RUBY','#a00939'],['COPPER','#b65721'],['OLIVE','#838119'],['FOREST','#176535'],['TEAL','#057b88'],['PLUM','#6d226c'],
+ ['CORAL','#ff756e'],['AMBER','#ea8d00'],['JADE','#00e944'],['INDIGO','#4b45d1'],['AQUA','#00ebe0'],['ORCHID','#ef82ff'],
+ ['WHITE','#ffffff'],['SILVER','#b6c3d9'],['SLATE','#596a86'],['BLACK','#141628'],['COCOA','#673721'],['SAND','#daa978']
+].map(([name,hex],i)=>[name,hex,String(i+1).padStart(2,'0'),
+ .299*parseInt(hex.slice(1,3),16)+.587*parseInt(hex.slice(3,5),16)+.114*parseInt(hex.slice(5),16)>151?'#0b1934':'#fff'])
 let swipes14=new Map(),view18,keys18=new Set(),sprites18=new Map()
 function sync14(s,g){
  const ids=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist)
- if(!s.grid||ids.join()!=s.pair.map(p=>p.i).join()){
+ if(!s.grid||new Set(s.grid).size!==s.grid.length||ids.join()!=s.pair.map(p=>p.i).join()){
   s.desk=true;s.pair=ids.map(i=>({i,bonus:g.players[i].bonusPoints||0}))
   s.round=0;s.wait=s.staging=true;s.winner=null;newGrid18(s)
  }
@@ -2711,11 +2723,10 @@ function newGrid18(s){
  s.n=s.round>=5?2:s.round>=3?4:6
  s.limit=[3,3,2.75,2.5,2.1,1.9,1.7][s.round]||1.5
  s.clock=0;s.fall=0;s.frames=[];s.tie=false
- const n=s.n,count=n===2?4:min(6,3+Math.max(0,s.round-1))
+ const n=s.n
  const shuffle=a=>{for(let k=a.length-1;k;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
- const colors=shuffle([0,1,2,3,4,5]).slice(0,count)
- s.grid=shuffle(Array.from({length:n*n},(_,i)=>colors[i%count]))
- s.goal=colors.find(i=>i!==s.goal)
+ s.grid=shuffle(palette18.map((_,i)=>i)).slice(0,n*n)
+ s.goal=shuffle(s.grid.slice()).find(i=>i!==s.goal)
  live.forEach((p,k)=>{
   if(old!==n||s.round<=1){
    let a=2*PI*k/live.length-PI/2
@@ -2883,7 +2894,9 @@ function show14(s){
   rect(x,y+depth,w,h,r,'#101537');rect(x,y+depth*.72,w,h,r,palette18[v][1]);rect(x,y+depth*.72,w,h,r,'#00054066')
   if(!wrong&&t<.55&&!pre)rect(x-2,y-2,w+4,h+4,r,'white')
   rect(x,y,w,h,r,palette18[v][1]);rect(x+r,y+2,w-r*2,3,1,'#ffffff70')
-  label(palette18[v][2],x+w/2,y+h/2,size*.35,'#0e123f88')
+  const [tileName,,code,ink]=palette18[v]
+  label(code,x+w/2,y+h*(size>=54?.38:.5),min(36,size*.32),ink,w-3)
+  if(size>=54)label(tileName,x+w/2,y+h*.76,min(16,size*.155),ink,w-5)
   g.globalAlpha=1
  })
  for(const [k,p] of shown.entries()){
@@ -2914,9 +2927,10 @@ function show14(s){
  const bw=min(W-108,390),bh=topBand*.86
  rect((W-bw)/2,5,bw,bh,15,'#090f2ef5')
  label(sub,W/2,5+bh*.24,clamp(bh*.2,10,15),'#c6ddff',bw-12)
- label(title,W/2,5+bh*.61,bh*.41,pre||end||s.tie?'#fff':c,bw-10)
+ if(!pre&&!end&&!s.tie)rect((W-bw)/2+6,5+bh*.385,bw-12,bh*.52,9,c)
+ label(title,W/2,5+bh*.65,bh*.39,pre||end||s.tie?'#fff':palette18[s.goal][3],bw-20)
  if(!end&&!pre&&t>0)rect((W-bw)/2+10,bh,(bw-20)*t/s.limit,4,2,c)
- const hint=end?'Last pen standing wins a reboot':s.tie?'Nobody falls this time. Try again!':!mine.length?'Spectating  •  Last pen returns to class':shared?'Drag your pen to the matching symbol  •  WASD / arrows':s.round>=7?'Tiebreak • Closest to the safe tile center wins':s.round>=3?'Bump rivals away  •  Stay on the matching symbol':'Tap the matching tile or move with WASD / arrows'
+ const hint=end?'Last pen standing wins a reboot':s.tie?'Nobody falls this time. Try again!':!mine.length?'Spectating  •  Last pen returns to class':shared?'Drag your pen to the matching number  •  WASD / arrows':s.round>=7?'Tiebreak • Closest to the safe tile center wins':s.round>=3?'Bump rivals away  •  Stay on the matching number':'Tap the matching tile or move with WASD / arrows'
  label(hint,W/2,H-bottom+26,clamp(W*.034,12,17))
  g.restore();return true
 }
@@ -4160,7 +4174,7 @@ function stick(p){
 }
 const baseKeys={fire:'Mouse0',aim:'Mouse2',wall:'KeyQ',stairs:'KeyX',floor:'KeyC',cone:'KeyV',edit:'KeyF',jump:'Space',reload:'KeyR',sprint:'ShiftLeft',crouch:'KeyZ',resetBuild:'WheelDown',slot1:'Digit1',slot2:'Digit2',slot3:'Digit3',slot4:'Digit4',slot5:'Digit5'}
 const pieces=['','wall','stairs','floor','cone','edit']
-const factory={stickX:5,stickY:12,padX:0,padY:0,padSize:100,performanceMode:false,reflections:true,shafts:true,particles:true,detail:true,downLimit:'90',mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
+const factory={stickX:5,stickY:12,padX:0,padY:0,padSize:100,showFPS:false,performanceMode:false,reflections:true,shafts:true,particles:true,detail:true,downLimit:'90',mouse:50,touch:100,flick:100,master:85,blast:85,invert:false,mute:false,turbo:true,rapid:true,quality:'High',res:'100',keys:baseKeys}
 let prefs=copySettings(),capture='',bus,blastBus,mouseAim
 function copySettings(){return {...factory,keys:{...baseKeys}}}
 try{
@@ -4205,7 +4219,7 @@ function settings(page='Aim'){freeMouse();
  Touch:slider('stickX','Joystick from left',0,30)+slider('stickY','Joystick from bottom',5,50)+slider('padX','Actions from right',0,25)+slider('padY','Raise action buttons',0,25)+slider('padSize','Action button size',75,115),
  Aim:slider('flick','Flick sensitivity',60,170)+'<p>Higher values need a shorter drag to reach full power.</p>'+slider('mouse','Mouse sensitivity',20,100)+slider('touch','Touch sensitivity',20,180)+select('downLimit','Look-down limit (degrees)',['55','75','90'])+toggle('invert','Invert mouse Y')+toggle('turbo','Turbo building')+toggle('rapid','Edit on Release')+'<p>Select a piece, then left-click or tap Place. Hold to repeat. Right-click or Esc returns to your equipped item. Aim at your build and press Edit. Drag across the blue tiles. Right-click to reset. On stairs, tap an arrow for a full ramp or drag across two, three or four corners for narrow, L or U stairs. Edit on Release confirms valid edits when you lift your mouse button or finger. When off, press Confirm or Edit again. Detached pieces break.</p>',
  Keys:'<p>Select a control, then press a key or mouse button. Esc cancels. WASD moves your pen. Hold crouch to duck. You can bind Left Ctrl or Right Ctrl. Browsers may reserve Ctrl+W, so start moving before holding Ctrl. Aim at your build and scroll down to restore it with the default Reset Build binding. Right-click clears a selection in edit mode.</p><div class="bindings">'+Object.entries(prefs.keys).map(([k,v])=>'<button data-bind="'+k+'">'+(k==='resetBuild'?'Reset Build':k.startsWith('slot')?gear[+k.slice(-1)].label:k)+' <b>'+esc(shortKey(v))+'</b></button>').join('')+'</div>',
- Graphics:toggle('performanceMode','Showdown performance mode')+'<p>Use native CSS resolution and skip reflections and light shafts in Showdown for faster play.</p>'+select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+toggle('reflections','Planar reflections')+toggle('shafts','Volumetric lighting')+toggle('particles','Particle simulation')+toggle('detail','High-poly pens')+'<p>High enables all selected effects. Medium keeps particles. Low skips all four. Reduced motion also disables particles.</p>',
+ Graphics:toggle('showFPS','Show FPS')+toggle('performanceMode','Showdown performance mode')+'<p>Use native CSS resolution and skip reflections and light shafts in Showdown for faster play.</p>'+select('quality','Graphics',['Low','Medium','High'])+select('res','Render resolution',['50','65','75','85','100','125'])+toggle('reflections','Planar reflections')+toggle('shafts','Volumetric lighting')+toggle('particles','Particle simulation')+toggle('detail','High-poly pens')+'<p>High enables all selected effects. Medium keeps particles. Low skips all four. Reduced motion also disables particles.</p>',
  Audio:slider('master','Master volume')+slider('blast','ULT blast volume')+toggle('mute','Mute all sounds')+'<button onclick="trySound()">Test sound</button>'
  }
  d.innerHTML='<header><h2>Settings</h2><button onclick="this.closest(\'dialog\').close()" aria-label="Close settings">×</button></header><nav>'+Object.keys(pages).map(x=>'<button data-page="'+x+'" aria-pressed="'+(x===page)+'">'+x+'</button>').join('')+'</nav><article>'+pages[page]+'</article><p id="settingStatus">'+(online?.game?'Match continues. ':'')+'Changes save on this device.</p><footer><button id="defaults">Reset defaults</button><button class="primary" onclick="this.closest(\'dialog\').close()">Done</button></footer>'
@@ -4661,7 +4675,7 @@ function renderSide(){
 
 // Private role data stays with the authority. Never include the role in matchRoom.
 let secretRole=null,secretScene=null,secretQueue=null,secretNo=0,secretMarkup=''
-function hideSecret(){
+function hideSecret(){$('mystery').classList.remove('film19');
  secretScene=null;secretMarkup=''
  $('mystery').innerHTML='';$('mystery').style.display='none'
 }
@@ -4800,7 +4814,7 @@ function tickSecret(){if(online&&arcade===2)return;
  }else if(r.kind==='film')closeStory(r.victim)
  else closeStory()
 }
-function secretContent(key,html){
+function secretContent(key,html){$('mystery').classList.remove('film19');
  if(key===secretMarkup)return
  secretMarkup=key
  const root=$('mystery')
@@ -4819,7 +4833,7 @@ function drawSecret(){
  if(s.kind==='film'&&s.attacker!==undefined){
  $('mystery').style.cssText='position:fixed;inset:0;z-index:55;pointer-events:auto;touch-action:none'
  $('mystery').innerHTML=''
- return shadowFilm(t,s.attacker,s.target)
+ $('mystery').classList.add('film19');return shadowFilm(t,s.attacker,s.target)
  }
  if(s.seats?.length&&(s.kind==='pick'||t>=5.3)){
  const id=s.seats[0],mine=id===secretRole.id
@@ -4876,7 +4890,7 @@ function buildAmbush(){
 function shadowFilm(t,attacker,victim,scene=secretScene){
  if(!ambushSet)buildAmbush()
  if(t>=4.72&&!scene.laughed){scene.laughed=true;evilLaugh()}
- const masks=[]
+
  const g=ctx,move=smooth(t/2.4),creep=smooth((t-4.15)/.44),strike=smooth((t-5.62)/.18),fall=smooth((t-5.8)/.43)
  let x=-5.2+6.52*move,y=.92-.89*move,z=.06*abs(sin(t*21))*(1-move)
  let focus=smooth((t-1.6)/2.45),cx=x+.26,cy=y-5.6+focus*1.45,cz=1.64-focus*.37
@@ -4890,9 +4904,21 @@ function shadowFilm(t,attacker,victim,scene=secretScene){
  const look=smooth((t-2.39)/.37)-2*smooth((t-3.03)/.44)+smooth((t-3.76)/.36)
  function penActor(id,u,v,b,tilt,faceAngle,walk){
  fly(b+.86*cos(tilt)-.112,-PI/2+tilt)
- models[id](u,v,PI/2+faceAngle)
+ const heading=-PI/2+faceAngle
+ models[id](u,v,heading)
+ if(tilt<=.3){
+  const armColor=styleOf(players[id])===12?'#263653':colors[id]
+  if(!filmArms19.has(armColor)){
+   ribbon10(armColor,k=>[-.055+.29*k,.115+.12*sin(k*PI*.73),.13+.07*k,.039,.039])
+   oval10('#fff3d4',.24,.211,.202,.065,.06,.065);filmArms19.set(armColor,mesh())
+  }
+  for(const j of [-1,1]){
+   fly(b+.748+j*walk*.055,-PI/2)
+   filmArms19.get(armColor)(u,v,heading+(j===1?0:PI))
+  }
+ }
  if(tilt>.3)return
- fly(b);masks.push([u,v,b,faceAngle,id===victim])
+ fly(b)
  for(let j of [-1,1]){
  fly(b+max(0,j*walk*.12));ambushFeet(u+j*.092,v+j*walk*.13,0)
  }
@@ -4911,7 +4937,7 @@ function shadowFilm(t,attacker,victim,scene=secretScene){
  const dark=g.createRadialGradient(W*.5,H*.5,min(W,H)*.07,W*.5,H*.5,max(W,H)*.6)
  dark.addColorStop(0,'rgba(9,4,20,'+(.31*creep)+')');dark.addColorStop(.53,'rgba(9,4,20,'+(.16+.68*creep)+')');dark.addColorStop(1,'#060414')
  g.fillStyle=dark;g.fillRect(0,0,W,H)
- for(let [mx,my,mb,ma,fear] of masks)filmMask08(g,mx,my,mb,ma,fear,t,cx,cy,cz,cs,sn,lens)
+
  if(t>4.15&&t<4.63){g.fillStyle='#04030a';g.globalAlpha=sin((t-4.15)/.48*PI);g.fillRect(0,0,W,H);g.globalAlpha=1}
  if(strike>0&&t<6.18&&!reduced){
  g.globalAlpha=1-smooth((t-5.8)/.38)
@@ -5095,7 +5121,19 @@ function coachFrame(dt){
 }
 window.addEventListener?.('keydown',e=>{if(lesson&&e.key==='Escape')quit11()})
 
-function frame(t){let dt=min(.05,(t-previous)/1000);previous=t
+let fpsSince19=0,fpsCount19=0,fpsLast19=0
+function measure19(t){
+ const el=$('fps19')
+ if(!prefs.showFPS){if(!el.hidden)el.hidden=true;fpsCount19=fpsSince19=0;return}
+ if(!fpsSince19||t-fpsLast19>1500){
+  fpsSince19=t;fpsCount19=0;el.hidden=false;el.textContent='– FPS'
+ }else if(++fpsCount19&&t-fpsSince19>=500){
+  el.textContent=Math.round(fpsCount19*1000/(t-fpsSince19))+' FPS'
+  fpsCount19=0;fpsSince19=t
+ }
+ fpsLast19=t
+}
+function frame(t){measure19(t);let dt=min(.05,(t-previous)/1000);previous=t
 if(lesson){coachFrame(dt);requestAnimationFrame(frame);return}
 if(playingDM()){dmFrame(dt);requestAnimationFrame(frame);return}
 sideTick(dt)
@@ -6220,13 +6258,7 @@ function liveFace(p){
  let r=max(5.3,hypot(a-u,b-v)*.8),laugh=(p.laughUntil||0)>dmTime&&playingDM()
  faceAct(p,u,v,r,Math.atan2(b-v,a-u)-PI/2,laugh)
 }
-function filmMask08(g,u,v,b,faceAngle,fear,t,cx,cy,cz,cs,sn,lens){
- const dx=u+.12*sin(faceAngle)-cx,dy=v-.12*cos(faceAngle)-cy,dz=b+1.402-cz
- const depth=dy*cs-dz*sn
- if(depth<=0)return
- grin08(g,W*.5+dx*lens/depth,H*.5-(dy*sn+dz*cs)*lens/depth,lens*.145/depth,faceAngle*.13,fear?0:.55+.45*sin((t-4.7)*35),fear,!fear)
-}
-
+const filmArms19=new Map()
 function entry(){
 menu()
 if(typeof location==='undefined')return
