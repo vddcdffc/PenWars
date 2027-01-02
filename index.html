@@ -1501,25 +1501,27 @@ function menu(){if(lesson)return quit11();dmDrags.clear();localRoster08=null;doc
 arcade=0;direct=false;series=[];twist=-1;readBook();focusPen=book.skin;dress();showHub()}
 let localRoster08=null
 function switchLocal08(i){
+ if(i===4)return
  if(![2,7].includes(arcade))localRoster08.count=count
- if(![4,6,7].includes(arcade))localRoster08.humans=humans
+ if(![6,7].includes(arcade))localRoster08.humans=humans
  choice08=i
  count=localRoster08.count
  humans=localRoster08.humans
  localOptions()
 }
 function localOptions(){
+ if(choice08===4)choice08=0
  localRoster08??={count:max(2,count),humans}
 arcade=choice08
 if(arcade===2)count=4
 if(arcade===7)count=1
 else count=max(2,count)
-if((arcade===6||arcade===7)||arcade===4)humans=1
+if(arcade===6||arcade===7)humans=1
 humans=min(count,humans)
 ui.innerHTML=`<section class="panel local08"><small>PLAY LOCAL &nbsp; / &nbsp; ON THIS DEVICE</small>
 <button class="localMode08" style="--tone:${modeColors[arcade]}" onclick="pickMode08(false,true)" aria-label="Choose Game Mode, ${games[arcade]}">
 <span class="localArt08">${modeArt08(arcade).replaceAll('deck'+arcade+'z','hero'+arcade+'z')}</span><span class="localName08"><strong>${games[arcade]}</strong><span>Choose Game Mode ↔</span></span></button>
-<p>${blurbs[arcade]}</p><div style="display:${[2,7].includes(arcade)?'none':'block'}"><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label></div><label style="display:${(arcade===6||arcade===7)||arcade===4?'none':'flex'}">Friends + you<select id=hum></select></label>${arcade!==6&&arcade!==7?'<label>Venue<select onchange="arena08=+this.value">'+maps08.map((n,i)=>'<option value="'+i+'" '+(arena08===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':''}<div id=names class=row></div>${arcade<4||arcade===5?'<label>Pen 1 class<select onchange="spec=+this.value;localOptions()">'+specs.map((n,i)=>'<option value="'+i+'" '+(i===spec?'selected':'')+'>'+n+'</option>').join('')+'</select></label><small>'+boosts[spec]+'</small>':''}<button class=go id=start>Start ${games[arcade]} &nbsp; &rarr;</button><button style="width:100%" onclick="menu()">Back</button></section>`
+<p>${blurbs[arcade]}</p><div style="display:${[2,7].includes(arcade)?'none':'block'}"><label>Pens<select id=num>${[2,3,4,5,6,7,8].map(n=>'<option '+(n===count?'selected':'')+'>'+n+'</option>').join('')}</select></label></div><label style="display:${(arcade===6||arcade===7)?'none':'flex'}">Friends + you<select id=hum></select></label>${arcade!==6&&arcade!==7?'<label>Venue<select onchange="arena08=+this.value">'+maps08.map((n,i)=>'<option value="'+i+'" '+(arena08===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':''}<div id=names class=row></div>${arcade<4||arcade===5?'<label>Pen 1 class<select onchange="spec=+this.value;localOptions()">'+specs.map((n,i)=>'<option value="'+i+'" '+(i===spec?'selected':'')+'>'+n+'</option>').join('')+'</select></label><small>'+boosts[spec]+'</small>':''}<button class=go id=start>Start ${games[arcade]} &nbsp; &rarr;</button><button style="width:100%" onclick="menu()">Back</button></section>`
 $('num').onchange=()=>{let all=humans===count;count=+$('num').value;humans=all?count:min(count,humans);localOptions()}
 $('hum').innerHTML=Array.from({length:count},(_,i)=>'<option '+(i+1===humans?'selected':'')+'>'+(i+1)+'</option>').join('')
 $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
@@ -1527,7 +1529,7 @@ for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLen
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
 function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Detention Royale begins when one pen holds the classroom. Practice for free while you wait. When the countdown ends, flick together on the tilting desk. Each human gets one automatic rescue before sudden death. Drag from your own pen on a shared device. Bounce off erasers, jump from rulers and avoid the sharpener. After 30 seconds the border closes. The last pen on the desk glides back to class with better clutch odds.</p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
-function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
+function begin(){if(!online&&arcade===4){choice08=4;return online08()}clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
 if(online||humans===1)return aim()
@@ -2350,7 +2352,7 @@ function lobby(result=''){
  const r=online,n=r.bots||0,real=r.names.length-n,host=r.seat===0
  const options=Array.from({length:9-real},(_,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+i+' bot'+(i===1?'':'s')+'</option>').join('')
  const selector=host?'<label class=partyBots>Add bots<select id="bots" onchange="chooseBots(this.value)">'+options+'</select></label>':''
- const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(partyProblem(partyPick(r),r.names.length)?'disabled':'')+'>'+(partyPick(r)===5&&r.cup?.n===3?'Start new cup':r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
+ const start=host?'<button class=go onclick="sendRoom(&quot;start&quot;)" '+(partyProblem(partyPick(r),r.names.length,n)?'disabled':'')+'>'+(partyPick(r)===5&&r.cup?.n===3?'Start new cup':r.round?'Start next match':'Start')+'</button>':'<p>Waiting for the host to start.</p>'
  const banner=result?'<div class=partyResult><small>MATCH '+(r.round||1)+' &middot; FINAL BELL</small><h2>'+result+'</h2></div>':''
  panel(banner+(partyPick(r)===DM&&r.game?.phase==='end'?tableDM(r.game.players):'')+'<small>PARTY &middot; '+real+' HUMAN'+(real===1?'':'S')+' &middot; '+n+' BOT'+(n===1?'':'S')+' &middot; '+(8-r.names.length)+' FREE</small><h2 style="letter-spacing:4px;margin:8px 0">'+r.code+'</h2><div class=row><button id=copyCode style="background:#80edd1" onclick="invite(true)">Copy code</button><button id=copy onclick="invite()">Copy invite link</button></div><p style="font-size:13px">'+(hostConn?.relay||matchRoom&&peers.some(c=>c?.relay)?'Encrypted backup connected. ':'')+'Stay in this tab to play again with the same party.</p>'+partySelector(r)+partyRoster(r)+(host?'<button class=settingsLink onclick="manageParty()">Manage party</button>':'')+selector+start+settingsLink+'<button class=partyExit onclick="quitParty()">'+(host?'Disband party':'Leave party')+'</button><p id=msg style="margin:0"></p>')
 }
@@ -5087,7 +5089,7 @@ function continueGame(kind){
  $('connect').click();return
  }
  clearSecret();resetSide();home=paused=previewing=false;fx=drag=following=null;pending=[];events=[];reports=[];saved=null;acc=0;saveStamp=''
- arena08=data.arena08||0;arcade=data.arcade||0;direct=false;series=data.series||[];spec=data.spec||0;twist=data.twist??-1;count=data.count;humans=data.humans;names=data.names;setup()
+ arena08=data.arena08||0;arcade=Number(data.arcade)===4?0:data.arcade||0;direct=false;series=data.series||[];spec=data.spec||0;twist=data.twist??-1;count=data.count;humans=data.humans;names=data.names;setup()
  players=data.players;pit=data.pit;turn=data.turn;phase=data.phase;shots=data.shots;offers=data.offers;resumeTurn=data.resumeTurn;ruined=data.ruined;secretRole=data.secretRole
  restoreArena(data.side,data.choice)
  localKey='';timer=.95;if(phase==='pass')ready();else hud()
@@ -5258,7 +5260,7 @@ const drops=[
 ['Frank Deluxe','#ffbb55','#e04427','#891825',60,''],
 ['Agent Noir','#788da9','#202a40','#091020',60,'']]
 const games=['Classic','Chaos','Duos','One Shot','Ranked','Tournament','Showdown','Playground','Deathmatch','Last Square']
-const blurbs=['Flick your rivals off the four tiles.','A new classroom twist each round.','Odd vs even seats. Earn a save for your partner.','Every flick is at maximum power.','Climb from Bronze to Principal against bots.','Three rounds. Most wins takes the cup.','Drop into the city against bots.','Solo building practice with unlimited materials.','No turns • 150% shots • First to 40 KOs. Respawn as an immovable shield for 5 seconds.','The safe square shrinks every 4 hits. Keep your tip inside.']
+const blurbs=['Flick your rivals off the four tiles.','A new classroom twist each round.','Odd vs even seats. Earn a save for your partner.','Every flick is at maximum power.','Online only. Compete with other players for RP.','Three rounds. Most wins takes the cup.','Drop into the city against bots.','Solo building practice with unlimited materials.','No turns • 150% shots • First to 40 KOs. Respawn as an immovable shield for 5 seconds.','The safe square shrinks every 4 hits. Keep your tip inside.']
 const ranks=['Bronze','Silver','Gold','Platinum','Diamond','Elite','Master','Principal']
 const specs=['Ballpoint','Pencil','Marker','Fountain','Mechanical','Eraser','Ruler']
 const boosts=['Balanced','Extra clutch charge','Heavy stop','Ink trail','Faster flicks','Ignore chaos friction','Extra reach on flicks']
@@ -5345,30 +5347,32 @@ function modeArt08(i){
 }
 function pickMode08(party=false,local=false){
  if(party&&(!matchRoom||online?.seat!==0))return
+ const ids=games.map((_,i)=>i).filter(i=>!local||i!==4)
  const dlg=document.createElement('dialog'),initial=party?partyPick(online):choice08
- let active=initial,start=null
+ let active=0,start=null
  dlg.className='deck08';dlg.setAttribute('aria-label','Choose Game Mode')
- dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':local?'PLAY LOCAL':'PEN WARS'} &nbsp; / &nbsp; ${String(games.length).padStart(2,'0')} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
- <div class="track08">${games.map((g,i)=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${g}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?(local?'1':'1–8'):'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${modeLabels[i]}</small><strong>${g}</strong><span>${local?blurbs[i]:partyInfo[i]}</span></div></button>`).join('')}
+ dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':local?'PLAY LOCAL':'PEN WARS'} &nbsp; / &nbsp; ${String(ids.length).padStart(2,'0')} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
+ <div class="track08">${ids.map(i=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${games[i]}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?(local?'1':'1–8'):'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${i===4?'ONLINE ONLY':modeLabels[i]}</small><strong>${games[i]}</strong><span>${local?blurbs[i]:partyInfo[i]}</span></div></button>`).join('')}
  <button class="deckPrev" aria-label="Previous mode">‹</button><button class="deckNext" aria-label="Next mode">›</button></div>
- <div class="deckDots">${games.map((g,i)=>`<button data-dot="${i}" aria-label="Preview ${g}"></button>`).join('')}</div>
+ <div class="deckDots">${ids.map(i=>`<button data-dot="${i}" aria-label="Preview ${games[i]}"></button>`).join('')}</div>
  <button class="deckSelect" aria-live="polite"></button>`
  const cards=dlg.querySelectorAll('[data-i]'),dots=dlg.querySelectorAll('[data-dot]'),confirm=dlg.querySelector('.deckSelect'),track=dlg.querySelector('.track08')
  function move(i){
- active=(i+games.length)%games.length
+ active=(i+ids.length)%ids.length
  cards.forEach((card,k)=>{
- let d=(k-active+games.length+4)%games.length-4
+ let d=(k-active+ids.length+4)%ids.length-4
  card.style.setProperty('--d',d);card.dataset.dist=Math.abs(d);card.tabIndex=d===0?0:-1
  card.setAttribute('aria-pressed',String(!d));dots[k].classList.toggle('active',!d)
  })
- confirm.textContent='Select '+games[active]
+ confirm.textContent='Select '+games[ids[active]]
  }
  function select(){
  dlg.close()
- if(party){choosePartyMode(active);return}
- if(local){switchLocal08(active);return}
- choice08=active
- document.querySelector('.modeTrigger b').textContent=games[active]
+ if(party){choosePartyMode(ids[active]);return}
+ if(local){switchLocal08(ids[active]);return}
+ choice08=ids[active]
+ if(choice08===4)return online08()
+ document.querySelector('.modeTrigger b').textContent=games[ids[active]]
  }
  cards.forEach((card,i)=>card.onclick=()=>i===active?select():move(i))
  dots.forEach((dot,i)=>dot.onclick=()=>move(i))
@@ -5384,7 +5388,7 @@ function pickMode08(party=false,local=false){
  const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
  track.addEventListener('click',stop,{once:true,capture:true});setTimeout(()=>track.removeEventListener('click',stop,true),250)}
  dlg.onclose=()=>dlg.remove()
- document.body.append(dlg);move(initial);dlg.showModal();confirm.focus()
+ document.body.append(dlg);move(max(0,ids.indexOf(initial)));dlg.showModal();confirm.focus()
 }
 
 function homePlay(){return `${sceneArt()}<main class="pwmain" style="z-index:1">
@@ -5452,7 +5456,7 @@ function finish08(id,kos=players[0].kos){
  if(arcade===5)series.push(id)
  readBook();book.plays++;book.daily.n++;book.coins+=earn;book.xp+=xp;book.kos+=kos
  if(won){book.wins++;book.weekly.n++}
- if(arcade===4)book.rp=max(0,book.rp+(won?40:id<0?0:-10))
+ 
  if(id>=0){const table=new Map(Object.entries(book.board||{}));table.set(who,(table.get(who)||0)+1);book.board=Object.fromEntries(table)}
  book.history=[games[arcade]+' · '+who+(id<0?'':' won')+' · '+kos+' KO',...book.history].slice(0,12);writeBook()
  let more=arcade===5&&series.length<3
@@ -5489,7 +5493,7 @@ function roomEarn(r){
  const p=r.game.players[r.seat];if(!p)return
  book.rooms=[id,...book.rooms].slice(0,64)
  const m=partyPick(r),win=partyWinner(r.game,m),won=win>=0&&(m===2?win%2===r.seat%2:win===r.seat)
- if(m===4)book.rp=max(0,book.rp+(won?40:win<0?0:-10))
+ if(m===4&&r.names.length-(r.bots||0)>=2)book.rp=max(0,book.rp+(won?40:win<0?0:-10))
  const k=clamp(Math.floor(+p.kos||0),0,50)
  book.plays++;book.daily.n++;book.kos+=k;book.coins+=25+5*min(k,10)+(won?35:0);book.xp+=50+15*k+(won?75:0)
  if(won){book.wins++;book.weekly.n++}
@@ -5706,14 +5710,15 @@ const partyInfo=[
  'A different classroom event each round, shared by everyone.',
  'Two teams of two. Odd seats vs even seats. A spare credit can save your teammate once.',
  'Every flick fires at maximum power.',
- 'Classic rules. Win +40 RP, loss −10 RP. Rating stays on this browser.',
+ 'Online only. Bring a friend. Win +40 RP, loss −10 RP. Rating stays on this browser.',
  'Three matches. Most wins takes the cup. Keep the same roster to continue.',
  'Drop straight into the city. Last pen standing wins.',
  'Build and edit together. Unlimited materials, no damage or storm. The host ends practice.',
  'No turns. Flick at 150% power. Instant respawn with a five-second stone shield. First to 40 eliminations wins.', 'Every 4 hits the safe square shrinks. Last pen inside wins.'
 ]
 const partyPick=r=>Number.isInteger(r?.partyMode)&&games[r.partyMode]?r.partyMode:0
-function partyProblem(m,n){
+function partyProblem(m,n,bots=0){
+ if(m===4&&n-bots<2)return 'Ranked needs at least two human players. Invite a friend to start.'
  if(m===2&&n!==4)return n<4?'Duos needs four seats. Invite friends or add '+(4-n)+' more bot'+(n===3?'':'s')+'.':'Duos needs exactly four seats.'
  if(m!==7&&n<2)return 'Invite a friend or add a bot to start.'
  return ''
@@ -5725,7 +5730,7 @@ function choosePartyMode(v){
  publishRoom()
 }
 function partySelector(r){
- const m=partyPick(r),warning=partyProblem(m,r.names.length),cup=r.cup
+ const m=partyPick(r),warning=partyProblem(m,r.names.length,r.bots||0),cup=r.cup
  let scores=''
  if(m===5&&cup&&cup.roster===JSON.stringify(r.names)){
  const lead=Math.max(...cup.wins)
@@ -5746,7 +5751,7 @@ function partyResult(r){
 }
 function partyRound(r){
  const m=partyPick(r),names=rosterNames()
- if(partyProblem(m,names.length))return
+ if(partyProblem(m,names.length,r.bots||0)||m===4&&!peers.slice(1).some(c=>c?.open&&!c.removed))return
  clearSecret();resetSide()
  r.round=(r.round||0)+1
  r.twist=m===1?Math.floor(Math.random()*twists.length):-1
