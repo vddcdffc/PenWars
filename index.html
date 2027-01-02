@@ -160,6 +160,10 @@ dialog::backdrop{background:#041322b5}
 .deck08{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;pointer-events:auto;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#2888ec,#164aa1 55%,#091c48);color:white;user-select:none;font-family:Arial,sans-serif;--cw:min(45vw,64vh,580px)}
 .deck08[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh}
 .deck08:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff2 1.5px,transparent 2px) 0 0/16px 16px;mask-image:linear-gradient(120deg,black,transparent,black);pointer-events:none}
+.modeTabs17{position:relative;display:flex;gap:3px;padding:4px;background:#092660;border:1px solid #699de6;border-radius:16px;margin:6px auto;box-shadow:0 4px #061f50}
+.deck08 .modeTabs17 button{flex:1;white-space:nowrap;border:none;border-radius:11px;background:transparent;color:#d5edff;font:italic 900 clamp(12px,min(3.3vw,2.5vh),24px) Arial;text-transform:uppercase;padding:clamp(9px,1.5vh,17px) min(3vw,38px);letter-spacing:.02em}
+.deck08 .modeTabs17 button[aria-pressed=true]{background:linear-gradient(#fff178,#ffc119);color:#102757;box-shadow:inset 0 2px #fff9b9}
+@media(max-height:560px) and (orientation:landscape){.modeTabs17{margin:0;padding:2px}.deck08 .modeTabs17 button{padding:1vh 3vw}.deck08[open] .track08{height:59vh}}
 .deckHeading{text-align:center}.deckHeading small{color:#9be7ff;font-size:clamp(10px,1.7vh,18px);letter-spacing:3px}.deckHeading h2{font:italic 1000 clamp(24px,min(5vw,6vh),70px)/1.15 'Arial Black',Arial;letter-spacing:-.045em;text-transform:uppercase;margin:6px 0;text-shadow:0 4px #091b4a}
 .deck08 button{font-weight:900;touch-action:manipulation}.deck08 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .track08{width:100%;height:calc(var(--cw)*.5625 + clamp(135px,20vh,195px));position:relative;touch-action:pan-y;overflow:visible}
@@ -5347,11 +5351,13 @@ function modeArt08(i){
 }
 function pickMode08(party=false,local=false){
  if(party&&(!matchRoom||online?.seat!==0))return
- const ids=games.map((_,i)=>i).filter(i=>!local||i!==4)
+ const featured=local?[0,8]:[0,8,4],extras=games.map((_,i)=>i).filter(i=>![0,8,4].includes(i))
  const dlg=document.createElement('dialog'),initial=party?partyPick(online):choice08
- let active=0,start=null
  dlg.className='deck08';dlg.setAttribute('aria-label','Choose Game Mode')
- dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':local?'PLAY LOCAL':'PEN WARS'} &nbsp; / &nbsp; ${String(ids.length).padStart(2,'0')} MODES</small><h2>Choose Game Mode</h2><button aria-label="Close" class="deckClose">×</button></div>
+ function showModes(extra){
+ let active=0,start=null
+ const ids=extra?extras:featured
+ dlg.innerHTML=`<div class="deckHeading"><small>${party?'PARTY HOST':local?'PLAY LOCAL':'PEN WARS'} &nbsp; / &nbsp; ${String(ids.length).padStart(2,'0')} MODES</small><div class="modeTabs17" role="group" aria-label="Mode category"><button class="main17" aria-pressed="${!extra}">Featured</button><button class="extra17" aria-pressed="${extra}">Extra Modes</button></div><button aria-label="Close" class="deckClose">×</button></div>
  <div class="track08">${ids.map(i=>`<button class="card08" style="--tone:${modeColors[i]}" aria-label="${games[i]}" data-i="${i}"><div class="art08">${modeArt08(i)}<b>${i===2?'2 vs 2':i===7?(local?'1':'1–8'):'2–8'} PENS</b>${initial===i?'<em>✓ SELECTED</em>':''}</div><div class="caption08"><small>${i===4?'ONLINE ONLY':modeLabels[i]}</small><strong>${games[i]}</strong><span>${local?blurbs[i]:partyInfo[i]}</span></div></button>`).join('')}
  <button class="deckPrev" aria-label="Previous mode">‹</button><button class="deckNext" aria-label="Next mode">›</button></div>
  <div class="deckDots">${ids.map(i=>`<button data-dot="${i}" aria-label="Preview ${games[i]}"></button>`).join('')}</div>
@@ -5360,7 +5366,8 @@ function pickMode08(party=false,local=false){
  function move(i){
  active=(i+ids.length)%ids.length
  cards.forEach((card,k)=>{
- let d=(k-active+ids.length+4)%ids.length-4
+ let d=k-active
+ if(Math.abs(d)>ids.length/2)d-=Math.sign(d)*ids.length
  card.style.setProperty('--d',d);card.dataset.dist=Math.abs(d);card.tabIndex=d===0?0:-1
  card.setAttribute('aria-pressed',String(!d));dots[k].classList.toggle('active',!d)
  })
@@ -5388,7 +5395,13 @@ function pickMode08(party=false,local=false){
  const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
  track.addEventListener('click',stop,{once:true,capture:true});setTimeout(()=>track.removeEventListener('click',stop,true),250)}
  dlg.onclose=()=>dlg.remove()
- document.body.append(dlg);move(max(0,ids.indexOf(initial)));dlg.showModal();confirm.focus()
+ dlg.querySelector('.main17').onclick=()=>{if(extra)showModes(false)}
+ dlg.querySelector('.extra17').onclick=()=>{if(!extra)showModes(true)}
+ move(max(0,ids.indexOf(initial)))
+ if(dlg.open)confirm.focus()
+ }
+ showModes(extras.includes(initial))
+ document.body.append(dlg);dlg.showModal();dlg.querySelector('.deckSelect').focus()
 }
 
 function homePlay(){return `${sceneArt()}<main class="pwmain" style="z-index:1">
