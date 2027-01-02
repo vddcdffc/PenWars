@@ -902,7 +902,7 @@ function spectatorUpdate(direction=0){
  if(waiting){
  if(watchKey!=='wait'){
  watchKey='wait'
- $('watchDock').innerHTML='<div class="bar watchTop">Showdown<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
+ $('watchDock').innerHTML='<div class="bar watchTop">Detention<button onclick="pause()">Menu</button></div><div class="bar bottom"><button style="background:#80edd1;padding:12px 25px" onclick="waitView=true;spectatorUpdate()">Spectate</button></div>'
  }
  }else if(watchKey){$('watchDock').innerHTML='';watchKey=''}
  return
@@ -910,12 +910,12 @@ function spectatorUpdate(direction=0){
  if(!seats.includes(following))following=seats.includes(turn)?turn:seats[0]
  if(direction)following=seats[(seats.indexOf(following)+direction+seats.length)%seats.length]
  const p=players[following],idx=pit.line.indexOf(following)
- const locationName=idx<0?'Classroom':idx>1?'Showdown' :'Showdown'
+ const locationName=idx<0?'Classroom':side?.desk?'Detention Royale':'Showdown'
  const key=[waitView,following,turn,seats.join(','),locationName,p.name,overhead].join('|')
  if(key===watchKey)return
  watchKey=key
  const arrow=(dir,label)=>'<button aria-label="'+label+' player" onclick="spectatorUpdate('+dir+')" '+(seats.length===1?'disabled':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg></button>'
- $('watchDock').innerHTML='<div class="bar watchTop"><span>Turn · '+current().name+'</span>'+(waitView?'<button onclick="waitView=false;spectatorUpdate()">Back to Gulag</button>':'')+'<button onclick="overhead=!overhead">'+(overhead?'3D':'Top view')+'</button><button onclick="pause()">Menu</button></div><div class="bar bottom watchBar">'+arrow(-1,'Previous')+'<div aria-live="polite"><small>SPECTATING · '+(seats.indexOf(following)+1)+'/'+seats.length+'</small><strong><i style="background:'+colors[following]+'"></i>'+p.name+'</strong><span>'+locationName+'</span></div>'+arrow(1,'Next')+'</div>'
+ $('watchDock').innerHTML='<div class="bar watchTop"><span>Turn · '+current().name+'</span>'+(waitView?'<button onclick="waitView=false;spectatorUpdate()">Back to desk</button>':'')+'<button onclick="overhead=!overhead">'+(overhead?'3D':'Top view')+'</button><button onclick="pause()">Menu</button></div><div class="bar bottom watchBar">'+arrow(-1,'Previous')+'<div aria-live="polite"><small>SPECTATING · '+(seats.indexOf(following)+1)+'/'+seats.length+'</small><strong><i style="background:'+colors[following]+'"></i>'+p.name+'</strong><span>'+locationName+'</span></div>'+arrow(1,'Next')+'</div>'
 }
 window.onkeydown=e=>{
  if(following===null||e.altKey||e.ctrlKey||e.metaKey)return
@@ -1433,7 +1433,7 @@ for(let j=0;j<=48;j++){let b=2*PI*j/48;g.lineTo(...project(p.x+1.7*u*cos(b),p.y+
 g.stroke();g.globalAlpha=1}
 g.textAlign='center';g.font='italic 900 '+min(29,W*.052)+'px Arial'
 g.lineWidth=6;g.strokeStyle='#0c2436';g.fillStyle='#adffec'
-if(fx.gulag){let [gx,gy]=project(x,y,z+1.85);for(let m of ['strokeText','fillText'])g[m]('Showdown reboot',max(W*.26,min(W*.74,gx)),max(46,gy),W*.50)}
+if(fx.gulag){let [gx,gy]=project(x,y,z+1.85);for(let m of ['strokeText','fillText'])g[m]('Detention Royale • Reboot',max(W*.26,min(W*.74,gx)),max(46,gy),W*.50)}
 let text=p.displayName+(t<2.22?' • REBOOT':' • BACK IN')
 g.strokeText(text,W/2,H*.88,W*.9);g.fillText(text,W/2,H*.88,W*.9);g.restore()}
 function protectedAim(u,v){if(pit.active)return false;
@@ -1526,7 +1526,7 @@ $('hum').onchange=()=>{humans=+$('hum').value;localOptions()}
 for(let i=0;i<humans;i++){let input=document.createElement('input');input.maxLength=12;input.placeholder='Player '+(i+1);input.value=names[i]||'';input.style.borderLeftColor=colors[i];input.oninput=()=>names[i]=input.value.trim();$('names').append(input)}
 $('start').onclick=begin}
 function panel(s){ui.innerHTML='<section class=panel>'+s+'</section>'}
-function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>On your first knockout you can spectate until a rival arrives. Tilted Showdown is the default. New challengers parachute into the live fight. Each kill restores up to 50 HP. Stay inside the shrinking circle. The last survivor glides back to class with better clutch odds.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><p>Only eliminated pens enter Showdown. The last pen in class keeps its spot. When one pen remains in class, the fight starts. Only the winner glides back for the final duel.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
+function rules(){panel(`<small>RECESS RULES</small><h2>Keep a tip in.</h2><p>Hosting creates a party. Keep the tab open between games. The host can use Party to end a match and keep everyone together. You have 30 seconds to flick or your turn passes automatically. On mobile, use Top view to see the full arena. At 50 total classroom hits the match immediately ends in a draw. Duel hits do not count. Every match uses four tiles with safe center seams. Only the dark outer border counts. The arena stays the same size all match.</p><p>Each player’s first flick has a 60% power limit. Later shots can reach 100%. After a glider landing, shots aimed at the cyan-ringed pen are capped at 60% until its next turn. Knockouts and clutch saves count from the very first flick.</p><p>Drag anywhere in the direction you want to flick, then release. The farther you drag, the harder you shoot. Watch the Shot meter and release at the power you want. Drag back to zero to cancel. Start near either end of your pen to add spin. Tap or pull back to cancel.</p><p>Any part on the tile keeps you alive. Stop with less than the clutch limit inside to earn ultimate charge. The limit depends on pens still playing.</p><p>Every hit on another pen raises your clutch limit until it reaches its cap. Knockouts earn a credit. Force a clutch or knock out a rival to make your own clutches easier.</p><h2>Imposter</h2><p>At 8 classroom hits a random surviving pen becomes the imposter. Eliminate the imposter before hit 13 to gain 50% ULT charge. If they survive, they get one secret elimination. Only the two pens involved see the ambush online.</p><h2>Second chance · 4–8 pens</h2><p>Detention Royale begins when one pen holds the classroom. Eliminated pens flick simultaneously on a tilting desk. Drag from your own pen on a shared device. Bounce off erasers, jump from rulers and avoid the sharpener. After 30 seconds the border closes. The last pen on the desk glides back to class with better clutch odds.</p><h2>Tilted Showdown</h2><p>Choose Showdown to play in the city. Each kill restores up to 50 HP. Stay inside the shrinking circle.</p><p>Use WASD to move, Shift to sprint, Space to jump and R to reload. Hold right click to aim and left click to fire. Default keys are Q for walls, C for floors, X for stairs and V for cones. Press F to edit your build. Drag across the blue tiles on the structure. Right-click to reset, F to confirm or Esc to cancel. Select a piece, then left-click or tap Place. Hold to turbo build. Right-click, press Esc or tap the same icon to switch back to shooting. Change controls in Settings. On mobile, drag the stick, swipe to look and use the action buttons.</p><h2>Continue game</h2><p>Log in before playing to save on this browser. After reopening, log in again and choose Continue game. For online matches, restore the host party first, then rejoin from each saved profile.</p><p>Choose Reboot to keep a credit for returning after a ring-out, or arm Shield to automatically block the next enemy ultimate. Tap the pulsing Shield button at the top while the orb charges to spend one credit and block the blast. Either use costs 1 credit. Only a first Gulag entry can save you from an unblocked ultimate.</p><p>At 100%, press Use Ult to launch Void Break. Your flying pen charges a purple orb and wipes out every unshielded rival on impact. You can also hold the charge until your next turn.</p><details><summary>3D model credits</summary><p>Scaled and adapted with baked colors for Pen Wars.</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-assault-rifle-1a6c8dde4e5d471c8ef842e8c592f931">Fortnite Assault Rifle</a> by DevSmart (https://sketchfab.com/KBurgoyne) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-smg-0489cb1875eb43c48a552e060835e425">Fortnite Smg</a> by rhinochirp (https://sketchfab.com/rhinochirp) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</p><p><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/fortnite-pump-shotgun-8eda2d95da1d40eebe5df91bf0ab9089">Fortnite Pump Shotgun</a> by kristanvanleeuwen (https://sketchfab.com/kristanvanleeuwen) · COPYRIGHT TO kristanvanleeuwen</p></details><button class=go onclick="menu()">GOT IT</button>`)}
 function begin(){clearSecret();resetSide();localKey="";try{audio??=new AudioContext();audio.resume()}catch{}fx=null;ruined=false;previewing=false;events=[];saved=null;setup();pending=[];reports=[];home=false;turn=shots=0;offers=[];until=0;paused=false;start08()}
 function ready(){let p=current();p.fresh=false;drag=null
 if(p.i>=humans){phase='bot';timer=.94;hud();return}
@@ -1534,7 +1534,7 @@ if(online||humans===1)return aim()
 phase='pass';panel(`<small>PASS THE DEVICE</small><h2 style="border-left:10px solid ${colors[turn]};padding-left:10px">${p.name}</h2><button class=go onclick="aim()">I'M READY</button>`)}
 function aim(){phase='aim';hud()}
 function hud(){if(playingDM())return dmHud();let p=current();
-if(direct){ui.innerHTML='';return}if(phase==='hold'){ui.innerHTML='<div class="bar bottom">'+p.name+' holds the classroom · Waiting for the Showdown winner <button onclick="pause()">Menu</button></div>';return}
+if(direct){ui.innerHTML='';return}if(phase==='hold'){ui.innerHTML='<div class="bar bottom">'+p.name+' holds the classroom · Waiting for the Detention Royale winner <button onclick="pause()">Menu</button></div>';return}
 if(pit.active){ui.innerHTML='<div class=bar>Gulag duel<button onclick="pause()">Menu</button></div><div class="bar bottom">'+(phase==='aim'?powerControl():'Duel in progress')+'</div>';return}
 ui.innerHTML=cheerBar()+defenseBar(p)+`<div class=bar><span class=tag style="border-left:9px solid ${colors[turn]}">${p.name}</span>${arcade===1?twists[twist]:arcade===2?(turn%2?'Even':'Odd')+' team':live().length+' left'}<button onclick="overhead=!overhead">${overhead?'3D':'Top view'}</button><button onclick="pause()">${online?"Party":"Ⅱ"}</button></div><div class="bar bottom">${phase==='offer'?(turn<humans?'<button onclick="act(&quot;offerNext&quot;)">Save for later</button>':'Charging…'):phase==='aim'?powerControl():phase==='bot'?'Lining up…':'Flick in play'}${meter(p)}</div>`}
 function pause(){if(lesson)return;dmDrags.clear();freeMouse();if(online)return openParty();drag=null;paused=true;panel('<h2>Time out</h2><button class=go onclick="paused=false;hud()">RESUME</button><button class=settingsLink onclick="settings()">Settings</button><button class=go onclick="menu()">LEAVE MATCH</button>')}
@@ -1597,7 +1597,7 @@ if(arcade===1&&turn>=live().at(-1)?.i)twist=(twist+1+Math.floor(Math.random()*(t
 do{turn=(turn+1)%count}while(!current().live);ready()}
 
 let surface=$('h')
-surface.onpointerdown=e=>{if(playingDM())return dmPointer(e,0);if(secretScene||viewingSide())return;if(following!==null||(online&&(online.sync||processing||online.seat!==turn))||phase!=='aim'||paused||drag||e.button!==0)return
+surface.onpointerdown=e=>{if(dropBack)return;if(playingDM())return dmPointer(e,0);if(secretScene||viewingSide())return;if(following!==null||(online&&(online.sync||processing||online.seat!==turn))||phase!=='aim'||paused||drag||e.button!==0)return
 surface.setPointerCapture(e.pointerId);let [x,y]=floor(e.clientX,e.clientY),p=pit.active?fighter():current()
 drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y,u:0,v:0,w:0,offset:hypot(x-p.x,y-p.y)<1.05?max(-.8,min(.8,(x-p.x)*cos(p.a)+(y-p.y)*sin(p.a))):0}}
 surface.onpointermove=e=>{if(playingDM())return dmPointer(e,1);if(!drag||e.pointerId!==drag.id)return
@@ -2377,7 +2377,7 @@ function watchTurn(){
 if(!online?.game)return
 let r=online,g=r.game
 if(g.phase==='hold'&&direct){ui.innerHTML='<div class="bar">Joining '+games[arcade]+'… <button onclick="openParty()">Party</button></div>';return}
-if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Waiting for the Showdown winner… <button onclick="pause()">Menu</button></div>';return}
+if(g.phase==='hold'){ui.innerHTML='<div class="bar bottom">Waiting for the Detention Royale winner… <button onclick="pause()">Menu</button></div>';return}
  if(g.phase==='end')return lobby(partyResult(r))
 if(r.seat!==g.actor)ui.innerHTML=cheerBar()+'<div class=bar>'+(arcade===1?twists[twist]:games[arcade])+' · '+r.code+'<button onclick="overhead=!overhead;watchTurn()">'+(overhead?'3D':'Top view')+'</button><button onclick="openParty()">Party</button></div><div class="bar bottom">Waiting for '+players[g.actor].name+'…</div>'}
 function animating(){return !!(fx&&!fx.waiting?.length)||phase==='rest'||phase==='move'}
@@ -2442,7 +2442,7 @@ function armRoomClock(){if(secretScene)return;
  hostRevision=matchRoom.rev
  if(['end','hold','dm'].includes(g.phase)){hostUntil=0;return}
  const now=performance.now()
- if(!hostUntil||matchRoom.last?.action!=='reserve')hostUntil=now+(arcade===1&&twist===2&&g.phase==='aim'?5000:TURN_MS)
+ if(!hostUntil||matchRoom.last?.action!=='reserve')hostUntil=now+(dropBack?2800:0)+(arcade===1&&twist===2&&g.phase==='aim'?5000:TURN_MS)
  const ms=Math.max(0,hostUntil-now)
  for(let c of peers.slice(1))if(c.open)c.send({op:'clock',rev:hostRevision,ms})
  if(typeof setTimeout==='function')alarm=setTimeout(hostExpire,Math.ceil(ms)+1)
@@ -2489,12 +2489,12 @@ function updateCountdown(){
 
 let side=null,duel=null,drawingSide=false,serial=0,sideDrag=null,duelKey='',pad=[],keyMap={},lastTx=0,returns=[],dropBack=null
 const copy=o=>JSON.parse(JSON.stringify(o))
-function resetSide(){
+function resetSide(){swipes14.clear();
  side=duel=sideDrag=dropBack=null;pad=[];keyMap={};returns=[];duelKey=''
  $('duelUI').innerHTML='';$('layer').style.visibility=''
 }
 function sideSeat(){return online?.seat??(humans>1&&side?(side.mode==='cage'?side.pair[side.idx].i:side.pair.find(p=>p.i<humans)?.i):0)}
-function viewingSide(){return side&&!paused&&!home&&(online||humans===1?side.pair.some(p=>p.i===(following??sideSeat()))||pit.line.indexOf(following??sideSeat())>=2:true)}
+function viewingSide(){if(side?.desk&&!side.wait)return !home&&!paused;return side&&!paused&&!home&&(online||humans===1?side.pair.some(p=>p.i===(following??sideSeat()))||pit.line.indexOf(following??sideSeat())>=2:true)}
 let receivedAt=0
 function sendSide(extra={}){
  if(!matchRoom)return
@@ -2528,17 +2528,255 @@ function mergeReturn(m){
  if(winner){
  if(online?.game?.phase==='hold'){Object.assign(online.game,m.patch.next);restore(online.game)}
  else if(!online&&phase==='hold')next()
- if(!online||online.seat===winner.i||online.seat===pit.finalist)dropBack={landing:players[winner.i],gulag:true,t:0}
+ if(side?.desk||!online||online.seat===winner.i||online.seat===pit.finalist)dropBack={landing:players[winner.i],gulag:true,t:0}
  rates=rewardRates(live().length)
  }
  side=null;duel=null;sideDrag=null;pad=[]
 }
+// Detention Royale • shared desk physics
+const rub14=[[-3.1,-1.7,.45],[3.1,1.7,.45],[-1.95,2.5,-.55],[1.95,-2.5,-.55]],ramp14=[[-3.45,.55,0],[3.45,-.55,Math.PI]]
+let swipes14=new Map(),deskId14=-1
+function lean14(s){
+ const t=max(0,s.clock),slope=min(1,t/30)
+ return [cos(t*.51)*slope,sin(t*.51)*slope]
+}
+function flick14(s,i,x,y){
+ const p=s.pair.find(q=>q.i===i),d=hypot(x,y)
+ if(!p||p.out||s.winner!=null||s.clock<0||s.clock<p.ready||!Number.isFinite(d)||d<.12||paused)return
+ const v=min(14,4+d*2.8)
+ p.u=x*v/d;p.v=y*v/d;p.w=4*sin(Math.atan2(y,x)-p.a);p.ready=s.clock+.68
+}
+function sync14(s,g){
+ const ids=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist)
+
+ if(ids.join()!=s.pair.map(p=>p.i).join()||!s.desk){
+  s.desk=true;s.pair=ids.map((i,k)=>{
+   const a=k*2*PI/ids.length-PI/2
+   return {i,a:a+PI/2,x:4.45*cos(a),y:4.45*sin(a),u:0,v:0,w:0,z:0,vz:0,ready:0,bot:.5+k*.16,bonus:g.players[i].bonusPoints}
+  })
+  s.clock=-2.4;s.radius=6;s.staging=s.wait=true;s.idx=0
+ }
+ if(s.wait&&(g.phase==='hold'||g.players.filter(p=>p.live).length===1&&g.pit.finalist!=null)&&s.pair.length){s.staging=s.wait=false;s.clock=-2.4;sendSide()}
+}
+function tick14(s,dt,g){
+ if(s.winner!=null){if((s.wrap+=dt)>1.9)completeSide(g);return}
+ sync14(s,g)
+ if(s.wait||!s.pair.length)return
+ s.clock+=dt
+ if(s.clock<0)return
+ const t=s.clock,[lx,ly]=lean14(s),alive=s.pair.filter(p=>!p.out)
+ s.radius=max(.42,6-max(0,t-30)*.52)
+ for(const p of alive){
+  if(cpuSeat(p.i)&&t>=p.bot){
+   p.bot=t+.88+Math.random()*.68
+   const q=alive.filter(o=>o!==p).sort((a,b)=>hypot(a.x-p.x,a.y-p.y)-hypot(b.x-p.x,b.y-p.y))[0]
+   if(q){
+    const far=hypot(q.x-p.x,q.y-p.y)>6||max(abs(p.x),abs(p.y))>s.radius-.7
+    flick14(s,p.i,(far?.2:q.x*.57)-p.x*.65+Math.random()-.5,(far?-.7:q.y*.57)-p.y*.65+Math.random()-.5)
+   }
+  }
+ }
+ const n=Math.ceil(dt*180)
+ for(let j=0;j<n;j++){
+  const h=dt/n
+  for(const p of alive){
+   if(p.z<=0){
+    const r=hypot(p.x,p.y),pull=max(0,1-r/3.25)**2*35/max(.25,r),f=Math.exp(-1.96*h)
+    p.u=p.u*f+h*(lx*6-pull*p.x);p.v=p.v*f+h*(ly*6-pull*p.y)
+    for(const [x,y,a] of rub14){
+     const c=cos(a),b=sin(a),dx=(p.x-x)*c+(p.y-y)*b,dy=(p.y-y)*c-(p.x-x)*b
+     let u=dx-max(-.8,min(.8,dx)),v=dy-max(-.34,min(.34,dy)),d=hypot(u,v)
+     if(d>=.37)continue
+     if(!d){d=1e-4;v=dy>0?d:-d}
+     const nx=(u*c-v*b)/d,ny=(v*c+u*b)/d,k=p.u*nx+p.v*ny
+     p.x+=nx*(.371-d);p.y+=ny*(.371-d)
+     if(k<0){p.u-=nx*(2.08*k-1.3);p.v-=ny*(2.08*k-1.3);p.pop=t}
+    }
+    for(const [x,y,a] of ramp14)if(abs(p.x-x)<1.03&&abs(p.y-y)<.52&&hypot(p.u,p.v)>2.6&&!(p.jumped>t)){
+     p.vz=6.2;p.jumped=t+.82;p.pop=t
+    }
+   }
+   p.x+=p.u*h;p.y+=p.v*h;p.a+=p.w*h;p.w*=Math.exp(-4*h)
+   p.z=max(0,p.z+p.vz*h);p.vz=p.z?p.vz-22*h:0
+  }
+  for(const p of alive)for(const q of alive)if(q.i>p.i&&abs(q.z-p.z)<.32&&hypot(p.x-q.x,p.y-q.y)<1.84){
+   if(collide(p,q)>1.5)p.pop=q.pop=t
+  }
+ }
+ const safety=p=>min(s.radius-max(abs(p.x)-.85*abs(cos(p.a)),abs(p.y)-.85*abs(sin(p.a))),p.z>.34?5:hypot(p.x,p.y)-.64)
+ alive.sort((a,b)=>safety(b)-safety(a))
+ for(const p of alive.slice(1))if(safety(p)<0||t>=42){p.out=true;p.lost=t}
+ if(alive.length&&alive.filter(p=>!p.out).length===1){
+  s.winner=alive[0].i;s.wrap=0;sendSide()
+ }
+}
+let deskView14,grain14
+function paintDesk14(g,s,W,H,now){
+ const t=max(0,s.clock),[dx,dy]=lean14(s),rage=t>=30,w=min(W,H),cx=W/2,cy=H*.51
+ const scale=max(2,min(W/13.8,(H-104)/12.25)),roll=reduced?0:dx*.09,sy=.87-(reduced?0:dy*.085),light=rage?'#ff535c':'#5cffe0'
+ const alive=s.pair.filter(p=>!p.out),me=online?.seat??0,mine=s.pair.find(q=>q.i===me)
+ function box(x,y,a,b,r,c){g.beginPath();g.roundRect(x,y,a,b,r);g.fillStyle=c;g.fill()}
+ function orb(x,y,r,c){g.beginPath();g.arc(x,y,r,0,PI*2);g.fillStyle=c;g.fill()}
+ function path(pts,c,l){g.beginPath();for(let p of pts)g.lineTo(...p);g.lineWidth=l;g.strokeStyle=c;g.stroke()}
+ function txt(v,x,y,n,c='#fff',style='900'){g.fillStyle=c;g.font=style+' '+n+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(v,x,y)}
+ function fade(x,y,u,v,...colors){const f=g.createLinearGradient(x,y,u,v);colors.forEach((c,k)=>f.addColorStop(k/(colors.length-1),c));return f}
+ const time=reduced?0:now*.001
+ g.save()
+ g.fillStyle=fade(0,0,W,H,'#23304f','#10192e','#080b1e');g.fillRect(0,0,W,H)
+ g.save();g.translate(cx,cy);g.rotate(-.21)
+ const m=max(W,H)
+ for(let j=-m;j<m;j+=38){path([[-m,j],[m,j]],'#98cdff12',1);path([[j,-m],[j,m]],'#98cdff12',1)}
+ g.restore()
+ const danger=rage||mine&&!mine.out&&max(abs(mine.x),abs(mine.y))>5.25
+ const glow=danger?'#ff4949':light
+ for(const k of [0,1,2,3]){
+  g.save();g.translate(k===1||k===2?W:0,k>=2?H:0);g.rotate(k*PI/2)
+  const len=k%2?H:W,gap=len/24
+  g.fillStyle=fade(0,0,0,w*.17,glow+(danger?'65':'1c'),glow+'00');g.fillRect(0,0,len,w*.17)
+  for(let j=0;j<24;j++){
+   let x=((j+time*(rage?5:2))%24)*gap
+   path([[x,1],[x+gap*.62,1]],glow,3)
+   if(danger)path([[x,6],[x+5,11],[x-1,16]],'#ffcf99b0',2)
+  }
+  g.restore()
+ }
+ deskView14={cx,cy,scale,roll,sy}
+ g.save();g.translate(cx,cy);g.rotate(roll);g.scale(scale,scale*sy)
+ if(!grain14){
+  const c=document.createElement('canvas');c.width=c.height=1024;const p=c.getContext('2d')
+  for(let j=0;j<8;j++){
+   let y=j*128;p.fillStyle=['#d8985a','#dea463','#e5ad70','#d69a59'][j%4];p.fillRect(0,y,1024,128)
+   for(let k=0;k<205;k++){
+    const b=y+Math.random()*128,x=Math.random()*1260-260
+    p.beginPath();p.moveTo(x,b);p.bezierCurveTo(x+80,b+sin(k)*8,x+200,b-cos(k)*7,x+300,b)
+    p.strokeStyle=k%2?'#69300c15':'#fff0ad28';p.lineWidth=Math.random()*2;p.stroke()
+   }
+   p.fillStyle='#82401d69';p.fillRect(0,y,1024,2);p.fillStyle='#ffe9bb89';p.fillRect(0,y+2,1024,2)
+  }
+  grain14=c
+ }
+ g.shadowColor='#000b';g.shadowBlur=scale*.5;g.shadowOffsetY=scale*.4
+ box(-6.14,-5.94,12.28,12.59,.29,'#452330');g.shadowColor='transparent';g.shadowOffsetY=g.shadowBlur=0
+ box(-6.14,-6,12.28,12.49,.25,'#86432e');box(-6.14,-6.14,12.28,12.28,.25,'#ffd698')
+ g.drawImage(grain14,-6,-6,12,12)
+ box(-6,-6,12,12,.1,fade(-6,-6,6,6,'#fff6be66','#ffc06900','#81301a42'))
+ for(let i of [-1,1])for(let j of [-1,1]){orb(i*5.72,j*5.72,.104,'#543023');orb(i*5.72,j*5.72,.075,'#ffdfaf')}
+ const r=s.radius
+ if(rage){g.beginPath();g.rect(-6,-6,12,12);g.rect(-r,-r,r*2,r*2);g.fillStyle='#651029ac';g.fill('evenodd')}
+ g.shadowColor=light;g.shadowBlur=12;g.lineWidth=.058;g.strokeStyle=light;g.strokeRect(-r,-r,r*2,r*2);g.shadowBlur=0
+ g.save();g.rotate(time*1.6)
+ for(let i=0;i<6;i++){g.rotate(PI/3);g.beginPath();g.arc(0,0,2.5,.1,.85);g.strokeStyle='#68253490';g.lineWidth=.035;g.stroke()
+ for(let j=0;j<5;j++){let d=(j*.2-time*.53%1+1)%1;orb(.73+d*1.72,d*.69,.056*(1-d),'#fff2be')}}
+ g.restore()
+ box(-.9,-.64,1.8,1.65,.25,'#632635');box(-.9,-.85,1.8,1.65,.25,'#ed5a29')
+ orb(0,0,.79,'#ffc254');orb(0,0,.68,'#141125')
+ g.save();g.rotate(-time*4)
+ for(let i=0;i<8;i++){g.rotate(PI/4);path([[.23,0],[.55,.25]],'#e7f1fe',.1)}
+ g.restore();orb(0,0,.29,'#07091a')
+ for(const [x,y,a] of rub14){
+  g.save();g.translate(x,y);g.rotate(a)
+  box(-.9,-.26,1.96,.89,.19,'#4521214d');box(-.93,-.4,1.86,.83,.13,'#9e3449')
+  box(-.93,-.58,1.86,.82,.14,fade(0,-.58,0,.24,'#ffc2bd','#ff727d'))
+  box(-.52,-.59,1.04,.84,.04,'#112644');txt('BOUNCE',0,-.14,.19,'#f4fafc')
+  g.restore()
+ }
+ for(const [x,y,a] of ramp14){
+  g.save();g.translate(x,y);g.rotate(a)
+  box(-1,-.5,2,1.22,.08,'#834520');box(-1,-.7,2,1.19,.08,fade(0,-.7,0,.49,'#fff9ac','#ffbf1e'))
+  for(let j=1;j<20;j++)path([[-1+j/10,-.7],[-1+j/10,j%5?-.56:-.4]],'#71381a',.023)
+  for(let j=0;j<3;j++)path([[-.32,.3-j*.21],[0,.12-j*.21],[.32,.3-j*.21]],'#854412',.065)
+  g.restore()
+ }
+ for(const p of s.pair){
+  const c=colors[p.i],age=p.out?t-p.lost:t-p.pop
+  if(age<.45&&!reduced)for(let j=0;j<15;j++){let d=(1+j%4)*age;orb(p.x+cos(j*4)*d,p.y+sin(j*4)*d,.085*(1-age/.45),j%2?c:'#fff')}
+  if(p.out)continue
+  const z=p.z
+  if(!reduced&&hypot(p.u,p.v)>3){
+   const trail=fade(p.x,p.y,p.x-p.u*.19,p.y-p.v*.19,'#ffffffde',c+'99',c+'00')
+   path([[p.x,p.y],[p.x-p.u*.19,p.y-p.v*.19]],trail,.18)
+  }
+  g.save();g.translate(p.x,p.y);g.rotate(p.a);box(-.87,.08,1.8,.26,.12,'#160a2148');g.restore()
+  g.save();g.translate(p.x,p.y-z*.68);g.rotate(p.a);g.scale(1+.21*z,1+.21*z)
+  box(-.86,-.14,1.59,.28,.09,c);box(-.86,-.14,1.59,.28,.09,fade(0,-.14,0,.14,'#0506266b','#ffffff85','#ffffff00','#100c337a'))
+  box(-.9,-.13,.18,.26,.055,'#172244');box(.36,-.14,.32,.28,.03,'#111931')
+  for(let j=0;j<4;j++)box(.4+j*.078,-.13,.019,.26,0,'#abc7dd')
+  path([[.72,-.083],[.9,0],[.72,.083]],'#fefbdf',.064);g.restore()
+  const d=[...swipes14.values()].find(o=>o.i===p.i)
+  if(d){path([[p.x,p.y],[p.x+d.x,p.y+d.y]],'#ffffffdc',.08);orb(p.x+d.x,p.y+d.y,.12,c)}
+ }
+ g.restore()
+ for(const p of alive){
+  const x=cx+scale*(p.x*cos(roll)-p.y*sy*sin(roll)),y=cy+scale*(p.x*sin(roll)+p.y*sy*cos(roll))-scale*(.64+p.z*.6)
+  orb(x,y,11,'#101531');g.strokeStyle=p.ready>t?'#8e93aa':colors[p.i];g.lineWidth=2;g.stroke()
+  txt(p.i+1,x,y,12)
+ }
+ const end=s.winner!=null,pre=s.clock<0
+ if(!s.wait&&!pre&&!end){
+  const secs=max(0,30-t)
+  box(cx-94,57,188,3,1.5,'#101d3b')
+  box(cx-94,57,188*(rage?r/6:secs/30),3,1.5,light)
+ }
+ if(end&&!reduced)for(let k=0;k<85;k++){
+   const l=(k*.618033)%1,u=(s.wrap*.87+k*.137)%1
+   g.save();g.translate(W*l+sin(k+time*4)*20,H*u);g.rotate(k+time*5)
+   box(-3,-6,6,12,1,['#ffcd47','#80fbe1','#fe859d','#fffee8'][k%4]);g.restore()
+ }
+ const headline=end?'RETURNING  /  P'+(s.winner+1):s.wait?'WAITING FOR FINALIST':pre?'DETENTION ROYALE':rage?'SUDDEN DEATH':'DETENTION ROYALE'
+ box(cx-114,9,228,47,14,'#0b1028f5');txt(headline,cx,24,16,rage?'#ff8173':'#fff','italic 1000')
+ txt(end?'PARACHUTE READY':s.wait?alive.length+' ON DESK':pre?'GET READY':alive.length+' LEFT   /   '+(rage?'SHRINKING':Math.ceil(30-t)+'s'),cx,43,12,light)
+ if(pre&&!s.wait||rage&&t<30.68||end){
+  const word=end?'P'+(s.winner+1)+' WINS':rage?'SUDDEN DEATH':Math.ceil(-s.clock)
+  g.save();g.translate(cx,cy);g.rotate(-.08);g.shadowColor='#0d1636';g.shadowBlur=14
+  box(-w*.38,-35,w*.76,70,12,'#101329ec');txt(word,0,0,min(42,w*.084),light,'italic 1000');g.restore()
+ }
+ const shared=!online&&humans>1
+ txt(end?'BACK TO CLASS':s.wait?'The last classroom pen stays safe':!shared&&(!mine||mine.out)?'SPECTATING  /  '+(pit.finalist===me?'YOU HOLD THE CLASSROOM':'OUT'):rage?'Stay inside the red line':shared?'Drag your pen  •  Flick together':'P'+(me+1)+'   /   Drag to flick  •  Avoid the sharpener',cx,H-20,min(15,W/27))
+ g.restore()
+}
+function touch14(e,mode){
+ const s=side
+ if(!s?.desk||!viewingSide()||!deskView14||s.wait||s.winner!=null||s.clock<0)return
+ const {cx,cy,scale,roll,sy}=deskView14,dx=e.clientX-cx,dy=e.clientY-cy
+ const u=(dx*cos(roll)+dy*sin(roll))/scale,v=(dy*cos(roll)-dx*sin(roll))/(scale*sy)
+ const id=e.pointerId
+ if(!mode){
+  if(e.button!==0)return
+  const dist=p=>hypot(p.x-u,p.y-v)
+  const p=s.pair.filter(p=>!p.out&&(online?p.i===online.seat:p.i<humans)).sort((a,b)=>dist(a)-dist(b))[0]
+  if(!p||(!online&&humans>1&&dist(p)>max(1.3,38/scale))||[...swipes14.values()].some(o=>o.i===p.i))return
+  surface.setPointerCapture(id);swipes14.set(id,{i:p.i,x:0,y:0,u,v})
+ }else{
+  const d=swipes14.get(id)
+  if(!d)return
+  d.x=u-d.u;d.y=v-d.v
+  if(mode===2){swipes14.delete(id);postInput(d.i,[d.x,d.y])}
+ }
+}
+
+for(const [index,event] of ['pointerdown','pointermove','pointerup','pointercancel'].entries()){
+ window.addEventListener?.(event,e=>{
+  if(!side?.desk||!viewingSide()||e.target!==surface&&!swipes14.has(e.pointerId))return
+  e.stopImmediatePropagation()
+  if(index===3)swipes14.delete(e.pointerId)
+  else touch14(e,index)
+ },true)
+}
+function show14(s){
+ if(deskId14!==s.id){deskId14=s.id;swipes14.clear()}
+ if(!s.wait)controls(s,[]);else controls(null,[])
+ if(s.winner!=null||s.wait)swipes14.clear()
+ camera()
+ paintDesk14(ctx,s,W,H,performance.now())
+ return true
+}
+
 function startSide(g){
  const pair=g.pit.line.filter(i=>!g.players[i].live&&i!==g.pit.finalist).slice(0,2).map((i,k)=>({i,x:0,y:k?1.48:-1.48,a:k?PI:0,u:0,v:0,w:0,bonus:g.players[i].bonusPoints}))
  side={id:++serial,pair,mode:'roll',t:0,idx:0,round:0,left:30,walls:[],rays:[],zone:25}
  duel={choice:'city',input:{},tx:0,lag:0,started:performance.now(),until:0}
  pad=[]
- if(true){side.mode='city';dropCity(side);syncCity(side,g)}
+ if(direct){side.mode='city';dropCity(side);syncCity(side,g)}else{side.mode='desk';sync14(side,g)}
  sendSide()
 }
 function completeSide(g){if(secretScene)return;
@@ -2579,6 +2817,7 @@ function duelInput(i,m){
  const s=side
  if(!duel||!s||s.id!==m.id||!s.pair.some(p=>p.i===i)||!Array.isArray(m.v)||m.v.length>12||!m.v.every(Number.isFinite))return
  let [x,y,a,b,fire,jump,build,reload,aim,sprint,crouch=0,slot=0]=m.v
+ if(s.desk&&m.v.length===2){flick14(s,i,x,y);return}
  if(s.mode==='cage'&&s.pair[s.idx].i===i&&!s.moving&&m.round===s.round&&s.left>0&&(!duel.until||performance.now()<duel.until)&&m.v.length===3&&hypot(x,y)<=10.001&&abs(a)<=15){
  const p=s.pair[s.idx],k=p.fired?1:.5
  Object.assign(p,{u:x*k,v:y*k,w:a*k,fired:true});s.moving=true;duel.hit=-1;sendSide()
@@ -2638,6 +2877,7 @@ function sideTick(dt){
  if(!duel)return
  let s=side
  s.t+=dt;duel.tx+=dt
+ if(s.desk){tick14(s,dt,g);if(side&&duel&&duel.tx>=.05){duel.tx%=.05;sendSide()}return}
  if(s.mode==='roll')s.t=max(s.t,(performance.now()-duel.started)/1000)
  if(s.mode==='roll'&&s.t>=3){
  s.mode=duel.choice;s.t=0
@@ -4240,14 +4480,15 @@ function renderSide(){
  let s=viewingSide()?side:null
  if(!s){
  controls(null,[]);ui.style.visibility=''
- if(dropBack&&!home&&!paused){
- let old=fx;fx=dropBack;fx.t=(performance.now()-(fx.started??=performance.now()))/1000
+ if(dropBack&&!home&&!paused){ui.style.visibility='hidden';$('watchDock').innerHTML='';watchKey='';$('turnClock').hidden=true;
+ let old=fx;fx=dropBack;fx.t+=Math.min(.14,(performance.now()-(fx.started??=performance.now()))/1000);fx.started=performance.now()
  camera();if(!gpu)simpleFloor();let r=venue08();r.classroom();r.seats();glideScene()
  if(fx.t>2.75)dropBack=null;fx=old;return true
  }
  return false
  }
  $('turnClock').hidden=true;ui.style.visibility='hidden'
+ if(s.desk)return show14(s)
  const views=!online&&humans>1&&myFighters().length?myFighters():[s.pair.find(p=>p.i===(following??sideSeat()))||s.pair[0]]
  controls(s,views)
  const original={pit,turn,fx,drag}
@@ -4706,6 +4947,7 @@ function frame(t){let dt=min(.05,(t-previous)/1000);previous=t
 if(lesson){coachFrame(dt);requestAnimationFrame(frame);return}
 if(playingDM()){dmFrame(dt);requestAnimationFrame(frame);return}
 sideTick(dt)
+ if(dropBack&&!paused&&!home){render();requestAnimationFrame(frame);return}
  if(!online&&side&&humans>1&&!paused&&!secretScene){checkpoint();if(localKey)localUntil+=dt*1000;render();requestAnimationFrame(frame);return}
  if(!secretScene&&fx){tickEvent(dt)}else if(!secretScene&&!paused){timer-=dt
 if(phase==='bot'&&timer<=0)bot()
